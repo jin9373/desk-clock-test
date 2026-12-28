@@ -17,7 +17,7 @@ body[data-char=c]{--tone:196,172,255;--sky:75,57,139}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit;max-width:100%}
 button,summary,select,.pick{cursor:pointer;touch-action:manipulation}
-button,select,input[type=text],.pick{border:1px solid var(--edge);background:var(--box);border-radius:13px;padding:10px 14px;min-height:44px}
+button,select,input[type=text],input[type=time],.pick{border:1px solid var(--edge);background:var(--box);border-radius:13px;padding:10px 14px;min-height:44px}
 button{font-weight:600}
 button:active,.pick:active{transform:scale(.98)}
 button:disabled{opacity:.48;cursor:default}
@@ -61,13 +61,17 @@ button:focus-visible,.pick:focus-within,summary:focus-visible{outline:3px solid 
 #char-switch #char-c:before{background:#c4a6ff}
 #char-switch [aria-pressed=true]{background:rgb(var(--tone));color:#0d2330;border-color:#ffffff99}
 #char-switch [aria-pressed=true]:before{background:#183945!important}
-#btn-talk{border-radius:55px;width:min(70vw,242px);min-height:clamp(60px,9vmin,86px);background:rgb(var(--tone));color:#0b2532;border:1px solid #fff8;box-shadow:0 4px 28px rgba(var(--tone),.23);display:flex;align-items:center;justify-content:center;gap:14px;font-size:22px;font-weight:bold}
+#btn-listen{flex:1;width:auto;min-width:0;border-radius:55px;min-height:clamp(60px,9vmin,86px);background:rgb(var(--tone));color:#0b2532;border:1px solid #fff8;box-shadow:0 4px 28px rgba(var(--tone),.23);display:flex;align-items:center;justify-content:center;gap:14px;font-size:22px;font-weight:bold}
 #signal{display:flex;align-items:center;gap:4px;height:27px}
 #signal i{height:10px;width:3px;border-radius:4px;background:currentColor}
 #signal i:nth-child(even){height:19px}
 #signal i:nth-child(3){height:27px}
-.talking #signal{background:currentColor;border-radius:4px;width:18px;height:18px}
-.talking #signal i{display:none}
+#btn-listen[aria-pressed=true]{animation:listenPulse 1.4s ease-in-out infinite}
+@keyframes listenPulse{50%{box-shadow:0 4px 28px rgba(var(--tone),.45),inset 0 0 0 3px #ffffff66}}
+#btn-listen[aria-pressed=true] #signal i{animation:listenBars .8s ease-in-out infinite alternate}
+#btn-listen[aria-pressed=true] #signal i:nth-child(even){animation-delay:-.55s}
+@keyframes listenBars{to{transform:scaleY(.58)}}
+@media(prefers-reduced-motion:reduce){#btn-listen[aria-pressed=true],#btn-listen[aria-pressed=true] #signal i{animation:none}}
 #drawer-backdrop{background:#020b166b;z-index:3}
 #drawer{position:fixed;right:0;top:0;height:100%;width:min(420px,92vw);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);z-index:4;box-shadow:-10px 0 40px #0003;animation:slide .22s ease-out}
 @keyframes slide{from{transform:translateX(100%)}to{transform:none}}
@@ -75,7 +79,7 @@ header{position:sticky;top:0;z-index:2;background:var(--panel);padding:14px 18px
 .between,.wrap,.row,nav{display:flex;gap:8px;align-items:center}
 .between{justify-content:space-between}
 .between,.wrap{flex-wrap:wrap}
-nav button{flex:1;border-radius:0;border:none;background:none;padding:10px 0;color:var(--sub);border-bottom:3px solid transparent}
+nav button{font-size:13px;flex:1;border-radius:0;border:none;background:none;padding:10px 0;color:var(--sub);border-bottom:3px solid transparent}
 nav [aria-selected=true]{color:var(--key);border-color:currentColor}
 section{padding:18px}
 h2,h3,p{margin:0}
@@ -83,7 +87,7 @@ h2{font-size:19px}
 h3{font-size:16px;margin:18px 0 9px}
 .sub,small,.status{color:var(--sub);font-size:14px}
 .status{margin:6px 0}
-select,input[type=text],.pick,[data-tts]{width:100%;margin:5px 0 9px}
+select,input[type=text],input[type=time],.pick,[data-tts]{width:100%;margin:5px 0 9px}
 select{padding:10px 6px}
 .pick{display:block;position:relative;text-align:center;font-weight:bold}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -114,7 +118,7 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 #btn-settings{padding:8px 12px;font-size:14px}
 #char-switch button{font-size:14px;padding:8px 10px}
 }
-@media(max-height:440px){#controls{bottom:10px;gap:6px}#initial{bottom:9%}#btn-talk{min-height:46px;font-size:17px;padding:5px}}
+@media(max-height:440px){#controls{bottom:10px;gap:6px}#initial{bottom:9%}#btn-listen{min-height:46px;font-size:17px;padding:5px}#btn-stop{min-height:46px;padding:0 14px;font-size:16px}}
 #name-input{flex:1;min-width:0;width:auto}
 #name-apply{flex:none}
 #settings-export,#settings-export+.pick{flex:1;width:auto;font-size:14px;padding:10px 6px;margin:10px 0;line-height:1.45}
@@ -124,9 +128,6 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 #flow-helper .wrap button{flex:1}
 #flow-fallback{display:block;width:100%;min-height:76px;margin:6px 0 0;background:var(--box);color:var(--ink);border:1px solid var(--edge);border-radius:13px;padding:10px;font:13px/1.45 Arial,"Noto Sans KR",sans-serif;word-break:break-word;resize:vertical}
 #talk-row{display:flex;gap:10px;width:100%;align-items:stretch;justify-content:center}
-#btn-talk{flex:1;width:auto;min-width:0}
-#btn-listen{flex:none;border-radius:55px;padding:0 20px;min-height:clamp(60px,9vmin,86px);background:var(--box);border:1px solid var(--edge);color:var(--ink);font-size:19px;font-weight:bold;display:flex;align-items:center;justify-content:center}
-#btn-listen[aria-pressed=true]{background:rgb(var(--tone));color:#0b2532;border-color:#ffffff99}
 #live-pill{display:block;width:100%;margin:0;padding:9px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);color:var(--ink);font-size:14px;line-height:1.4}
 #reply-caption{display:flex;gap:8px;align-items:flex-start;width:100%;padding:10px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);color:var(--ink);font-size:14px;line-height:1.4}
 #reply-sender{flex:none;color:var(--key)}
@@ -152,6 +153,35 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 #live-pill,#reply-caption{max-height:10vh;padding:6px 10px}
 #drawer nav button{font-size:13px}
 }
+#btn-stop{flex:none;border-radius:55px;padding:0 20px;min-height:clamp(60px,9vmin,86px);background:rgb(var(--tone));color:#0b2532;border:1px solid #ffffff99;box-shadow:0 4px 22px rgba(var(--tone),.35);font-size:19px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+#ai-timers{display:flex;gap:8px;width:100%;justify-content:center;flex-wrap:wrap}
+.timer-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);font-size:13px;line-height:1.3;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer-chip b{color:var(--ink);font-weight:600}
+.timer-chip[data-on=true]{border-color:rgb(var(--tone));color:var(--ink)}
+.g-row,.a-row{display:flex;gap:6px;align-items:center;margin:8px 0}
+.g-row input{flex:1;width:auto;min-width:0;margin:0}
+.a-row .a-time,.a-row .a-text{width:auto;min-width:0;margin:0}
+.a-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:8px 0}
+.a-row .a-time{grid-column:1;grid-row:1;width:108px;justify-self:start}
+.a-row .a-del{grid-column:2;grid-row:1}
+.a-row .a-text{grid-column:1/-1;grid-row:2;width:100%}
+.g-del,.a-del{flex:none;padding:8px 12px;font-size:14px}
+#greet-new{flex:1;width:100%;min-width:0;margin:0}
+#greet-add,#alarm-add{flex:none}
+#alarm-new-time{flex:none;width:108px;margin:0}
+#alarm-new-text{flex:1;width:auto;min-width:0;margin:0}
+nav{gap:4px}
+#panel-greet input[type=time]{padding:6px 3px;font-size:13px}
+#panel-greet input:disabled{opacity:.55}
+#alarm-list+.row{display:grid;grid-template-columns:1fr auto;gap:6px}
+#alarm-new-text{grid-column:1/-1;grid-row:1;width:100%}
+#alarm-add{grid-column:2;grid-row:2}
+#alarm-new-text::placeholder{font-size:13px}
+#drawer nav #tab-voice{flex:1.38}
+.timer-chip{max-width:100%}
+.timer-chip b{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){.timer-chip{padding:5px 7px;gap:4px}#ai-timers{gap:4px}#panel-greet input[type=text]{padding:8px}}
+@media(max-height:440px){#btn-stop{min-height:46px;padding:0 14px;font-size:16px}}
 </style>
 </head>
 <body data-char="b">
@@ -184,12 +214,13 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 <button class="glass" id="btn-settings" aria-controls="drawer" aria-expanded="false">⚙️ 설정</button>
 <span id="bridge-badge" hidden aria-hidden="true"></span>
 <div id="controls">
+<div id="ai-timers" hidden aria-label="AI별 다음 확인까지 남은 시간"><span class="timer-chip" id="timer-chip-a" data-on="false"><b id="timer-name-a">A</b><span id="timer-time-a">변경 감지</span></span><span class="timer-chip" id="timer-chip-b" data-on="true"><b id="timer-name-b">B</b><span id="timer-time-b">변경 감지</span></span><span class="timer-chip" id="timer-chip-c" data-on="false"><b id="timer-name-c">C</b><span id="timer-time-c">변경 감지</span></span></div>
 <div id="char-switch"><button class="glass" id="char-a" aria-pressed="false">A</button><button class="glass" id="char-b" aria-pressed="true">B</button><button class="glass" id="char-c" aria-pressed="false">C</button></div>
 <div id="reply-caption" hidden><b id="reply-sender"></b><span id="reply-text"></span></div>
 <p id="live-pill" role="status" aria-live="polite" hidden></p>
 <div id="talk-row">
-<button id="btn-talk"><span id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="btn-talk-label">말하기</span></button>
-<button id="btn-listen" type="button" aria-pressed="false">듣기</button>
+<button id="btn-listen" type="button" aria-pressed="false"><span id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="btn-listen-label">말하기</span></button>
+<button id="btn-stop" type="button" aria-pressed="false" hidden>■ 중지</button>
 </div>
 <div id="text-send" hidden>
 <input type="text" id="text-send-input" maxlength="500" placeholder="보낼 말을 입력하세요" aria-label="보낼 말">
@@ -199,7 +230,7 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 <div id="drawer-backdrop" hidden></div>
 <aside id="drawer" hidden role="dialog" aria-modal="true" aria-label="설정">
 <header><div class="between"><h2><span id="current-name">B</span> · 설정</h2><button id="drawer-close" aria-label="닫기">✕</button></div>
-<nav role="tablist"><button role="tab" id="tab-media" data-tab="media" aria-selected="true">미디어</button><button role="tab" id="tab-voice" data-tab="voice" aria-selected="false">음성/테스트</button><button role="tab" id="tab-diag" data-tab="diag" aria-selected="false">진단</button><button role="tab" id="tab-link" data-tab="link" aria-selected="false">연결</button></nav></header>
+<nav role="tablist"><button role="tab" id="tab-media" data-tab="media" aria-selected="true">미디어</button><button role="tab" id="tab-voice" data-tab="voice" aria-selected="false">음성/테스트</button><button role="tab" id="tab-greet" data-tab="greet" aria-selected="false">인사말</button><button role="tab" id="tab-diag" data-tab="diag" aria-selected="false">진단</button><button role="tab" id="tab-link" data-tab="link" aria-selected="false">연결</button></nav></header>
 <section id="panel-media">
 <h2>이름 · 백업</h2>
 <label for="name-input">현재 칸 표시 이름 (최대 12자)</label>
@@ -282,6 +313,21 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 <div id="stt-status">상태: 대기</div><div id="stt-result"><span id="finalWords"></span><span id="partial" class="sub"></span></div><div id="stt-error"></div>
 
 </section>
+<section id="panel-greet" hidden>
+<h2>인사말</h2>
+<p class="sub">말을 걸면(말하기로 말하거나 직접 입력해 보내면) 아래 인사말 중 하나를 무작위로 골라 말해요.</p>
+<p class="status" id="greet-count" role="status"></p>
+<div id="greet-list"></div>
+<div class="row"><input type="text" id="greet-new" maxlength="80" placeholder="새 인사말 (최대 80자)" aria-label="새 인사말"><button id="greet-add" type="button" class="primary">추가</button></div>
+<p class="status" id="greet-status" role="status"></p>
+<hr>
+<h2>시간 알람</h2>
+<p class="sub">정한 시각이 되면 알람처럼 말해요. 하루 기준 최대 10개까지 넣을 수 있어요. 같은 시각에는 차례로 말해요.</p>
+<p class="status" id="alarm-count" role="status"></p>
+<div id="alarm-list"></div>
+<div class="row"><input type="time" id="alarm-new-time" value="12:00" aria-label="새 알람 시각"><input type="text" id="alarm-new-text" maxlength="100" placeholder="예: 지금 식사하러 가야 될 점심시간입니다" aria-label="새 알람 문구"><button id="alarm-add" type="button" class="primary">추가</button></div>
+<p class="status" id="alarm-status" role="status"></p>
+</section>
 <section id="panel-diag" hidden>
 <div id="diag-panel"><div class="between"><h2>환경 진단</h2><button id="diag-refresh">다시 측정</button></div>
 <div class="wrap" style="margin:12px 0"><button class="primary" id="copy-diag">진단 결과 복사</button><span id="copy-status" role="status"></span></div>
@@ -305,6 +351,14 @@ pre{overflow:auto;max-height:260px;word-break:break-all}
 <input type="text" id="route-b" maxlength="24" value="B">
 <label for="route-c">C 수신·발신 매핑 이름</label>
 <input type="text" id="route-c" maxlength="24" value="C">
+<h3>AI별 확인 주기</h3>
+<p class="sub">각 AI가 공지를 확인하는 주기예요. 정해 두면 다음 확인까지 남은 시간을 화면 위에 카운트로 보여 줘요(추정). 모르는 AI는 '변경 감지'로 두세요.</p>
+<label for="period-a" id="period-label-a">A 확인 주기</label>
+<select id="period-a"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-b" id="period-label-b">B 확인 주기</label>
+<select id="period-b"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-c" id="period-label-c">C 확인 주기</label>
+<select id="period-c"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
 <label for="poll-sec">폴링 주기</label>
 <select id="poll-sec"><option value="0">꺼짐</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option></select>
 <div class="wrap" style="margin:12px 0"><button id="bridge-ping" class="primary" type="button">연결 테스트 (Ping)</button><button id="bridge-poll-now" type="button">지금 확인 (수동 폴링)</button></div>
@@ -386,7 +440,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.3.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.4.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',routeKeys=['A','B','C'],pollSec=30;
@@ -394,6 +448,22 @@ var defaults=[1.08,1,0.94],charVoice=defaults.map(function(p){return {voiceName:
 var seenIds=[],replyQueue=[],replyCurrent=null,listenState='idle',listener=null;
 var lastBridgeError='',pollTimer,lastPollTime='',lastPollCount=0,pollBusy=false,epoch=0;
 var notice='',noticeTimer,interim='',sending=0;
+var DEFAULT_GREETINGS=['네, 듣고 있어요.','말씀하세요.','네, 여기 있어요.','듣고 있어요, 말씀하세요.'];
+var MAX_GREETINGS=20,MAX_ALARMS=10,GREET_MAX_LEN=80,ALARM_MAX_LEN=100,PERIOD_OPTIONS=[0,5,10,15,20,25,30,60];
+var greetings=DEFAULT_GREETINGS.slice(),alarms=[],checkPeriods=[0,0,0],periodAnchor=[Date.now(),Date.now(),Date.now()];
+var lastGreetIndex=-1,greetCurrent=null,alarmCurrent=null,alarmFiredKey='',alarmFired=[];
+function todayKey(d){return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());}
+function cleanGreeting(v){return String(v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,GREET_MAX_LEN);}
+function cleanGreetList(list){var out=[];list.forEach(function(v){var s=typeof v==='string'?cleanGreeting(v):'';if(s&&out.length<MAX_GREETINGS){out.push(s);}});return out;}
+function validTime(v){return typeof v==='string'&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v);}
+function cleanAlarmText(v){return String(v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,ALARM_MAX_LEN);}
+function cleanAlarmList(list){var out=[];list.forEach(function(a){if(!a||typeof a!=='object'||out.length>=MAX_ALARMS){return;}var t=typeof a.time==='string'?a.time.trim():'',x=typeof a.text==='string'?cleanAlarmText(a.text):'';if(validTime(t)&&x){out.push({time:t,text:x});}});return out;}
+function allowedPeriod(v){var n=Number(v);return PERIOD_OPTIONS.indexOf(n)>=0?n:0;}
+function loadAlarmFired(d){
+ alarmFiredKey=todayKey(d);alarmFired=[];
+ try{var raw=JSON.parse(localStorage.getItem('deskClockAlarmFired'));if(raw&&raw.date===alarmFiredKey&&Array.isArray(raw.keys)){alarmFired=raw.keys.filter(function(k){return typeof k==='string';});}}catch(ignore){}
+}
+function saveAlarmFired(){try{localStorage.setItem('deskClockAlarmFired',JSON.stringify({date:alarmFiredKey,keys:alarmFired.slice(-40)}));}catch(ignore){}}
 try{
  var previous=JSON.parse(localStorage.getItem('deskClockSeenIds'));
  if(Array.isArray(previous)){seenIds=previous.filter(function(id){return typeof id==='string'&&id.trim();}).slice(-200);}
@@ -445,6 +515,9 @@ chars.forEach(function(c,i){
  on('voice-preview-'+c,function(){readVoice();speak('안녕하세요, '+names[i]+'입니다.',voiceCopy(charVoice[i]));});
  watch('route-'+c,function(){routeKeys[i]=trimField(this.value,24);saveSettings();});
 });
+chars.forEach(function(c,i){
+ watch('period-'+c,function(){checkPeriods[i]=allowedPeriod(this.value);saveSettings();renderTimers();log('확인 주기 · '+chars[i]+' '+(checkPeriods[i]?checkPeriods[i]+'분':'변경 감지'));});
+});
 watch('bridge-sender',function(){senderLabel=trimField(this.value,24)||'대표';saveSettings();});
 el('poll-sec').value='30';
 function editLink(){
@@ -471,8 +544,17 @@ function updateBadge(){
  badge.hidden=!lastBridgeError&&!replyQueue.length;
  badge.setAttribute('data-state',lastBridgeError?'error':replyQueue.length?'queued':'');
 }
+function syncTalkButtons(){
+ var listening=listenState==='starting'||listenState==='listening',playing=tts!=='idle';
+ el('btn-listen').setAttribute('aria-pressed',String(listening));
+ put('btn-listen-label',listening?'취소':sending>0?'보내는 중':'말하기');
+ el('btn-stop').hidden=!playing;
+ el('btn-stop').setAttribute('aria-pressed',String(playing));
+}
 function live(){
- var value=listenState!=='idle'?'듣는 중 · '+(interim||'…'):replyCurrent?'답장 재생 중 · '+replyCurrent.sender:sending?'보내는 중…':notice;
+ syncTalkButtons();
+ var value=listenState!=='idle'?'듣는 중 · '+(interim||'…'):replyCurrent?'답장 재생 중 · '+replyCurrent.sender:
+  alarmCurrent?'알람 재생 중 · '+alarmCurrent.time:greetCurrent?'인사 재생 중':sending?'보내는 중…':notice;
  put('live-pill',value);el('live-pill').hidden=!value;
 }
 function clearNotice(){clearTimeout(noticeTimer);notice='';}
@@ -522,14 +604,42 @@ function bridgePost(payload,done){
   },offline).then(null,offline);
  }catch(e){offline();}
 }
+function pickGreeting(){
+ var n=greetings.length;
+ if(!n){return '';}
+ if(n===1){lastGreetIndex=0;return greetings[0];}
+ var i=Math.floor(Math.random()*n);
+ if(i===lastGreetIndex){i=(i+1+Math.floor(Math.random()*(n-1)))%n;}
+ lastGreetIndex=i;return greetings[i];
+}
+function speakGreeting(){
+ if(tts!=='idle'||listenState!=='idle'){return;}
+ var line=pickGreeting(),i=chars.indexOf(ch);
+ if(!line){return;}
+ greetCurrent=line;
+ put('reply-sender',names[i]);put('reply-text',line);el('reply-caption').hidden=false;
+ log('인사 · '+line);
+ speak(line,voiceCopy(charVoice[i]));
+ live();
+}
+function periodRemain(i){var p=checkPeriods[i];if(!p){return 0;}var span=p*60,elapsed=Math.floor((Date.now()-periodAnchor[i])/1000);return span-(elapsed%span);}
+function charIndexOfTarget(to){var i,n=normalized(to);for(i=0;i<chars.length;i++){if(n&&(n===normalized(routeKeys[i])||n===normalized(names[i]))){return i;}}return -1;}
+function announceWait(to){
+ var i=charIndexOfTarget(to);
+ if(i<0||!checkPeriods[i]){return;}
+ var rem=periodRemain(i);
+ flash(names[i]+' · 확인까지 약 '+two(Math.floor(rem/60))+':'+two(rem%60)+' (추정)');
+}
 function sendTranscript(text){
  var to=recipient(text),generation=epoch;
+ clearNotice();
+ speakGreeting();
  if(!bridgeUrl){flash('연결 설정에서 브릿지 주소를 넣으면 전송돼요');log('브릿지 미설정 · 인식: '+text);return;}
- clearNotice();sending++;live();
+ sending++;live();
  bridgePost({action:'send',token:bridgeToken,to:to,text:text,senderLabel:senderLabel},function(data){
   if(generation!==epoch){return;}
   sending--;lastBridgeError=data.ok?'':data.error;updateBadge();
-  if(data.ok){log('전송 완료 · '+to+' · '+data.id);live();}
+  if(data.ok){log('전송 완료 · '+to+' · '+data.id);live();announceWait(to);}
   else{log('전송 실패 · '+data.error);flash('전송 실패 · 연결 설정을 확인하세요');}
  });
 }
@@ -552,6 +662,8 @@ function clearQueue(){replyQueue.length=0;updateBadge();}
 function acceptReplies(messages){
  messages.forEach(function(msg){
   if(!msg||typeof msg.id!=='string'||!msg.id.trim()||seenIds.indexOf(msg.id)>=0){return;}
+  var m=matchName(msg.sender,true);
+  if(m.index>=0){periodAnchor[m.index]=Date.now();renderTimers();}
   seenIds.push(msg.id);if(seenIds.length>200){seenIds.shift();}
   replyQueue.push({id:msg.id,sender:typeof msg.sender==='string'?msg.sender:'',text:msg.text});
  });
@@ -590,6 +702,11 @@ on('bridge-ping',function(){
  bridgePost({action:'ping',token:bridgeToken},function(data){
   if(generation!==epoch){return;}
   lastBridgeError=data.ok?'':data.error;updateBadge();
+  if(data.ok){
+if(data.periods&&typeof data.periods==='object'&&!Array.isArray(data.periods)){
+ chars.forEach(function(c,i){var v=data.periods[routeKeys[i]];if(v===undefined){v=data.periods[names[i]];}if(v!==undefined&&PERIOD_OPTIONS.indexOf(Number(v))>=0&&allowedPeriod(v)!==checkPeriods[i]){checkPeriods[i]=allowedPeriod(v);el('period-'+c).value=String(checkPeriods[i]);saveSettings();renderTimers();log('핑 확인 주기 반영 · '+chars[i]+' '+checkPeriods[i]+'분');}});
+}
+  }
   put('bridge-status',data.ok?'핑 성공 · '+data.version+' · 대상 '+(Array.isArray(data.targets)?data.targets.length:0)+'개 · '+time(new Date()):'핑 오류 · '+data.error);
   log(el('bridge-status').textContent);
  });
@@ -603,26 +720,26 @@ el('text-send-input').addEventListener('keydown',function(e){
  if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){sendTyped();}
 });
 function finishListen(text,typed){
- listener=null;listenState='idle';interim='';el('btn-listen').setAttribute('aria-pressed','false');live();
+ listener=null;listenState='idle';interim='';live();
  if(typed){el('text-send').hidden=false;el('text-send-input').focus();}
  if(text){sendTranscript(text);}
  pumpReplies();
 }
 function cancelListen(){
- var r=listener;listener=null;listenState='stopping';
+ var r=listener;listener=null;listenState='stopping';syncTalkButtons();
  try{if(r){if(r.abort){r.abort();}else{r.stop();}}}catch(ignore){}
  finishListen('',false);
 }
 on('btn-listen',function(){
  if(listenState!=='idle'){cancelListen();return;}
- listenState='starting';clearNotice();interim='';el('text-send').hidden=true;
+ listenState='starting';syncTalkButtons();clearNotice();interim='';el('text-send').hidden=true;
  if(tts!=='idle'){endSpeech('듣기 시작',true);}
  if(!recName){log('음성인식 미지원 · 직접 입력');finishListen('',true);return;}
  var r,finalWords='';
  try{
   r=new Rec();listener=r;r.lang='ko-KR';r.continuous=false;r.interimResults=true;
   r.onstart=function(){
-   if(listener!==r){return;}listenState='listening';el('btn-listen').setAttribute('aria-pressed','true');live();
+   if(listener!==r){return;}listenState='listening';live();
   };
   r.onresult=function(e){
    if(listener!==r){return;}
@@ -642,10 +759,123 @@ on('btn-listen',function(){
  }catch(e){log('듣기 오류 · '+e.name);finishListen('',true);}
 });
 
+function fireAlarm(a){
+ alarmCurrent={time:a.time,text:a.text};
+ put('reply-sender','⏰ 알람');put('reply-text',a.text);el('reply-caption').hidden=false;
+ log('알람 · '+a.time+' · '+a.text);
+ speak(a.text,voiceCopy(charVoice[chars.indexOf(ch)]));
+ live();
+}
+function checkAlarms(d){
+ if(!alarms.length){return;}
+ var date=todayKey(d);
+ if(date!==alarmFiredKey){alarmFiredKey=date;alarmFired=[];saveAlarmFired();}
+ var now=two(d.getHours())+':'+two(d.getMinutes()),i,a,key;
+ for(i=0;i<alarms.length;i++){
+  a=alarms[i];
+  if(a.time!==now){continue;}
+  key=a.time+'|'+a.text;
+  if(alarmFired.indexOf(key)>=0){continue;}
+  if(tts!=='idle'||listenState!=='idle'){continue;}
+  alarmFired.push(key);saveAlarmFired();fireAlarm(a);
+  if(tts!=='idle'){break;}
+ }
+}
+function renderTimers(){
+ var any=false,i,c,p,rem;
+ for(i=0;i<chars.length;i++){if(checkPeriods[i]){any=true;}}
+ el('ai-timers').hidden=!any;
+ for(i=0;i<chars.length;i++){
+  c=chars[i];p=checkPeriods[i];
+  put('timer-name-'+c,names[i]);
+  el('timer-chip-'+c).setAttribute('data-on',String(c===ch));
+  if(!p){put('timer-time-'+c,'변경 감지');el('timer-chip-'+c).setAttribute('aria-label',names[i]+' 확인 주기 모름(변경 감지)');}
+  else{rem=periodRemain(i);put('timer-time-'+c,two(Math.floor(rem/60))+':'+two(rem%60));el('timer-chip-'+c).setAttribute('aria-label',names[i]+' 다음 확인까지 약 '+Math.floor(rem/60)+'분 '+(rem%60)+'초 (추정)');}
+ }
+}
+function renderGreetList(){
+ var box=el('greet-list'),n=greetings.length,i,row,input,btn;
+ box.textContent='';
+ for(i=0;i<n;i++){
+  row=document.createElement('div');row.className='g-row';
+  input=document.createElement('input');input.type='text';input.className='g-edit';input.maxLength=GREET_MAX_LEN;input.value=greetings[i];
+  input.setAttribute('aria-label','인사말 '+(i+1));input.setAttribute('data-greet',String(i));
+  input.onchange=function(){editGreeting(Number(this.getAttribute('data-greet')),this);};
+  btn=document.createElement('button');btn.type='button';btn.className='g-del';btn.textContent='삭제';
+  btn.setAttribute('aria-label','인사말 '+(i+1)+' 삭제');btn.setAttribute('data-greet-del',String(i));
+  btn.onclick=function(){deleteGreeting(Number(this.getAttribute('data-greet-del')));};
+  row.appendChild(input);row.appendChild(btn);box.appendChild(row);
+ }
+ put('greet-count','인사말 '+n+' / '+MAX_GREETINGS+' · 남은 자리 '+(MAX_GREETINGS-n)+'개'+(n>=MAX_GREETINGS?' · 가득 참':''));
+ el('greet-add').disabled=n>=MAX_GREETINGS;el('greet-new').disabled=n>=MAX_GREETINGS;
+ el('greet-new').placeholder=n>=MAX_GREETINGS?'가득 참 · 남은 자리 0개':'새 인사말 (최대 '+GREET_MAX_LEN+'자)';
+}
+function editGreeting(i,input){
+ var v=cleanGreeting(input.value),msg='';
+ if(!v){msg='인사말은 비울 수 없어요. 지우려면 삭제를 누르세요.';}
+ else if(v!==greetings[i]){greetings[i]=v;saveSettings();log('인사말 수정 · '+(i+1)+'번');}
+ if(msg){put('greet-status',msg);}else{put('greet-status','');}
+ input.value=greetings[i];
+}
+function deleteGreeting(i){
+ if(i<0||i>=greetings.length){return;}
+ greetings.splice(i,1);lastGreetIndex=-1;renderGreetList();saveSettings();
+ put('greet-status','인사말 삭제 · 남은 자리 '+(MAX_GREETINGS-greetings.length)+'개');log('인사말 삭제 · 총 '+greetings.length+'개');
+}
+function addGreeting(){
+ var v=greetings.length>=MAX_GREETINGS?'':cleanGreeting(el('greet-new').value);
+ if(greetings.length>=MAX_GREETINGS){put('greet-status','인사말은 최대 '+MAX_GREETINGS+'개까지예요');return;}
+ if(!v){put('greet-status','인사말을 입력해 주세요');return;}
+ greetings.push(v);el('greet-new').value='';renderGreetList();saveSettings();
+ put('greet-status','인사말 추가 · '+greetings.length+' / '+MAX_GREETINGS+' · 남은 자리 '+(MAX_GREETINGS-greetings.length)+'개');log('인사말 추가 · 총 '+greetings.length+'개');
+}
+on('greet-add',addGreeting);
+el('greet-new').addEventListener('keydown',function(e){if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();addGreeting();}});
+function renderAlarmList(){
+ var box=el('alarm-list'),n=alarms.length,i,row,t,x,btn;
+ box.textContent='';
+ for(i=0;i<n;i++){
+  row=document.createElement('div');row.className='a-row';
+  t=document.createElement('input');t.type='time';t.className='a-time';t.value=alarms[i].time;
+  t.setAttribute('aria-label','알람 '+(i+1)+' 시각');t.setAttribute('data-alarm-time',String(i));
+  t.onchange=function(){editAlarm(Number(this.getAttribute('data-alarm-time')),this,null);};
+  x=document.createElement('input');x.type='text';x.className='a-text';x.maxLength=ALARM_MAX_LEN;x.value=alarms[i].text;
+  x.setAttribute('aria-label','알람 '+(i+1)+' 문구');x.setAttribute('data-alarm-text',String(i));
+  x.onchange=function(){editAlarm(Number(this.getAttribute('data-alarm-text')),null,this);};
+  btn=document.createElement('button');btn.type='button';btn.className='a-del';btn.textContent='삭제';
+  btn.setAttribute('aria-label','알람 '+(i+1)+' 삭제');btn.setAttribute('data-alarm-del',String(i));
+  btn.onclick=function(){deleteAlarm(Number(this.getAttribute('data-alarm-del')));};
+  row.appendChild(t);row.appendChild(x);row.appendChild(btn);box.appendChild(row);
+ }
+ put('alarm-count','알람 '+n+' / '+MAX_ALARMS+' · 남은 자리 '+(MAX_ALARMS-n)+'개'+(n>=MAX_ALARMS?' · 가득 참':''));
+ el('alarm-add').disabled=n>=MAX_ALARMS;el('alarm-new-time').disabled=n>=MAX_ALARMS;el('alarm-new-text').disabled=n>=MAX_ALARMS;
+}
+function editAlarm(i,tEl,xEl){
+ var a=alarms[i],nt=tEl?tEl.value:a.time,nx=xEl?cleanAlarmText(xEl.value):a.text;
+ if(tEl&&!validTime(nt)){tEl.value=a.time;put('alarm-status','시각 형식이 올바르지 않아요');return;}
+ if(xEl&&!nx){xEl.value=a.text;put('alarm-status','알람 문구는 비울 수 없어요. 지우려면 삭제를 누르세요.');return;}
+ if(nt!==a.time||nx!==a.text){a.time=nt;a.text=nx;saveSettings();log('알람 수정 · '+a.time+' · '+a.text);put('alarm-status','알람 수정 · '+a.time+' · '+a.text);}
+}
+function addAlarm(){
+ var nt=el('alarm-new-time').value,nx=cleanAlarmText(el('alarm-new-text').value),i;
+ if(alarms.length>=MAX_ALARMS){put('alarm-status','알람은 최대 '+MAX_ALARMS+'개까지예요');return;}
+ if(!validTime(nt)||!nx){put('alarm-status','시각과 알람 문구를 모두 입력해 주세요');return;}
+ for(i=0;i<alarms.length;i++){if(alarms[i].time===nt&&alarms[i].text===nx){put('alarm-status','이미 같은 알람이 있어요');return;}}
+ alarms.push({time:nt,text:nx});el('alarm-new-text').value='';renderAlarmList();saveSettings();
+ put('alarm-status','알람 추가 · '+nt+' · '+nx);log('알람 추가 · '+nt+' · '+nx+' · 총 '+alarms.length+'개');
+}
+function deleteAlarm(i){
+ if(i<0||i>=alarms.length){return;}
+ var a=alarms.splice(i,1)[0],key=a.time+'|'+a.text,at=alarmFired.indexOf(key);
+ if(at>=0){alarmFired.splice(at,1);saveAlarmFired();}
+ renderAlarmList();saveSettings();put('alarm-status','알람 삭제 · '+a.time);log('알람 삭제 · 총 '+alarms.length+'개');
+}
+on('alarm-add',addAlarm);
 function getSettings(){
  return {names:names.slice(),theme:document.documentElement.getAttribute('data-theme'),
   mode:setting,fit:stage.getAttribute('data-fit'),autoblink:el('autoblink-toggle').checked,store:settingsStore,
-  voices:charVoice.map(voiceCopy),routeKeys:routeKeys.slice(),pollSec:pollSec,senderLabel:senderLabel,bridgeUrl:bridgeUrl,bridgeToken:bridgeToken};
+  voices:charVoice.map(voiceCopy),routeKeys:routeKeys.slice(),pollSec:pollSec,senderLabel:senderLabel,bridgeUrl:bridgeUrl,bridgeToken:bridgeToken,
+  greetings:greetings.slice(),alarms:alarms.map(function(a){return {time:a.time,text:a.text};}),checkPeriods:checkPeriods.slice()};
 }
 function cleanName(value,i){
  return String(value).replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ').slice(0,12)||['A','B','C'][i];
@@ -653,6 +883,7 @@ function cleanName(value,i){
 function updateName(i,value){
  var v=cleanName(value,i);
  names[i]=v;put('char-'+chars[i],v);
+ put('period-label-'+chars[i],v+' 확인 주기');put('timer-name-'+chars[i],v);
  if(chars[i]===ch){put('current-name',v);put('initial',v.charAt(0));el('name-input').value=v;}
 }
 function applySettings(s){
@@ -666,6 +897,9 @@ function applySettings(s){
  if(['auto','photo','video'].indexOf(s.mode)>=0){setting=s.mode;el('media-mode-select').value=setting;}
  if(s.fit==='cover'||s.fit==='contain'){stage.setAttribute('data-fit',s.fit);el('fit-toggle').value=s.fit;}
  if(typeof s.autoblink==='boolean'){el('autoblink-toggle').checked=s.autoblink;cancelBlink();scheduleBlink();}
+ if(Array.isArray(s.greetings)){greetings=cleanGreetList(s.greetings);lastGreetIndex=-1;renderGreetList();}
+ if(Array.isArray(s.alarms)){alarms=cleanAlarmList(s.alarms);renderAlarmList();}
+ if(Array.isArray(s.checkPeriods)&&s.checkPeriods.length===3){s.checkPeriods.forEach(function(v,i){checkPeriods[i]=allowedPeriod(v);});chars.forEach(function(c,i){el('period-'+c).value=String(checkPeriods[i]);});renderTimers();}
  restoreRadio(s);render();syncDiag();
 }
 function readLocalSettings(){
@@ -704,7 +938,7 @@ el('name-input').addEventListener('keydown',function(e){
 on('settings-export',function(){
  var s=getSettings(),data={app:'desk-clock',version:1,exportedAt:new Date().toISOString(),
   names:s.names,theme:s.theme,mode:s.mode,fit:s.fit,autoblink:s.autoblink,
-  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec};
+  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods};
  var link=document.createElement('a'),url;
  try{
   url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -735,7 +969,7 @@ el('settings-import').onchange=function(){
 };
 
 function openDrawer(t){
- tab=['voice','diag','link'].indexOf(t)>=0?t:'media';
+ tab=['voice','greet','diag','link'].indexOf(t)>=0?t:'media';
  el('name-input').value=names[chars.indexOf(ch)];
  drawer.hidden=false;el('drawer-backdrop').hidden=false;el('btn-settings').setAttribute('aria-expanded','true');
  each('[data-tab]',function(b){
@@ -853,7 +1087,7 @@ function render(){
 function show(s){requested=s;render();}
 function talkState(onAir){
  talking=onAir;document.body.classList.toggle('talking',onAir);
- stage.setAttribute('data-talk',onAir?'1':'0');put('btn-talk-label',onAir?'중지':'말하기');
+ stage.setAttribute('data-talk',onAir?'1':'0');syncTalkButtons();
 }
 function cancelBlink(){clearTimeout(blinkEnd);if(blinking){blinking=false;show('idle');}}
 function scheduleBlink(){
@@ -878,7 +1112,7 @@ function selectCharacter(c,automatic){
   if(ch===c){return;}
   cancelBlink();disarm();hideVideos();ch=c;requested='idle';
   el('name-input').value=names[i];
-  document.body.setAttribute('data-char',c);put('current-name',names[i]);put('initial',names[i].charAt(0));
+  renderTimers();document.body.setAttribute('data-char',c);put('current-name',names[i]);put('initial',names[i].charAt(0));
   chars.forEach(function(k){el('char-'+k).setAttribute('aria-pressed',String(k===ch));});
   photo.style.display='none';put('media-summary','선택한 캐릭터 · '+names[i]);refresh();log('캐릭터 '+names[i]);
 }
@@ -1142,12 +1376,7 @@ if(synth){
 }
 
 function greeting(){return '안녕하세요, '+names[chars.indexOf(ch)]+'입니다.';}
-on('btn-talk',function(){
- clearQueue();if(listenState!=='idle'){cancelListen();}
- if(tts!=='idle'){endSpeech('정지',true);}
- else if(talking){stopMic();}
- else{speak(greeting());}
-});
+on('btn-stop',function(){clearQueue();if(tts!=='idle'){endSpeech('정지',true);}});
 on('tts-say-btn',function(){speak(el('tts-input').value.trim()||greeting());});
 on('tts-reload-voices',function(){updateVoices();log('음성 다시 불러오기 · '+ko.length+'개');});
 function speechControls(playing){
@@ -1161,6 +1390,7 @@ function endSpeech(reason,cancel){
  utter=null;tts='idle';talkState(false);speechControls(false);
  put('tts-status','상태: 대기');show('idle');log('말하기 종료 · '+reason);
  if(replyCurrent){replyCurrent=null;el('reply-caption').hidden=true;live();}
+else if(greetCurrent||alarmCurrent){greetCurrent=null;alarmCurrent=null;el('reply-caption').hidden=true;live();}
  pumpReplies();
 }
 function speak(sentence,opts){
@@ -1307,7 +1537,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.3.0-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Desk Clock · v0.4.0-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -1401,7 +1631,12 @@ window.addEventListener('pagehide',function(){
  videos.forEach(function(v){v.pause();});
 });
 window.addEventListener('pageshow',function(e){if(e.persisted){render();}});
-refresh();openDB();scheduleBlink();log('Desk Clock v0.3.0-public 시작');
+renderGreetList();renderAlarmList();renderTimers();
+loadAlarmFired(new Date());
+function afterTick(){renderTimers();checkAlarms(new Date());}
+setInterval(afterTick,1000);
+afterTick();
+refresh();openDB();scheduleBlink();log('Desk Clock v0.4.0-public 시작');
 }());
 </script>
 </body>

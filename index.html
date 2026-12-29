@@ -271,11 +271,22 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 #tutorial.tut-soft .tut-hole,#tutorial.tut-soft .tut-ring{display:none}
 #tutorial.tut-soft .tut-block{pointer-events:none}
 #tutorial.tut-soft .tut-bubble{visibility:hidden}
+#tutorial.tut-soft .tut-skip2{display:none}
 #connect-guide{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:rgba(127,127,127,.08)}
 #connect-guide summary{cursor:pointer;font-weight:700;font-size:13px;min-height:32px;line-height:32px}
 #connect-guide ol{margin:4px 0 4px;padding-left:18px;font-size:12.5px;line-height:18px}
 #connect-guide li{margin:0 0 6px;word-break:keep-all}
 #connect-guide a{color:var(--key);font-weight:700}
+/* === v0.8.2 연결 안내 스크롤·강조 === */
+#bridge-url,#bridge-token{scroll-margin-top:120px}
+#panel-link input.field-needed{border-color:#F5B84A!important;box-shadow:0 0 0 2px rgba(245,184,74,.6),0 0 14px 2px rgba(245,184,74,.4)!important;background:rgba(245,184,74,.12)}
+#bridge-filled-hint{margin:4px 0 8px;padding:8px 10px;border:1px solid #50bca8;border-radius:12px;background:rgba(80,188,168,.16);font-size:13px;font-weight:700;line-height:1.4}
+#bridge-filled-hint button{display:block;width:100%;margin-top:6px}
+.cg-lead{margin:2px 0 6px;font-size:13px;font-weight:700;line-height:1.4}
+.cg-h{margin:9px 0 3px;font-size:13px;font-weight:800;color:var(--key);line-height:1.35}
+.cg-p{margin:0 0 4px;font-size:12.5px;line-height:18px;word-break:keep-all}
+.cg-note{margin:6px 0;font-size:12.5px;line-height:18px;color:var(--sub)}
+.cg-btn{display:block;width:100%;margin:6px 0 2px}
 #tutorial .tut-bubble.shake{animation:tutShake .38s ease}
 @keyframes tutShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 #tutorial .tut-bubble-top{display:flex;align-items:center;gap:6px}
@@ -521,14 +532,21 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <input type="text" id="bridge-url" placeholder="https://...exec" autocomplete="off" spellcheck="false">
 <label for="bridge-token">전용 토큰</label>
 <div class="row"><input type="password" id="bridge-token" autocomplete="new-password" aria-label="전용 토큰"><button id="bridge-token-show" type="button" aria-pressed="false">토큰 표시</button></div>
+<p id="bridge-filled-hint" role="status" hidden>입력 완료! 이제 아래 「저장 &amp; 바로 켜기」를 누르세요 <button type="button" id="bridge-goto-key">▼ 열쇠 저장으로 이동</button></p>
 <details id="connect-guide">
 <summary>처음 연결 안내 · 주소와 토큰이 없을 때</summary>
+<p class="cg-lead">아직 연결이 안 됐다면, 아래 두 가지 중에 해당하는 방법으로 채워 주세요.</p>
+<h4 class="cg-h">① 이미 다른 기기에서 연결해 둔 분</h4>
+<p class="cg-p">그 기기의 <b>설정 → 연결</b>에서 <b>브릿지 주소</b>와 <b>전용 토큰</b>을 그대로 복사해 위 두 칸에 붙여넣으면 끝이에요.</p>
+<h4 class="cg-h">② 완전 처음인 분</h4>
 <ol>
 <li><a id="connect-guide-script" href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Apps Script 열기 ↗</a> 로 내 프로젝트를 열고, 브릿지 코드를 붙여넣은 뒤 [배포 → 새 배포]에서 웹 앱으로 배포하세요. 배포하면 나오는 주소가 위 「브릿지 주소」 칸에 들어갑니다.</li>
 <li>Apps Script의 [프로젝트 설정 → 스크립트 속성]에 정해 둔 토큰 값이 위 「전용 토큰」 칸입니다. 주소와 토큰이 둘 다 맞아야 연결돼요.</li>
 <li>열쇠는 같은 화면 맨 아래 「빠른 대화 열쇠」 칸에 붙여넣고 「저장 &amp; 바로 켜기」를 누르면 끝이에요. 무료 열쇠는 <a id="connect-guide-key" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a> 에서 받을 수 있어요.</li>
 </ol>
-<p class="sub">어느 기기에서 열어도 이 순서 그대로 하면 돼요. 주소·토큰은 이 기기에만 저장됩니다.</p>
+<p class="cg-note" id="connect-guide-keep">아래 「빠른 대화 열쇠」 칸에 붙여넣어 둔 열쇠는 지워지지 않았어요.</p>
+<button type="button" id="guide-back-key" class="cg-btn">▼ 아래 열쇠 저장으로 돌아가기</button>
+<p class="cg-note">주소·토큰·열쇠는 이 기기에만 저장됩니다.</p>
 </details>
 <label for="bridge-sender">전송 이름</label>
 <input type="text" id="bridge-sender" maxlength="24" value="대표">
@@ -578,6 +596,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div class="row"><input type="password" id="relay-key-input" autocomplete="off" spellcheck="false" placeholder="열쇠 붙여넣기" aria-label="빠른 대화 열쇠"><button id="relay-key-show" type="button" aria-pressed="false">표시</button></div>
 <div class="wrap" style="margin:10px 0"><button id="relay-key-save" type="button" class="primary">저장 &amp; 바로 켜기</button><button id="relay-key-clear" type="button" hidden>열쇠 지우기</button></div>
 <p id="relay-key-status" class="status" role="status"></p>
+<button type="button" id="relay-key-top" class="cg-btn" hidden>▲ 위 주소·토큰 채우러 가기</button>
 </div>
 <p class="sub">브릿지 주소·토큰은 이 기기에만 저장됩니다. 토큰을 넣어 둔 화면을 잃어버리면 Apps Script 속성에서 토큰만 바꾸면 즉시 무효화됩니다.</p>
 </section>
@@ -672,7 +691,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.8.1-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.8.2-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',pollSec=30;
@@ -784,7 +803,7 @@ on('bridge-token-show',function(){revealToken(el('bridge-token').type==='passwor
 on('bridge-reset',function(){
  el('bridge-url').value='';el('bridge-token').value='';revealToken(false);
  epoch++;pollBusy=false;sending=0;lastBridgeError='';lastPollTime='';lastPollCount=0;
- clearNotice();editLink();put('bridge-status','연결 정보를 지웠습니다');updateBadge();live();log('연결 정보 초기화');
+ clearNotice();editLink();bridgeFieldsCheck();put('bridge-status','연결 정보를 지웠습니다');updateBadge();live();log('연결 정보 초기화');
 });
 function updateBadge(){
  var badge=el('bridge-badge');
@@ -1039,12 +1058,48 @@ function keyStatus(text){
  put('relay-key-status',text);
  if(tut.open&&tut.step===4){tutLayout();}
 }
+var bridgeHelpOn=false;
+function bridgeUrlOk(){return /^https:\/\//i.test(String(el('bridge-url').value).trim());}
+function bridgeTokenOk(){return !!String(el('bridge-token').value).trim();}
+function bridgeFilled(){return bridgeUrlOk()&&bridgeTokenOk();}
+function drawerScrollTo(id,pad){
+ var d=el('drawer'),t=el(id);if(!d||!t){return;}
+ var lab=d.querySelector('label[for="'+id+'"]');if(lab){t=lab;}
+ var head=d.querySelector('header'),hh=head?head.getBoundingClientRect().height:0;
+ var dr=d.getBoundingClientRect(),tr=t.getBoundingClientRect();
+ var top=Math.max(0,Math.round(d.scrollTop+(tr.top-dr.top)-hh-(pad||12))),smooth=false;
+ try{smooth='scrollBehavior' in document.documentElement.style;}catch(e){}
+ if(smooth){try{d.scrollTo({top:top,left:0,behavior:'smooth'});return;}catch(e){}}
+ d.scrollTop=top;
+}
+function bridgeFieldsCheck(){
+ var u=el('bridge-url'),t=el('bridge-token'),hint=el('bridge-filled-hint'),top=el('relay-key-top'),g=el('connect-guide');
+ if(bridgeUrlOk()){u.classList.remove('field-needed');}
+ if(bridgeTokenOk()){t.classList.remove('field-needed');}
+ var filled=bridgeFilled();
+ if(hint){hint.hidden=!(g&&g.open&&filled);}
+ if(top){top.hidden=!(bridgeHelpOn&&!filled);}
+ if(bridgeHelpOn){keyStatus(filled?'✅ 주소와 토큰을 다 채웠어요. 이제 아래 「저장 & 바로 켜기」를 누르세요.':'먼저 위 연결 주소와 토큰을 입력해 주세요.');}
+}
+function bridgeGoTop(){
+ var g=el('connect-guide'),u=el('bridge-url'),t=el('bridge-token');
+ if(g){g.open=true;}
+ bridgeHelpOn=true;
+ if(!bridgeUrlOk()){u.classList.add('field-needed');}
+ if(!bridgeTokenOk()){t.classList.add('field-needed');}
+ bridgeFieldsCheck();
+ drawerScrollTo(!bridgeUrlOk()?'bridge-url':(!bridgeTokenOk()?'bridge-token':'connect-guide'),14);
+}
+function bridgeBackToKey(){
+ if(bridgeFilled()&&tut.open&&!tut.done&&tut.soft&&tut.step===4){tutSetStep(4);return;}
+ drawerScrollTo('relay-key-box',14);
+}
 function openConnectGuide(){
  var g=el('connect-guide');
  if(!g){return;}
  g.open=true;
  if(tut.open&&!tut.done&&tut.step===4){tutSoft();}
- try{g.scrollIntoView({block:'center'});}catch(e){}
+ bridgeGoTop();
 }
 function disarmKey(){
  clearTimeout(keyClearTimer);keyClearArmed=false;put('relay-key-clear','열쇠 지우기');
@@ -1064,6 +1119,7 @@ on('relay-key-save',function(){
   if(!data||data.ok!==true){
    keyStatus(relayKeyError(data&&data.error));log('빠른 대화 열쇠 저장 실패 · '+keyErrorCode(data));return;
   }
+  bridgeHelpOn=false;el('relay-key-top').hidden=true;el('bridge-filled-hint').hidden=true;
   el('relay-key-input').value='';revealKey(false);log('빠른 대화 열쇠 저장됨');
   if(gen!==epoch){keyStatus('');return;}
   bridgePost({action:'ping',token:bridgeToken},function(pd){
@@ -1109,6 +1165,11 @@ on('relay-key-clear',function(){
 el('relay-key-input').addEventListener('keydown',function(e){
  if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();el('relay-key-save').click();}
 });
+on('guide-back-key',function(){bridgeBackToKey();});
+on('bridge-goto-key',function(){bridgeBackToKey();});
+on('relay-key-top',function(){bridgeGoTop();});
+watch('bridge-url',bridgeFieldsCheck);watch('bridge-token',bridgeFieldsCheck);
+el('connect-guide').addEventListener('toggle',bridgeFieldsCheck);
 
 REPLY_PROVIDERS.relay=function(text,rules,ctx,done){
  var source=String(text==null?'':text),cur=msLine(source),history=[],i=chars.indexOf(ch),targetKey=chars[i],targetName=routeKeys[i]||names[i],cid=msHex8(),gen=epoch;
@@ -2661,7 +2722,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.8.1-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Desk Clock · v0.8.2-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -2932,7 +2993,7 @@ loadChatLog();updateChatDot();
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Desk Clock v0.8.1-public 시작');
+refresh();openDB();scheduleBlink();log('Desk Clock v0.8.2-public 시작');
 setTimeout(tutAutoOpen,350);
 }());
 </script>

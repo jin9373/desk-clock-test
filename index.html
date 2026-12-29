@@ -267,6 +267,15 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 @keyframes tutGlow{0%,100%{box-shadow:0 0 0 2.5px #FFD37A,0 0 10px 2px rgba(255,211,122,.9),0 0 24px 6px rgba(255,211,122,.35)}50%{box-shadow:0 0 0 3.5px #FFE9B0,0 0 20px 6px rgba(255,211,122,1),0 0 42px 12px rgba(255,211,122,.55)}}
 #tutorial .tut-block{position:absolute;pointer-events:auto;background:transparent;cursor:not-allowed}
 #tutorial .tut-bubble{position:absolute;left:0;top:0;z-index:4;width:min(304px,calc(100vw - 20px));background:#FFFBF0;border:2px solid #C9A15C;border-radius:16px;padding:11px 13px 10px;box-shadow:0 16px 36px rgba(8,14,24,.55),inset 0 0 0 2px #FFFBF0,inset 0 0 0 3px #E7D5B0;pointer-events:auto;color:#2B1A12;text-align:left}
+#tutorial.tut-typing .tut-bubble{visibility:hidden}
+#tutorial.tut-soft .tut-hole,#tutorial.tut-soft .tut-ring{display:none}
+#tutorial.tut-soft .tut-block{pointer-events:none}
+#tutorial.tut-soft .tut-bubble{visibility:hidden}
+#connect-guide{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:rgba(127,127,127,.08)}
+#connect-guide summary{cursor:pointer;font-weight:700;font-size:13px;min-height:32px;line-height:32px}
+#connect-guide ol{margin:4px 0 4px;padding-left:18px;font-size:12.5px;line-height:18px}
+#connect-guide li{margin:0 0 6px;word-break:keep-all}
+#connect-guide a{color:var(--key);font-weight:700}
 #tutorial .tut-bubble.shake{animation:tutShake .38s ease}
 @keyframes tutShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 #tutorial .tut-bubble-top{display:flex;align-items:center;gap:6px}
@@ -506,12 +515,21 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 </section>
 <section id="panel-link" hidden>
 <h2>브릿지 연결</h2>
-<p class="sub">탭에서 말하거나 보낸 문장이 전용 Apps Script 브릿지를 거쳐 발신함으로 전송되고, AI 답장을 이 탭에서 받아 읽습니다.</p>
+<p class="sub">이 화면에서 말하거나 보낸 문장이 전용 Apps Script 브릿지를 거쳐 발신함으로 전송되고, AI 답장을 이 화면에서 받아 읽습니다.</p>
 <div class="wrap" style="margin:10px 0"><button id="tutorial-replay" type="button">🎓 튜토리얼 다시 보기</button></div>
 <label for="bridge-url">브릿지 주소 (https://...exec)</label>
 <input type="text" id="bridge-url" placeholder="https://...exec" autocomplete="off" spellcheck="false">
 <label for="bridge-token">전용 토큰</label>
 <div class="row"><input type="password" id="bridge-token" autocomplete="new-password" aria-label="전용 토큰"><button id="bridge-token-show" type="button" aria-pressed="false">토큰 표시</button></div>
+<details id="connect-guide">
+<summary>처음 연결 안내 · 주소와 토큰이 없을 때</summary>
+<ol>
+<li><a id="connect-guide-script" href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Apps Script 열기 ↗</a> 로 내 프로젝트를 열고, 브릿지 코드를 붙여넣은 뒤 [배포 → 새 배포]에서 웹 앱으로 배포하세요. 배포하면 나오는 주소가 위 「브릿지 주소」 칸에 들어갑니다.</li>
+<li>Apps Script의 [프로젝트 설정 → 스크립트 속성]에 정해 둔 토큰 값이 위 「전용 토큰」 칸입니다. 주소와 토큰이 둘 다 맞아야 연결돼요.</li>
+<li>열쇠는 같은 화면 맨 아래 「빠른 대화 열쇠」 칸에 붙여넣고 「저장 &amp; 바로 켜기」를 누르면 끝이에요. 무료 열쇠는 <a id="connect-guide-key" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a> 에서 받을 수 있어요.</li>
+</ol>
+<p class="sub">어느 기기에서 열어도 이 순서 그대로 하면 돼요. 주소·토큰은 이 기기에만 저장됩니다.</p>
+</details>
 <label for="bridge-sender">전송 이름</label>
 <input type="text" id="bridge-sender" maxlength="24" value="대표">
 <label for="route-a">A 수신·발신 매핑 이름</label>
@@ -561,7 +579,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div class="wrap" style="margin:10px 0"><button id="relay-key-save" type="button" class="primary">저장 &amp; 바로 켜기</button><button id="relay-key-clear" type="button" hidden>열쇠 지우기</button></div>
 <p id="relay-key-status" class="status" role="status"></p>
 </div>
-<p class="sub">브릿지 주소·토큰은 이 기기에만 저장됩니다. 토큰이 든 탭을 잃어버리면 Apps Script 속성에서 토큰만 바꾸면 즉시 무효화됩니다.</p>
+<p class="sub">브릿지 주소·토큰은 이 기기에만 저장됩니다. 토큰을 넣어 둔 화면을 잃어버리면 Apps Script 속성에서 토큰만 바꾸면 즉시 무효화됩니다.</p>
 </section>
 </aside>
 <div id="tutorial" hidden>
@@ -654,7 +672,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.8.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.8.1-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',pollSec=30;
@@ -1021,16 +1039,23 @@ function keyStatus(text){
  put('relay-key-status',text);
  if(tut.open&&tut.step===4){tutLayout();}
 }
+function openConnectGuide(){
+ var g=el('connect-guide');
+ if(!g){return;}
+ g.open=true;
+ if(tut.open&&!tut.done&&tut.step===4){tutSoft();}
+ try{g.scrollIntoView({block:'center'});}catch(e){}
+}
 function disarmKey(){
  clearTimeout(keyClearTimer);keyClearArmed=false;put('relay-key-clear','열쇠 지우기');
 }
 on('relay-key-save',function(){
  if(keyBusy){return;}
  var key=el('relay-key-input').value.trim(),gen=epoch,payload;
- if(!key){keyStatus('열쇠를 먼저 붙여넣어 주세요.');return;}
  if(!bridgeUrl||!/^https:\/\//i.test(bridgeUrl.trim())||!bridgeToken||!bridgeToken.trim()){
-  keyStatus('먼저 위 연결 주소와 토큰을 입력해 주세요.');return;
+  keyStatus('먼저 위 연결 주소와 토큰을 입력해 주세요.');openConnectGuide();return;
  }
+ if(!key){keyStatus('열쇠를 먼저 붙여넣어 주세요.');return;}
  disarmKey();keyBusy=true;el('relay-key-save').disabled=true;keyStatus('저장하고 연결을 확인하는 중…');
  payload={action:'set_relay_key',token:bridgeToken};
  payload['api'+'Key']=key;
@@ -1054,7 +1079,7 @@ on('relay-key-save',function(){
    }
    el('relay-toggle').checked=true;saveSettings();applyRelayMode();quickHint();
    keyStatus('✅ 연결 완료! 이제 말하기를 눌러 보세요!');
-   if(tut.open&&!tut.done&&tut.step===4){tutSetStep(5);}
+   if(tut.open&&!tut.done&&tut.step===4){tutSetStep(5,true);}
   },15000);
  },25000);
 });
@@ -2636,7 +2661,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.8.0-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Desk Clock · v0.8.1-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -2702,13 +2727,14 @@ window.addEventListener('pagehide',function(){
  videos.forEach(function(v){v.pause();});
 });
 window.addEventListener('pageshow',function(e){if(e.persisted){render();}});
-var TUT_KEY='desk_clock.tutorial.v1.seen';
+var TUT_KEY='desk_clock.tutorial.v2.seen';
 var TUT_TOTAL=5;
-var tut={open:false,done:false,step:1,replay:false,timers:[],nudgeT:0};
+var TUT_SAVED_DESC='✅ 열쇠가 저장됐어요! 이제 큰 「말하기」 버튼을 눌러 말을 걸어 보세요.';
+var tut={open:false,done:false,step:1,replay:false,soft:false,timers:[],nudgeT:0,vvT:0};
 var TUT_STEPS=[null,
  {title:'말 걸 비서 고르기',desc:'아래 동그란 버튼 중 하나를 눌러 말을 걸 비서를 골라 보세요.'},
  {title:'설정 열기',desc:'오른쪽 위 ⚙️ 설정을 눌러 보세요. 말투·연결 같은 걸 여기서 바꿔요.'},
- {title:'연결 탭 열기',desc:'설정 위쪽의 「연결」 탭을 눌러 보세요.'},
+ {title:'연결 탭 열기',desc:'설정 위쪽의 「연결」 탭을 눌러 보세요. 주소·토큰 칸이 비어 있으면 「처음 연결 안내」를 펼쳐 순서대로 채우면 돼요.'},
  {title:'빠른 대화 열쇠 넣기',desc:'「무료 열쇠 받기」로 받은 열쇠를 붙여넣고 「저장 & 바로 켜기」를 누르면 끝! 이미 넣었다면 아래 건너뛰기를 누르세요.'},
  {title:'말하기 눌러 보기!',desc:'이제 큰 「말하기」 버튼을 눌러 말을 걸어 보세요.'}
 ];
@@ -2716,11 +2742,16 @@ function tutSeen(){try{return localStorage.getItem(TUT_KEY)==='1';}catch(e){retu
 function tutMarkSeen(){try{localStorage.setItem(TUT_KEY,'1');}catch(e){}}
 function tutClear(){
  tut.timers.forEach(function(id){clearTimeout(id);});tut.timers=[];
- clearTimeout(tut.nudgeT);el('tutBubble').className='tut-bubble';
+ clearTimeout(tut.nudgeT);clearTimeout(tut.vvT);tut.soft=false;
+ el('tutBubble').className='tut-bubble';el('tutorial').className='';
 }
-function tutSetStep(n){
+function tutSoft(){
+ if(!tut.open||tut.done||tut.step!==4){return;}
+ tut.soft=true;tutClear();tut.soft=true;el('tutorial').className='tut-soft';
+}
+function tutSetStep(n,saved){
  tutClear();tut.step=n;put('tutBadge',n+'/'+TUT_TOTAL);put('tutTitle',TUT_STEPS[n].title);
- put('tutDesc',TUT_STEPS[n].desc);put('tutHint','여기를 눌러 보세요 👆');
+ put('tutDesc',(n===5&&saved)?TUT_SAVED_DESC:TUT_STEPS[n].desc);put('tutHint','여기를 눌러 보세요 👆');
  el('tutNext').hidden=!(n===4||n===5);put('tutNext',n===5?'완료':'다음 ›');
  el('tutAlready').hidden=n!==4;
  if(n===5&&!el('drawer').hidden){closeDrawer();}
@@ -2728,7 +2759,7 @@ function tutSetStep(n){
  tutLayout();tut.timers.push(setTimeout(tutLayout,60),setTimeout(tutLayout,320));
 }
 function tutStart(replay){
- tut.open=true;tut.done=false;tut.replay=!!replay;el('tutorial').hidden=false;tutSetStep(1);
+ tut.open=true;tut.done=false;tut.replay=!!replay;tut.soft=false;el('tutorial').hidden=false;tutSetStep(1);
 }
 function tutEnd(markSeen){
  tutClear();tut.open=false;tut.done=true;el('tutorial').hidden=true;if(markSeen){tutMarkSeen();}
@@ -2739,30 +2770,124 @@ function tutRect(id,x,y,w,h){
  var style=el(id).style;style.left=x+'px';style.top=y+'px';style.width=w+'px';style.height=h+'px';
 }
 function tutClamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
-function tutLayout(){
- if(!tut.open||tut.done){return;}
- var target=el(['','char-switch','btn-settings','tab-link','relay-key-box','btn-listen'][tut.step]);
- var r=target.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,pad=tut.step===4?8:6;
+function tutView(){
+ var vw=window.innerWidth,vh=window.innerHeight,x=0,y=0,vv=window.visualViewport;
+ if(vv&&vv.width>0&&vv.height>0){vw=Math.round(vv.width);vh=Math.round(vv.height);x=Math.round(vv.offsetLeft||0);y=Math.round(vv.offsetTop||0);}
+ return {x:x,y:y,w:vw,h:vh};
+}
+function tutHoleFrom(r,pad,vw,vh){
  var hl=Math.max(2,r.left-pad),ht=Math.max(2,r.top-pad),hr=Math.min(vw-2,r.right+pad),hb=Math.min(vh-2,r.bottom+pad);
- if(hr-hl<8||hb-ht<8){return;}
- tutRect('tutHole',hl,ht,hr-hl,hb-ht);tutRect('tutRing',hl,ht,hr-hl,hb-ht);
- tutRect('tutBlockTop',0,0,vw,ht);tutRect('tutBlockBottom',0,hb,vw,vh-hb);
- tutRect('tutBlockLeft',0,ht,hl,hb-ht);tutRect('tutBlockRight',hr,ht,vw-hr,hb-ht);
- var b=el('tutBubble'),bw=b.offsetWidth,bh=b.offsetHeight,gap=14,m=10,cx=(hl+hr)/2;
- var left=cx-bw/2,top=(ht+hb-bh)/2,place,skip=el('tutSkip');
- if(ht>=bh+gap+m){place='top';top=ht-bh-gap;}
- else if(vh-hb>=bh+gap+m){place='bottom';top=hb+gap;}
- else if(hl>=bw+gap+m){place='left';left=hl-bw-gap;}
- else if(vw-hr>=bw+gap+m){place='right';left=hr+gap;}
- else{place='bottom';top=Math.min(vh-bh-m,hb+gap);}
- left=tutClamp(left,m,vw-bw-m);top=tutClamp(top,m,vh-bh-m);
- b.style.left=left+'px';b.style.top=top+'px';b.setAttribute('data-placement',place);
- b.style.setProperty('--arrow-x',tutClamp(cx-left,18,bw-18)+'px');
- var edge=vw-20-skip.offsetWidth,avoid=vw-10;
- if(ht<52&&hr>edge){avoid=hl-12;}
- if(top<46&&left+bw>edge){avoid=Math.min(avoid,left-12);}
- skip.style.top=avoid<skip.offsetWidth+8?(vh-46)+'px':'10px';
+ if(hr-hl<8||hb-ht<8){return null;}
+ return {l:hl,t:ht,r:hr,b:hb};
+}
+function tutAbove(bw,bh,hole,view,gap,m){
+ if(hole.t-bh-gap<view.y+m){return null;}
+ return {place:'top',left:tutClamp((hole.l+hole.r)/2-bw/2,view.x+m,Math.max(view.x+m,view.x+view.w-bw-m)),top:hole.t-bh-gap};
+}
+function tutPlace(bw,bh,hole,view,gap,m){
+ var x=view.x,y=view.y,w=view.w,h=view.h;
+ if(!hole){return null;}
+ if(hole.t-bh-gap>=y+m){return tutAbove(bw,bh,hole,view,gap,m);}
+ if(y+h-hole.b-bh-gap>=m){return {place:'bottom',left:tutClamp((hole.l+hole.r)/2-bw/2,x+m,Math.max(x+m,x+w-bw-m)),top:hole.b+gap};}
+ if(h>=bh+2*m){
+  if(hole.l-bw-gap>=x+m){return {place:'left',left:hole.l-bw-gap,top:tutClamp((hole.t+hole.b-bh)/2,y+m,Math.max(y+m,y+h-bh-m))};}
+  if(x+w-hole.r-bw-gap>=m){return {place:'right',left:hole.r+gap,top:tutClamp((hole.t+hole.b-bh)/2,y+m,Math.max(y+m,y+h-bh-m))};}
+ }
+ return null;
+}
+function tutStep4Sub(){
+ var ids=['relay-key-input','relay-key-show','relay-key-save','relay-key-clear'],l=1e9,t=1e9,r=-1e9,b=-1e9,n=0,i,e,q;
+ for(i=0;i<ids.length;i++){e=el(ids[i]);if(!e||e.hidden||!e.getClientRects().length){continue;}
+  q=e.getBoundingClientRect();if(q.width<=0||q.height<=0){continue;}
+  l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom);n++;}
+ if(n<2){return null;}
+ return {left:l,top:t,right:r,bottom:b,width:r-l,height:b-t};
+}
+function tutTry4(getRect,pad,view,bw,bh,gap,m,vw,vh){
+ var r=getRect(),hole=tutHoleFrom(r,pad,vw,vh),pos=null,d=el('drawer'),max=0,want,nxt;
+ if(!hole){return {r:r,hole:null,pos:null};}
+ pos=tutAbove(bw,bh,hole,view,gap,m);
+ if(pos){return {r:r,hole:hole,pos:pos};}
+ if(d&&!d.hidden){
+  max=Math.max(0,d.scrollHeight-d.clientHeight);
+  want=view.y+m+pad+gap+bh+1;
+  if(want+r.height+pad+m<=view.y+view.h){
+   nxt=tutClamp(Math.round(d.scrollTop-(want-r.top)),0,max);
+   if(Math.abs(nxt-d.scrollTop)>=1){d.scrollTop=nxt;}
+  }
+ }
+ r=getRect();hole=tutHoleFrom(r,pad,vw,vh);
+ if(hole){pos=tutPlace(bw,bh,hole,view,gap,m);}
+ if(pos||!hole){return {r:r,hole:hole,pos:pos};}
+ if(d&&!d.hidden){
+  want=view.y+view.h-m-pad-gap-bh-r.height-1;
+  if(want>=view.y+m){
+   nxt=tutClamp(Math.round(d.scrollTop-(want-r.top)),0,max);
+   if(Math.abs(nxt-d.scrollTop)>=1){d.scrollTop=nxt;r=getRect();hole=tutHoleFrom(r,pad,vw,vh);if(hole){pos=tutPlace(bw,bh,hole,view,gap,m);}}
+  }
+ }
+ return {r:r,hole:hole,pos:pos};
+}
+function tutReveal4(getRect,view){
+ var d=el('drawer');if(!d||d.hidden){return;}
+ var r=getRect();if(!r||r.height<=0){return;}
+ var want=view.y+Math.max(2,Math.round((view.h-r.height)/2)),max=Math.max(0,d.scrollHeight-d.clientHeight);
+ var nxt=tutClamp(Math.round(d.scrollTop-(want-r.top)),0,max);
+ if(Math.abs(nxt-d.scrollTop)>=1){d.scrollTop=nxt;}
+}
+function tutApply(hole,pos,view,typing){
+ var vw=window.innerWidth,vh=window.innerHeight,b=el('tutBubble'),skip=el('tutSkip'),edge,avoid;
+ tutRect('tutHole',hole.l,hole.t,hole.r-hole.l,hole.b-hole.t);tutRect('tutRing',hole.l,hole.t,hole.r-hole.l,hole.b-hole.t);
+ tutRect('tutBlockTop',0,0,vw,hole.t);tutRect('tutBlockBottom',0,hole.b,vw,Math.max(0,vh-hole.b));
+ tutRect('tutBlockLeft',0,hole.t,hole.l,hole.b-hole.t);tutRect('tutBlockRight',hole.r,hole.t,Math.max(0,vw-hole.r),hole.b-hole.t);
+ el('tutorial').className=typing?'tut-typing':'';
+ if(pos){
+  b.style.left=pos.left+'px';b.style.top=pos.top+'px';b.setAttribute('data-placement',pos.place);
+  b.style.setProperty('--arrow-x',tutClamp((hole.l+hole.r)/2-pos.left,18,Math.max(18,b.offsetWidth-18))+'px');
+ }
+ edge=vw-20-skip.offsetWidth;avoid=vw-10;
+ if(hole.t-view.y<52&&hole.r>edge){avoid=hole.l-12;}
+ if(pos&&pos.top-view.y<46&&pos.left+b.offsetWidth>edge){avoid=Math.min(avoid,pos.left-12);}
+ skip.style.top=avoid<skip.offsetWidth+8?(view.y+view.h-46)+'px':(view.y+10)+'px';
  skip.style.right=avoid<skip.offsetWidth+8?'10px':(vw-avoid)+'px';
+}
+function tutLayoutBasic(){
+ var step=tut.step,target=el(['','char-switch','btn-settings','tab-link','relay-key-box','btn-listen'][step]);
+ if(!target){return;}
+ var view=tutView(),vw=window.innerWidth,vh=window.innerHeight,pad=6;
+ var r=target.getBoundingClientRect(),hole=tutHoleFrom(r,pad,vw,vh);
+ if(!hole){return;}
+ var b=el('tutBubble'),bw=b.offsetWidth,bh=b.offsetHeight,gap=14,m=10;
+ var pos=tutPlace(bw,bh,hole,view,gap,m);
+ if(!pos){
+  pos={place:'bottom',left:tutClamp((hole.l+hole.r)/2-bw/2,view.x+m,Math.max(view.x+m,view.x+view.w-bw-m)),
+       top:tutClamp(hole.b+gap,view.y+m,Math.max(view.y+m,view.y+view.h-bh-m))};
+ }
+ tutApply(hole,pos,view,false);
+}
+function tutLayout4(){
+ var view=tutView(),vw=window.innerWidth,vh=window.innerHeight,pad=8,gap=14,m=10,r2,h2;
+ var b=el('tutBubble'),bw=b.offsetWidth,bh=b.offsetHeight,typing=false;
+ var boxRect=function(){return el('relay-key-box').getBoundingClientRect();};
+ var subRect=function(){return tutStep4Sub()||boxRect();};
+ var f=tutTry4(boxRect,pad,view,bw,bh,gap,m,vw,vh);
+ if(!f.pos){
+  var f2=tutTry4(subRect,pad,view,bw,bh,gap,m,vw,vh);
+  if(f2.hole){f=f2;}
+  if(!f.pos){typing=true;}
+ }
+ if(!f.hole){return;}
+ if(typing){
+  tutReveal4(subRect,view);
+  r2=subRect();h2=tutHoleFrom(r2,pad,vw,vh);
+  if(h2){f={r:r2,hole:h2,pos:null};}
+ }
+ tutApply(f.hole,typing?null:f.pos,view,typing);
+}
+function tutLayout(){
+ if(!tut.open||tut.done||tut.soft){return;}
+ if(tut.step===4){tutLayout4();return;}
+ tutLayoutBasic();
 }
 function tutNudge(){
  var b=el('tutBubble');clearTimeout(tut.nudgeT);b.className='tut-bubble';void b.offsetWidth;
@@ -2773,15 +2898,18 @@ function tutIsTarget(t){
  if(tut.step===1){b=t.closest('#char-switch button');return !!b&&!b.hidden&&b.getClientRects().length>0;}
  return !!t.closest(['','','#btn-settings','#tab-link','#relay-key-box','#btn-listen'][tut.step]);
 }
+function tutVV(){if(!tut.open||tut.done||tut.soft){return;}clearTimeout(tut.vvT);tut.vvT=setTimeout(tutLayout,40);}
 document.addEventListener('keydown',function(e){
- if(tut.open&&!tut.done&&(e.key==='Escape'||e.keyCode===27)){e.preventDefault();e.stopPropagation();}
+ if(tut.open&&!tut.done&&!tut.soft&&(e.key==='Escape'||e.keyCode===27)){e.preventDefault();e.stopPropagation();}
 },true);
-window.addEventListener('resize',function(){if(tut.open&&!tut.done){tutLayout();}});
+window.addEventListener('resize',function(){if(tut.open&&!tut.done&&!tut.soft){tutLayout();}});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',tutVV);window.visualViewport.addEventListener('scroll',tutVV);}
 el('drawer').addEventListener('scroll',function(){if(tut.open&&!tut.done&&tut.step===4){tutLayout();}});
-window.__tabDesk.getTutorial=function(){return {open:tut.open,step:tut.step,done:tut.done,replay:tut.replay};};
+el('relay-key-input').addEventListener('focus',tutVV);el('relay-key-input').addEventListener('blur',tutVV);
+window.__tabDesk.getTutorial=function(){return {open:tut.open,step:tut.step,done:tut.done,replay:tut.replay,soft:tut.soft,seen:tutSeen(),typing:el('tutorial').className.indexOf('tut-typing')>=0};};
 
 document.addEventListener('click',function(e){
- if(!tut.open||tut.done){return;}
+ if(!tut.open||tut.done||tut.soft){return;}
  var t=e.target; if(!t||!t.closest){return;}
  if(t.closest('#tutSkip')){e.preventDefault();e.stopPropagation();tutEnd(true);return;}
  if(t.closest('#tutNext')||t.closest('#tutAlready')){e.preventDefault();e.stopPropagation();if(tut.step>=5){tutFinish();}else{tutSetStep(tut.step+1);}return;}
@@ -2790,7 +2918,7 @@ document.addEventListener('click',function(e){
  if(!tutIsTarget(t)){e.preventDefault();e.stopPropagation();tutNudge();return;}
  var step=tut.step;
  setTimeout(function(){
-  if(!tut.open||tut.done||tut.step!==step){return;}
+  if(!tut.open||tut.done||tut.soft||tut.step!==step){return;}
   if(step===1){tutSetStep(2);}
   else if(step===2){tutSetStep(3);}
   else if(step===3){tutSetStep(4);}
@@ -2804,7 +2932,7 @@ loadChatLog();updateChatDot();
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Desk Clock v0.8.0-public 시작');
+refresh();openDB();scheduleBlink();log('Desk Clock v0.8.1-public 시작');
 setTimeout(tutAutoOpen,350);
 }());
 </script>

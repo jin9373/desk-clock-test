@@ -196,15 +196,6 @@ nav{gap:4px}
 #panel-reply input:disabled,#panel-reply select:disabled{opacity:.55}
 @media(max-width:400px){#drawer nav button{font-size:11px;padding:9px 0}#drawer nav #tab-voice{flex:1.7}}
 @media(max-width:480px){#panel-reply input[type=text],#panel-reply select.r-mode{font-size:13px;padding:8px 10px}}
-#talk-pill{flex:1;min-width:0;display:flex;align-items:stretch;border-radius:55px;overflow:hidden;border:1px solid #fff8;background:rgb(var(--tone));box-shadow:0 4px 28px rgba(var(--tone),.23)}
-#talk-pill[data-listening=true]{animation:listenPulse 1.4s ease-in-out infinite}
-#talk-pill #btn-listen{flex:3 1 0;width:auto;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:clamp(60px,9vmin,86px)}
-#talk-pill #btn-listen[aria-pressed=true]{animation:none}
-#talk-pill #btn-chat{flex:1 1 0;width:auto;min-width:0;border:0;border-left:1px solid #0b253240;border-radius:0;background:rgba(11,37,50,.10);box-shadow:none;color:#0b2532;min-height:clamp(60px,9vmin,86px);padding:0 2px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;white-space:nowrap}
-#talk-row:has(#btn-stop:not([hidden])) #talk-pill #btn-chat{font-size:13px}
-#chat-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff4d3a;box-shadow:0 0 0 2px #fff;pointer-events:none}
-@media(max-width:420px){#talk-pill #btn-chat{font-size:13px}}
-@media(max-height:440px){#talk-pill #btn-listen,#talk-pill #btn-chat{min-height:46px}#talk-pill #btn-chat{font-size:13px}}
 #chat-backdrop{position:fixed;inset:0;background:#020b166b;z-index:5}
 #chat-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(94vw,560px);max-height:72vh;padding:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--edge);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0005;z-index:6;animation:sheetUp .22s ease-out;overscroll-behavior:contain}
 @keyframes sheetUp{from{transform:translate(-50%,24px);opacity:.5}to{transform:translate(-50%,0);opacity:1}}
@@ -229,7 +220,10 @@ nav{gap:4px}
 @keyframes slideInPrev{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
 body.slide-fx #stage[data-slide=next] #placeholder,body.slide-fx #stage[data-slide=next] #img-layer{animation:slideInNext .24s ease-out}
 body.slide-fx #stage[data-slide=prev] #placeholder,body.slide-fx #stage[data-slide=prev] #img-layer{animation:slideInPrev .24s ease-out}
-@media(max-width:420px){#talk-pill #btn-chat{min-width:60px}}
+#talk-row > #btn-stop{width:99px}
+#btn-chat{flex:none;width:99px;border-radius:55px;padding:0 4px;min-height:clamp(60px,9vmin,86px);background:rgb(var(--tone));color:#0b2532;border:1px solid #ffffff99;box-shadow:0 4px 22px rgba(var(--tone),.35);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;white-space:nowrap}
+#chat-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff4d3a;box-shadow:0 0 0 2px #fff;pointer-events:none}
+@media(max-height:440px){#btn-chat{min-height:46px;font-size:13px}}
 </style>
 </head>
 <body data-char="b">
@@ -267,10 +261,8 @@ body.slide-fx #stage[data-slide=prev] #placeholder,body.slide-fx #stage[data-sli
 <div id="reply-caption" hidden><b id="reply-sender"></b><span id="reply-text"></span></div>
 <p id="live-pill" role="status" aria-live="polite" hidden></p>
 <div id="talk-row">
-<div id="talk-pill">
 <button id="btn-listen" type="button" aria-pressed="false"><span id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="btn-listen-label">말하기</span></button>
 <button id="btn-chat" type="button" aria-haspopup="dialog" aria-controls="chat-sheet" aria-expanded="false"><span id="btn-chat-label">대화보기</span><span id="chat-dot" hidden aria-hidden="true"></span></button>
-</div>
 <button id="btn-stop" type="button" aria-pressed="false" hidden>■ 중지</button>
 </div>
 <div id="text-send" hidden>
@@ -510,7 +502,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.6.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.6.1-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',routeKeys=['A','B','C'],pollSec=30;
@@ -629,9 +621,9 @@ function updateBadge(){
 }
 function syncTalkButtons(){
  var listening=listenState==='starting'||listenState==='listening',playing=tts!=='idle';
- el('talk-pill').setAttribute('data-listening',String(listening));
  el('btn-listen').setAttribute('aria-pressed',String(listening));
  put('btn-listen-label',listening?'취소':sending>0?'보내는 중':'말하기');
+ el('btn-chat').hidden=playing;
  el('btn-stop').hidden=!playing;
  el('btn-stop').setAttribute('aria-pressed',String(playing));
 }
@@ -2034,7 +2026,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.6.0-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Desk Clock · v0.6.1-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -2106,7 +2098,7 @@ loadChatLog();updateChatDot();
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Desk Clock v0.6.0-public 시작');
+refresh();openDB();scheduleBlink();log('Desk Clock v0.6.1-public 시작');
 }());
 </script>
 </body>

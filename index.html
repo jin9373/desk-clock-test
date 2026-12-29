@@ -253,6 +253,35 @@ body.slide-fx #stage[data-slide=prev] #placeholder,body.slide-fx #stage[data-sli
 #think-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:rgb(var(--tone));animation:thinkPulse 1s ease-in-out infinite}
 @keyframes thinkPulse{50%{opacity:.25}}
 body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:none!important}
+#panel-link label.row{display:flex;align-items:center;gap:8px;margin-top:10px}
+#panel-link label.row input[type=checkbox]{flex:none;margin:0}
+#relay-key-box{margin:10px 0 12px;padding:12px;border:1px solid var(--edge);border-radius:14px;background:rgba(127,127,127,.10)}
+#relay-key-help{margin:4px 0 8px}
+#relay-key-get{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin:0 0 8px;border-radius:13px;border:1px solid var(--edge);background:var(--panel);color:var(--key);font-weight:700;text-decoration:none}
+#relay-key-box input[type=password],#relay-key-box input[type=text]{flex:1;width:auto;min-width:0;margin:0;border:1px solid var(--edge);color:var(--ink);background:var(--box);border-radius:13px;padding:9px;min-height:44px}
+#relay-key-show{flex:none}
+#relay-key-clear{color:var(--warn)}
+#tutorial{position:fixed;inset:0;z-index:60;pointer-events:none}
+#tutorial .tut-hole{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:16px;box-shadow:0 0 0 4000px rgba(4,10,18,.76);pointer-events:none;transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease}
+#tutorial .tut-ring{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:16px;pointer-events:none;transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease;animation:tutGlow 1.15s ease-in-out infinite}
+@keyframes tutGlow{0%,100%{box-shadow:0 0 0 2.5px #FFD37A,0 0 10px 2px rgba(255,211,122,.9),0 0 24px 6px rgba(255,211,122,.35)}50%{box-shadow:0 0 0 3.5px #FFE9B0,0 0 20px 6px rgba(255,211,122,1),0 0 42px 12px rgba(255,211,122,.55)}}
+#tutorial .tut-block{position:absolute;pointer-events:auto;background:transparent;cursor:not-allowed}
+#tutorial .tut-bubble{position:absolute;left:0;top:0;z-index:4;width:min(304px,calc(100vw - 20px));background:#FFFBF0;border:2px solid #C9A15C;border-radius:16px;padding:11px 13px 10px;box-shadow:0 16px 36px rgba(8,14,24,.55),inset 0 0 0 2px #FFFBF0,inset 0 0 0 3px #E7D5B0;pointer-events:auto;color:#2B1A12;text-align:left}
+#tutorial .tut-bubble.shake{animation:tutShake .38s ease}
+@keyframes tutShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+#tutorial .tut-bubble-top{display:flex;align-items:center;gap:6px}
+#tutorial .tut-badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:#3A1F57;color:#FFD37A;font-size:11.5px;font-weight:800}
+#tutorial .tut-title{margin:5px 0 0;font-size:17px;font-weight:800;color:#3A1F57;line-height:1.2}
+#tutorial .tut-desc{margin:4px 0 7px;font-size:12.5px;font-weight:600;color:#5A4032;line-height:18px;word-break:keep-all}
+#tutorial .tut-bubble-foot{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+#tutorial .tut-hint{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;color:#4B2A6B;animation:tutBob .9s ease-in-out infinite}
+@keyframes tutBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+#tutorial .tut-example{display:inline-flex;align-items:center;height:30px;min-height:0;padding:0 10px;border-radius:99px;border:1.5px solid #4B2A6B;background:#4B2A6B;color:#FFE2A0;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+#tutorial .tut-tail{position:absolute;width:16px;height:16px;background:#FFFBF0;transform:rotate(45deg);left:var(--arrow-x,50%);margin-left:-8px;pointer-events:none}
+#tutorial .tut-bubble[data-placement=top] .tut-tail{bottom:-10px;border-right:2px solid #C9A15C;border-bottom:2px solid #C9A15C;border-bottom-right-radius:4px}
+#tutorial .tut-bubble[data-placement=bottom] .tut-tail{top:-10px;border-left:2px solid #C9A15C;border-top:2px solid #C9A15C;border-top-left-radius:4px}
+#tutorial .tut-bubble[data-placement=left] .tut-tail,#tutorial .tut-bubble[data-placement=right] .tut-tail{display:none}
+#tutorial .tut-skip2{position:fixed;top:10px;right:10px;z-index:66;height:36px;min-height:0;min-width:76px;padding:0 13px;border-radius:99px;border:1.5px solid #FFD37A;background:#2E1747;color:#FFF8EC;font-size:12.5px;font-weight:800;cursor:pointer;pointer-events:auto;box-shadow:0 5px 14px rgba(8,14,24,.45)}
 </style>
 </head>
 <body data-char="b" data-caption="off">
@@ -478,6 +507,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <section id="panel-link" hidden>
 <h2>브릿지 연결</h2>
 <p class="sub">탭에서 말하거나 보낸 문장이 전용 Apps Script 브릿지를 거쳐 발신함으로 전송되고, AI 답장을 이 탭에서 받아 읽습니다.</p>
+<div class="wrap" style="margin:10px 0"><button id="tutorial-replay" type="button">🎓 튜토리얼 다시 보기</button></div>
 <label for="bridge-url">브릿지 주소 (https://...exec)</label>
 <input type="text" id="bridge-url" placeholder="https://...exec" autocomplete="off" spellcheck="false">
 <label for="bridge-token">전용 토큰</label>
@@ -523,9 +553,33 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <label class="row"><input type="checkbox" id="relay-toggle">빠른 대화 모드</label>
 <p class="sub" id="relay-hint">켜면 말할 때 바로 대답해요. 연결이 늦어지면 아래 대답 규칙으로 자동으로 돌아가요.</p>
 <p id="bridge-features" class="status" role="status" hidden><span class="feat" id="feat-relay" data-state="off">빠른 대화: 아직 확인 안 함</span> <span class="feat" id="feat-media" data-state="off">사진→영상: 아직 확인 안 함</span></p>
+<div id="relay-key-box">
+<label for="relay-key-input">빠른 대화 열쇠</label>
+<p class="sub" id="relay-key-help">복사한 열쇠를 여기 붙여넣고 저장하면 바로 켜져요.</p>
+<a id="relay-key-get" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a>
+<div class="row"><input type="password" id="relay-key-input" autocomplete="off" spellcheck="false" placeholder="열쇠 붙여넣기" aria-label="빠른 대화 열쇠"><button id="relay-key-show" type="button" aria-pressed="false">표시</button></div>
+<div class="wrap" style="margin:10px 0"><button id="relay-key-save" type="button" class="primary">저장 &amp; 바로 켜기</button><button id="relay-key-clear" type="button" hidden>열쇠 지우기</button></div>
+<p id="relay-key-status" class="status" role="status"></p>
+</div>
 <p class="sub">브릿지 주소·토큰은 이 기기에만 저장됩니다. 토큰이 든 탭을 잃어버리면 Apps Script 속성에서 토큰만 바꾸면 즉시 무효화됩니다.</p>
 </section>
 </aside>
+<div id="tutorial" hidden>
+<div class="tut-hole" id="tutHole" aria-hidden="true"></div>
+<div class="tut-ring" id="tutRing" aria-hidden="true"></div>
+<div class="tut-block tb-top" id="tutBlockTop" aria-hidden="true"></div>
+<div class="tut-block tb-bottom" id="tutBlockBottom" aria-hidden="true"></div>
+<div class="tut-block tb-left" id="tutBlockLeft" aria-hidden="true"></div>
+<div class="tut-block tb-right" id="tutBlockRight" aria-hidden="true"></div>
+<div class="tut-bubble" id="tutBubble" role="dialog" aria-label="튜토리얼 안내">
+<div class="tut-bubble-top"><span class="tut-badge" id="tutBadge">1/5</span></div>
+<h3 class="tut-title" id="tutTitle"></h3>
+<p class="tut-desc" id="tutDesc"></p>
+<div class="tut-bubble-foot"><span class="tut-hint" id="tutHint">여기를 눌러 보세요 👆</span><button type="button" class="tut-example" id="tutNext" hidden>다음 ›</button><button type="button" class="tut-example" id="tutAlready" hidden>이미 연결됨 · 건너뛰기</button></div>
+<i class="tut-tail" id="tutTail" aria-hidden="true"></i>
+</div>
+<button type="button" class="tut-skip2" id="tutSkip" aria-label="건너뛰기">건너뛰기</button>
+</div>
 <script>
 (function () {
 'use strict';
@@ -600,7 +654,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.7.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.8.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',pollSec=30;
@@ -941,7 +995,96 @@ function applyPingFeatures(data){
  el('feat-relay').setAttribute('data-state',msRelayReady?'ok':'off');
  el('feat-media').setAttribute('data-state',msFeat?'ok':'off');
  quickHint();msRender();
+el('relay-key-clear').hidden=!msRelayReady;
+if(msRelayReady){keyClearArmed=false;put('relay-key-clear','열쇠 지우기');}
 }
+var keyBusy=false,keyClearArmed=false,keyClearTimer;
+function revealKey(open){
+ el('relay-key-input').type=open?'text':'password';
+ el('relay-key-show').setAttribute('aria-pressed',String(open));
+ put('relay-key-show',open?'숨기기':'표시');
+}
+on('relay-key-show',function(){revealKey(el('relay-key-input').type==='password');});
+function relayKeyError(code){
+ if(code==='invalid_key'){return '열쇠가 올바른 모양이 아니에요. 다시 복사해서 붙여넣어 주세요.';}
+ if(code==='auth_error'){return '열쇠가 맞지 않아요. 다시 복사해서 붙여넣어 주세요.';}
+ if(code==='quota'){return '열쇠는 받았는데 지금 잠시 한도가 찼어요. 잠깐 뒤에 다시 해 보세요.';}
+ if(code==='unauthorized'){return '토큰이 맞지 않아요. 위 전용 토큰을 다시 확인해 주세요.';}
+ if(code==='unknown_action'){return '연결 서버가 아직 예전 버전이에요. 새로 올리면 여기서 바로 저장할 수 있어요.';}
+ return '연결 확인에 실패했어요. 인터넷 연결을 확인하고 다시 해 보세요.';
+}
+function keyErrorCode(data){
+ var v=data&&data.error;
+ return ['invalid_key','auth_error','quota','unauthorized','unknown_action','server_error','네트워크 오류','응답 형식 오류','브릿지 주소를 확인하세요'].indexOf(v)>=0?v:'오류';
+}
+function keyStatus(text){
+ put('relay-key-status',text);
+ if(tut.open&&tut.step===4){tutLayout();}
+}
+function disarmKey(){
+ clearTimeout(keyClearTimer);keyClearArmed=false;put('relay-key-clear','열쇠 지우기');
+}
+on('relay-key-save',function(){
+ if(keyBusy){return;}
+ var key=el('relay-key-input').value.trim(),gen=epoch,payload;
+ if(!key){keyStatus('열쇠를 먼저 붙여넣어 주세요.');return;}
+ if(!bridgeUrl||!/^https:\/\//i.test(bridgeUrl.trim())||!bridgeToken||!bridgeToken.trim()){
+  keyStatus('먼저 위 연결 주소와 토큰을 입력해 주세요.');return;
+ }
+ disarmKey();keyBusy=true;el('relay-key-save').disabled=true;keyStatus('저장하고 연결을 확인하는 중…');
+ payload={action:'set_relay_key',token:bridgeToken};
+ payload['api'+'Key']=key;
+ bridgePost(payload,function(data){
+  keyBusy=false;el('relay-key-save').disabled=false;
+  if(!data||data.ok!==true){
+   keyStatus(relayKeyError(data&&data.error));log('빠른 대화 열쇠 저장 실패 · '+keyErrorCode(data));return;
+  }
+  el('relay-key-input').value='';revealKey(false);log('빠른 대화 열쇠 저장됨');
+  if(gen!==epoch){keyStatus('');return;}
+  bridgePost({action:'ping',token:bridgeToken},function(pd){
+   if(gen!==epoch){return;}
+   if(pd&&pd.ok){
+    lastBridgeError='';updateBadge();
+    put('bridge-status','핑 성공 · '+(/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(pd.version)?pd.version:'')+' · 대상 '+(Array.isArray(pd.targets)?pd.targets.length:0)+'개 · '+time(new Date()));
+    log(el('bridge-status').textContent);applyPingFeatures(pd);
+   }else{
+    msRelayKnown=true;msRelayReady=true;el('bridge-features').hidden=false;
+    put('feat-relay','빠른 대화: 준비됨');el('feat-relay').setAttribute('data-state','ok');
+    el('relay-key-clear').hidden=false;quickHint();msRender();
+   }
+   el('relay-toggle').checked=true;saveSettings();applyRelayMode();quickHint();
+   keyStatus('✅ 연결 완료! 이제 말하기를 눌러 보세요!');
+   if(tut.open&&!tut.done&&tut.step===4){tutSetStep(5);}
+  },15000);
+ },25000);
+});
+on('relay-key-clear',function(){
+ if(keyBusy){return;}
+ if(!keyClearArmed){
+  keyClearArmed=true;put('relay-key-clear','한 번 더 누르면 지워져요');
+  keyClearTimer=setTimeout(disarmKey,4000);return;
+ }
+ disarmKey();
+ if(!bridgeUrl||!/^https:\/\//i.test(bridgeUrl.trim())||!bridgeToken.trim()){
+  keyStatus('먼저 위 연결 주소와 토큰을 입력해 주세요.');return;
+ }
+ var gen=epoch;
+ keyBusy=true;
+ bridgePost({action:'clear_relay_key',token:bridgeToken},function(data){
+  keyBusy=false;
+  if(gen!==epoch){return;}
+  if(!data||data.ok!==true){
+   keyStatus('지우지 못했어요. 잠시 뒤에 다시 해 보세요.');log('빠른 대화 열쇠 지우기 실패 · '+keyErrorCode(data));return;
+  }
+  el('relay-toggle').checked=false;saveSettings();applyRelayMode();msRelayKnown=true;msRelayReady=false;
+  put('feat-relay','빠른 대화: 미설정');el('feat-relay').setAttribute('data-state','off');el('relay-key-clear').hidden=true;
+  keyStatus('열쇠를 지웠어요.');quickHint();log('빠른 대화 열쇠 지움');
+ },15000);
+});
+el('relay-key-input').addEventListener('keydown',function(e){
+ if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();el('relay-key-save').click();}
+});
+
 REPLY_PROVIDERS.relay=function(text,rules,ctx,done){
  var source=String(text==null?'':text),cur=msLine(source),history=[],i=chars.indexOf(ch),targetKey=chars[i],targetName=routeKeys[i]||names[i],cid=msHex8(),gen=epoch;
  if(ctx&&ctx.preview){REPLY_PROVIDERS.keyword(source,rules,ctx,done);return;}
@@ -1835,6 +1978,7 @@ el('settings-import').onchange=function(){
 };
 
 function openDrawer(t){
+ revealKey(false);
  tab=['voice','greet','reply','diag','link'].indexOf(t)>=0?t:'media';
  el('name-input').value=names[chars.indexOf(ch)];
  drawer.hidden=false;el('drawer-backdrop').hidden=false;el('btn-settings').setAttribute('aria-expanded','true');
@@ -1846,6 +1990,7 @@ function openDrawer(t){
  msRender();
 }
 function closeDrawer(){
+ revealKey(false);disarmKey();
  drawer.hidden=true;el('drawer-backdrop').hidden=true;el('btn-settings').setAttribute('aria-expanded','false');
  disarm();log('설정 닫기');
 }
@@ -2491,7 +2636,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.7.0-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Desk Clock · v0.8.0-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -2557,13 +2702,110 @@ window.addEventListener('pagehide',function(){
  videos.forEach(function(v){v.pause();});
 });
 window.addEventListener('pageshow',function(e){if(e.persisted){render();}});
+var TUT_KEY='desk_clock.tutorial.v1.seen';
+var TUT_TOTAL=5;
+var tut={open:false,done:false,step:1,replay:false,timers:[],nudgeT:0};
+var TUT_STEPS=[null,
+ {title:'말 걸 비서 고르기',desc:'아래 동그란 버튼 중 하나를 눌러 말을 걸 비서를 골라 보세요.'},
+ {title:'설정 열기',desc:'오른쪽 위 ⚙️ 설정을 눌러 보세요. 말투·연결 같은 걸 여기서 바꿔요.'},
+ {title:'연결 탭 열기',desc:'설정 위쪽의 「연결」 탭을 눌러 보세요.'},
+ {title:'빠른 대화 열쇠 넣기',desc:'「무료 열쇠 받기」로 받은 열쇠를 붙여넣고 「저장 & 바로 켜기」를 누르면 끝! 이미 넣었다면 아래 건너뛰기를 누르세요.'},
+ {title:'말하기 눌러 보기!',desc:'이제 큰 「말하기」 버튼을 눌러 말을 걸어 보세요.'}
+];
+function tutSeen(){try{return localStorage.getItem(TUT_KEY)==='1';}catch(e){return true;}}
+function tutMarkSeen(){try{localStorage.setItem(TUT_KEY,'1');}catch(e){}}
+function tutClear(){
+ tut.timers.forEach(function(id){clearTimeout(id);});tut.timers=[];
+ clearTimeout(tut.nudgeT);el('tutBubble').className='tut-bubble';
+}
+function tutSetStep(n){
+ tutClear();tut.step=n;put('tutBadge',n+'/'+TUT_TOTAL);put('tutTitle',TUT_STEPS[n].title);
+ put('tutDesc',TUT_STEPS[n].desc);put('tutHint','여기를 눌러 보세요 👆');
+ el('tutNext').hidden=!(n===4||n===5);put('tutNext',n===5?'완료':'다음 ›');
+ el('tutAlready').hidden=n!==4;
+ if(n===5&&!el('drawer').hidden){closeDrawer();}
+ if(n===4){try{el('relay-key-box').scrollIntoView({block:'center'});}catch(e){}}
+ tutLayout();tut.timers.push(setTimeout(tutLayout,60),setTimeout(tutLayout,320));
+}
+function tutStart(replay){
+ tut.open=true;tut.done=false;tut.replay=!!replay;el('tutorial').hidden=false;tutSetStep(1);
+}
+function tutEnd(markSeen){
+ tutClear();tut.open=false;tut.done=true;el('tutorial').hidden=true;if(markSeen){tutMarkSeen();}
+}
+function tutFinish(){tutEnd(true);}
+function tutAutoOpen(){if(tut.open||tut.done||tutSeen()){return;}tutStart(false);}
+function tutRect(id,x,y,w,h){
+ var style=el(id).style;style.left=x+'px';style.top=y+'px';style.width=w+'px';style.height=h+'px';
+}
+function tutClamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function tutLayout(){
+ if(!tut.open||tut.done){return;}
+ var target=el(['','char-switch','btn-settings','tab-link','relay-key-box','btn-listen'][tut.step]);
+ var r=target.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight,pad=tut.step===4?8:6;
+ var hl=Math.max(2,r.left-pad),ht=Math.max(2,r.top-pad),hr=Math.min(vw-2,r.right+pad),hb=Math.min(vh-2,r.bottom+pad);
+ if(hr-hl<8||hb-ht<8){return;}
+ tutRect('tutHole',hl,ht,hr-hl,hb-ht);tutRect('tutRing',hl,ht,hr-hl,hb-ht);
+ tutRect('tutBlockTop',0,0,vw,ht);tutRect('tutBlockBottom',0,hb,vw,vh-hb);
+ tutRect('tutBlockLeft',0,ht,hl,hb-ht);tutRect('tutBlockRight',hr,ht,vw-hr,hb-ht);
+ var b=el('tutBubble'),bw=b.offsetWidth,bh=b.offsetHeight,gap=14,m=10,cx=(hl+hr)/2;
+ var left=cx-bw/2,top=(ht+hb-bh)/2,place,skip=el('tutSkip');
+ if(ht>=bh+gap+m){place='top';top=ht-bh-gap;}
+ else if(vh-hb>=bh+gap+m){place='bottom';top=hb+gap;}
+ else if(hl>=bw+gap+m){place='left';left=hl-bw-gap;}
+ else if(vw-hr>=bw+gap+m){place='right';left=hr+gap;}
+ else{place='bottom';top=Math.min(vh-bh-m,hb+gap);}
+ left=tutClamp(left,m,vw-bw-m);top=tutClamp(top,m,vh-bh-m);
+ b.style.left=left+'px';b.style.top=top+'px';b.setAttribute('data-placement',place);
+ b.style.setProperty('--arrow-x',tutClamp(cx-left,18,bw-18)+'px');
+ var edge=vw-20-skip.offsetWidth,avoid=vw-10;
+ if(ht<52&&hr>edge){avoid=hl-12;}
+ if(top<46&&left+bw>edge){avoid=Math.min(avoid,left-12);}
+ skip.style.top=avoid<skip.offsetWidth+8?(vh-46)+'px':'10px';
+ skip.style.right=avoid<skip.offsetWidth+8?'10px':(vw-avoid)+'px';
+}
+function tutNudge(){
+ var b=el('tutBubble');clearTimeout(tut.nudgeT);b.className='tut-bubble';void b.offsetWidth;
+ b.className='tut-bubble shake';tut.nudgeT=setTimeout(function(){b.className='tut-bubble';},420);
+}
+function tutIsTarget(t){
+ var b;
+ if(tut.step===1){b=t.closest('#char-switch button');return !!b&&!b.hidden&&b.getClientRects().length>0;}
+ return !!t.closest(['','','#btn-settings','#tab-link','#relay-key-box','#btn-listen'][tut.step]);
+}
+document.addEventListener('keydown',function(e){
+ if(tut.open&&!tut.done&&(e.key==='Escape'||e.keyCode===27)){e.preventDefault();e.stopPropagation();}
+},true);
+window.addEventListener('resize',function(){if(tut.open&&!tut.done){tutLayout();}});
+el('drawer').addEventListener('scroll',function(){if(tut.open&&!tut.done&&tut.step===4){tutLayout();}});
+window.__tabDesk.getTutorial=function(){return {open:tut.open,step:tut.step,done:tut.done,replay:tut.replay};};
+
+document.addEventListener('click',function(e){
+ if(!tut.open||tut.done){return;}
+ var t=e.target; if(!t||!t.closest){return;}
+ if(t.closest('#tutSkip')){e.preventDefault();e.stopPropagation();tutEnd(true);return;}
+ if(t.closest('#tutNext')||t.closest('#tutAlready')){e.preventDefault();e.stopPropagation();if(tut.step>=5){tutFinish();}else{tutSetStep(tut.step+1);}return;}
+ if(t.closest('#tutBubble')){e.stopPropagation();return;}
+ if(t.closest('.tut-block')){e.preventDefault();e.stopPropagation();tutNudge();return;}
+ if(!tutIsTarget(t)){e.preventDefault();e.stopPropagation();tutNudge();return;}
+ var step=tut.step;
+ setTimeout(function(){
+  if(!tut.open||tut.done||tut.step!==step){return;}
+  if(step===1){tutSetStep(2);}
+  else if(step===2){tutSetStep(3);}
+  else if(step===3){tutSetStep(4);}
+  else if(step===5){tutFinish();}
+ },0);
+},true);
+on('tutorial-replay',function(){ if(!el('drawer').hidden){closeDrawer();} tutStart(true); log('튜토리얼 다시 보기'); });
 syncSlots();renderGreetList();renderAlarmList();renderTimers();renderReplyList();
 loadAlarmFired(new Date());
 loadChatLog();updateChatDot();
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Desk Clock v0.7.0-public 시작');
+refresh();openDB();scheduleBlink();log('Desk Clock v0.8.0-public 시작');
+setTimeout(tutAutoOpen,350);
 }());
 </script>
 </body>

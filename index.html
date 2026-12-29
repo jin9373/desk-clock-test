@@ -182,6 +182,24 @@ nav{gap:4px}
 .timer-chip b{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:480px){.timer-chip{padding:5px 7px;gap:4px}#ai-timers{gap:4px}#panel-greet input[type=text]{padding:8px}}
 @media(max-height:440px){#btn-stop{min-height:46px;padding:0 14px;font-size:16px}}
+.r-row{border:1px solid var(--edge);border-radius:13px;padding:8px 10px;margin:8px 0;background:var(--glass)}
+.r-row.r-off{opacity:.55}
+.r-row[data-mode=local_and_send]{border-color:rgb(var(--tone))}
+.r-top{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.r-toggle{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);flex:none}
+.r-toggle input{width:auto;margin:0}
+.r-mode{flex:1;width:auto;min-width:0;margin:0;font-size:13px;padding:6px 8px}
+.r-del{flex:none;padding:6px 10px;font-size:13px;min-height:36px}
+.r-row .r-keywords,.r-row .r-text{width:100%;margin:4px 0 0}
+.r-add{display:grid;grid-template-columns:1fr auto;gap:6px;margin:8px 0}
+.r-add #reply-new-keywords,.r-add #reply-new-text{grid-column:1/-1;width:100%;margin:0}
+.r-add #reply-new-mode{grid-column:1;width:100%;min-width:0;margin:0}
+.r-add #reply-add{grid-column:2;margin:0}
+#reply-test-input{flex:1;width:auto;min-width:0;margin:0}
+#reply-test-btn{flex:none}
+#panel-reply input:disabled,#panel-reply select:disabled{opacity:.55}
+@media(max-width:400px){#drawer nav button{font-size:11px;padding:9px 0}#drawer nav #tab-voice{flex:1.7}}
+@media(max-width:480px){#panel-reply input[type=text],#panel-reply select.r-mode{font-size:13px;padding:8px 10px}}
 </style>
 </head>
 <body data-char="b">
@@ -230,7 +248,7 @@ nav{gap:4px}
 <div id="drawer-backdrop" hidden></div>
 <aside id="drawer" hidden role="dialog" aria-modal="true" aria-label="설정">
 <header><div class="between"><h2><span id="current-name">B</span> · 설정</h2><button id="drawer-close" aria-label="닫기">✕</button></div>
-<nav role="tablist"><button role="tab" id="tab-media" data-tab="media" aria-selected="true">미디어</button><button role="tab" id="tab-voice" data-tab="voice" aria-selected="false">음성/테스트</button><button role="tab" id="tab-greet" data-tab="greet" aria-selected="false">인사말</button><button role="tab" id="tab-diag" data-tab="diag" aria-selected="false">진단</button><button role="tab" id="tab-link" data-tab="link" aria-selected="false">연결</button></nav></header>
+<nav role="tablist"><button role="tab" id="tab-media" data-tab="media" aria-selected="true">미디어</button><button role="tab" id="tab-voice" data-tab="voice" aria-selected="false">음성/테스트</button><button role="tab" id="tab-greet" data-tab="greet" aria-selected="false">인사말</button><button role="tab" id="tab-reply" data-tab="reply" aria-selected="false">대답</button><button role="tab" id="tab-diag" data-tab="diag" aria-selected="false">진단</button><button role="tab" id="tab-link" data-tab="link" aria-selected="false">연결</button></nav></header>
 <section id="panel-media">
 <h2>이름 · 백업</h2>
 <label for="name-input">현재 칸 표시 이름 (최대 12자)</label>
@@ -327,6 +345,25 @@ nav{gap:4px}
 <div id="alarm-list"></div>
 <div class="row"><input type="time" id="alarm-new-time" value="12:00" aria-label="새 알람 시각"><input type="text" id="alarm-new-text" maxlength="100" placeholder="예: 지금 식사하러 가야 될 점심시간입니다" aria-label="새 알람 문구"><button id="alarm-add" type="button" class="primary">추가</button></div>
 <p class="status" id="alarm-status" role="status"></p>
+</section>
+<section id="panel-reply" hidden>
+<h2>대답 세팅</h2>
+<p class="sub">말을 걸면(말하기·직접 입력) 아래 규칙의 키워드와 먼저 맞춰 봐요. 위쪽 규칙부터 찾고, 대소문자·띄어쓰기는 무시해요.</p>
+<p class="sub" id="reply-priority-note">같은 말에 여러 규칙이 맞으면 목록 위쪽 규칙이 먼저예요. 미매칭 시 기본 동작: 단순 인사는 랜덤 인사말, 그 외에는 인사 후 그대로 전송해요.</p>
+<p class="status" id="reply-count" role="status"></p>
+<div id="reply-list"></div>
+<div class="r-add">
+<input type="text" id="reply-new-keywords" maxlength="120" placeholder="키워드 (쉼표로 여러 개)" aria-label="새 규칙 키워드">
+<input type="text" id="reply-new-text" maxlength="200" placeholder="대답 문구 (TTS로 읽을 글)" aria-label="새 규칙 대답 문구">
+<select id="reply-new-mode" aria-label="새 규칙 동작"><option value="local_only">즉시 대답만</option><option value="local_and_send">즉시 대답 + 전송</option></select>
+<button id="reply-add" type="button" class="primary">추가</button>
+</div>
+<p class="status" id="reply-status" role="status"></p>
+<hr>
+<h2>미리 테스트</h2>
+<p class="sub">문장을 넣어 보면 어떤 규칙이 맞는지, 전송까지 하는지 미리 볼 수 있어요. 실제로 말하거나 전송하지는 않아요.</p>
+<div class="row"><input type="text" id="reply-test-input" maxlength="200" placeholder="예: 내일 일정 확인해 줘" aria-label="미리 테스트 문장"><button id="reply-test-btn" type="button" class="primary">미리 테스트</button></div>
+<p class="status" id="reply-test-result" role="status"></p>
 </section>
 <section id="panel-diag" hidden>
 <div id="diag-panel"><div class="between"><h2>환경 진단</h2><button id="diag-refresh">다시 측정</button></div>
@@ -440,7 +477,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.4.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.5.0-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',routeKeys=['A','B','C'],pollSec=30;
@@ -450,6 +487,17 @@ var lastBridgeError='',pollTimer,lastPollTime='',lastPollCount=0,pollBusy=false,
 var notice='',noticeTimer,interim='',sending=0;
 var DEFAULT_GREETINGS=['네, 듣고 있어요.','말씀하세요.','네, 여기 있어요.','듣고 있어요, 말씀하세요.'];
 var MAX_GREETINGS=20,MAX_ALARMS=10,GREET_MAX_LEN=80,ALARM_MAX_LEN=100,PERIOD_OPTIONS=[0,5,10,15,20,25,30,60];
+var MAX_REPLY_RULES=30,KEYWORDS_MAX=10,KEYWORD_MAX_LEN=30,REPLY_TEXT_MAX_LEN=200,RULE_INPUT_MAX_LEN=120;
+var SIMPLE_GREET_WORDS=['안녕','하이','반가워','반갑','좋은아침','잘지내'];
+var DEFAULT_REPLY_RULES=[
+ {id:'r1',enabled:true,keywords:['안녕','하이'],replyText:'안녕하세요! 불러 주셔서 고마워요.',mode:'local_only'},
+ {id:'r2',enabled:true,keywords:['고마워','고맙','수고'],replyText:'천만에요. 언제든 불러 주세요.',mode:'local_only'},
+ {id:'r3',enabled:true,keywords:['심심해','재밌어'],replyText:'심심하시면 저랑 얘기해요. 무엇이 궁금하세요?',mode:'local_only'},
+ {id:'r4',enabled:true,keywords:['일정','스케줄'],replyText:'네, 일정 확인해서 전달할게요.',mode:'local_and_send'},
+ {id:'r5',enabled:true,keywords:['메일','메시지'],replyText:'네, 메일 확인해서 알려드릴게요.',mode:'local_and_send'},
+ {id:'r6',enabled:true,keywords:['확인','찾아','알려'],replyText:'네, 확인해서 알려드릴게요.',mode:'local_and_send'}
+];
+var replyRules=DEFAULT_REPLY_RULES.map(copyReplyRule),ruleIdSeq=DEFAULT_REPLY_RULES.length,ruleCurrent=null;
 var greetings=DEFAULT_GREETINGS.slice(),alarms=[],checkPeriods=[0,0,0],periodAnchor=[Date.now(),Date.now(),Date.now()];
 var lastGreetIndex=-1,greetCurrent=null,alarmCurrent=null,alarmFiredKey='',alarmFired=[];
 function todayKey(d){return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());}
@@ -554,7 +602,7 @@ function syncTalkButtons(){
 function live(){
  syncTalkButtons();
  var value=listenState!=='idle'?'듣는 중 · '+(interim||'…'):replyCurrent?'답장 재생 중 · '+replyCurrent.sender:
-  alarmCurrent?'알람 재생 중 · '+alarmCurrent.time:greetCurrent?'인사 재생 중':sending?'보내는 중…':notice;
+  alarmCurrent?'알람 재생 중 · '+alarmCurrent.time:greetCurrent?'인사 재생 중':ruleCurrent?'대답 재생 중':sending?'보내는 중…':notice;
  put('live-pill',value);el('live-pill').hidden=!value;
 }
 function clearNotice(){clearTimeout(noticeTimer);notice='';}
@@ -604,6 +652,98 @@ function bridgePost(payload,done){
   },offline).then(null,offline);
  }catch(e){offline();}
 }
+function copyReplyRule(r){return {id:r.id,enabled:r.enabled!==false,keywords:r.keywords.slice(),replyText:r.replyText,mode:r.mode};}
+function nextRuleId(){ruleIdSeq++;return 'r'+ruleIdSeq;}
+function cleanRuleText(v){return String(v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,REPLY_TEXT_MAX_LEN);}
+function parseRuleKeywords(v){
+ var arr=Array.isArray(v)?v:String(v).split(/[,，]/),out=[],i,s;
+ for(i=0;i<arr.length&&out.length<KEYWORDS_MAX;i++){
+  s=String(arr[i]).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,KEYWORD_MAX_LEN);
+  if(s&&out.indexOf(s)<0){out.push(s);}
+ }
+ return out;
+}
+function cleanRuleMode(v){return v==='local_and_send'?'local_and_send':'local_only';}
+function cleanReplyRuleList(list){
+ var out=[],i,r,kw,text,id,used={},n;
+ if(!Array.isArray(list)){return [];}
+ for(i=0;i<list.length&&out.length<MAX_REPLY_RULES;i++){
+  r=list[i];
+  if(!r||typeof r!=='object'){continue;}
+  kw=parseRuleKeywords(r.keywords);
+  text=(r.replyText===undefined||r.replyText===null)?'':cleanRuleText(r.replyText);
+  if(!kw.length||!text){continue;}
+  id=(typeof r.id==='string'&&/^r[0-9]{1,6}$/.test(r.id))?r.id:'';
+  if(!id||used[id]){do{id=nextRuleId();}while(used[id]);}
+  used[id]=true;
+  out.push({id:id,enabled:r.enabled!==false,keywords:kw,replyText:text,mode:cleanRuleMode(r.mode)});
+ }
+ for(i=0;i<out.length;i++){
+  n=parseInt(out[i].id.slice(1),10);
+  if(n>ruleIdSeq){ruleIdSeq=n;}
+ }
+ return out;
+}
+function replyRuleIndex(id){var i;for(i=0;i<replyRules.length;i++){if(replyRules[i].id===id){return i;}}return -1;}
+// ── 대답 제공자(Provider) 교체 지점 ─────────────────────────────
+// 1) REPLY_PROVIDERS 에 새 제공자 함수를 추가한다:
+//    REPLY_PROVIDERS.myProvider=function(text,rules,ctx,done){ … done({provider:'myProvider',matched:…,ruleId:…,mode:'local_only'|'local_and_send',replyText:…,sendText:…,reason:…}); };
+//    (비동기도 가능 — 응답이 오면 done(result) 를 한 번 부를 것. 내부에서 fetch/XHR 사용 가능.)
+// 2) 아래 replyRouter.provider 문자열 하나만 'myProvider' 로 바꾸면 끝.
+//    UI·TTS·전송 계층(sendTranscript·speakRuleReply·sendToBridge)은 수정 0줄.
+// 반환 규격: {provider, matched, ruleId, mode, replyText, sendText, reason}
+//  - mode 'local_only'     → replyText 만 TTS 재생, 전송 없음
+//  - mode 'local_and_send' → replyText 즉시 재생 + sendText(없으면 원문)를 브릿지로 전송
+//  - matched:false, replyText:'' 이면 기존 기본 동작(인사말 재생)으로 폴백
+// ────────────────────────────────────────────────────────────────
+function normReplyKeyword(s){return String(s).toLowerCase().replace(/\s+/g,'');}
+var REPLY_PROVIDERS={};
+REPLY_PROVIDERS.keyword=function(text,rules,ctx,done){
+ var t=normReplyKeyword(text),i,j,r,k,hit='',src=Array.isArray(rules)?rules:[];
+ for(i=0;i<src.length;i++){
+  r=src[i];
+  if(!r||r.enabled===false||!Array.isArray(r.keywords)){continue;}
+  hit='';
+  for(j=0;j<r.keywords.length;j++){
+   k=normReplyKeyword(r.keywords[j]);
+   if(k&&t.indexOf(k)>=0){hit=r.keywords[j];break;}
+  }
+  if(hit){
+   done({provider:'keyword',matched:true,ruleId:r.id,mode:r.mode==='local_and_send'?'local_and_send':'local_only',
+    replyText:String(r.replyText||''),sendText:r.mode==='local_and_send'?String(text==null?'':text):'',
+    reason:'키워드 "'+hit+'" 일치'});
+   return;
+  }
+ }
+ for(i=0;i<SIMPLE_GREET_WORDS.length;i++){
+  if(t&&t.indexOf(SIMPLE_GREET_WORDS[i])>=0){
+   done({provider:'keyword',matched:false,ruleId:null,mode:'local_only',replyText:'',sendText:'',reason:'일치 규칙 없음 · 단순 인사 → 랜덤 인사말'});
+   return;
+  }
+ }
+ done({provider:'keyword',matched:false,ruleId:null,mode:'local_and_send',replyText:'',sendText:String(text==null?'':text),reason:'일치 규칙 없음 · 기본 동작 → 인사 후 전송'});
+};
+var replyRouter={
+ provider:'keyword',
+ pick:function(text,rules,ctx,done){
+  if(typeof ctx==='function'){done=ctx;ctx={};}
+  if(typeof done!=='function'){done=function(){};}
+  var source=String(text==null?'':text),list=Array.isArray(rules)?rules:replyRules,ctxObj=ctx||{},settled=false;
+  var fn=REPLY_PROVIDERS[replyRouter.provider]||REPLY_PROVIDERS.keyword;
+  if(typeof fn!=='function'){fn=REPLY_PROVIDERS.keyword;}
+  fn(source,list,ctxObj,function(res){
+   if(settled){return;}
+   settled=true;
+   if(!res||typeof res!=='object'){
+    res={provider:replyRouter.provider,matched:false,ruleId:null,mode:'local_and_send',replyText:'',sendText:source,reason:'제공자 응답 없음'};
+   }
+   done(res);
+  });
+ }
+};
+window.__tabDesk.replyRouter=replyRouter;
+window.__tabDesk.REPLY_PROVIDERS=REPLY_PROVIDERS;
+window.__tabDesk.getReplyRules=function(){return replyRules.map(copyReplyRule);};
 function pickGreeting(){
  var n=greetings.length;
  if(!n){return '';}
@@ -630,10 +770,16 @@ function announceWait(to){
  var rem=periodRemain(i);
  flash(names[i]+' · 확인까지 약 '+two(Math.floor(rem/60))+':'+two(rem%60)+' (추정)');
 }
-function sendTranscript(text){
- var to=recipient(text),generation=epoch;
- clearNotice();
- speakGreeting();
+function speakRuleReply(line){
+ if(tts!=='idle'||listenState!=='idle'){return;}
+ var i=chars.indexOf(ch);
+ if(!line){return;}
+ ruleCurrent=line;
+ put('reply-sender',names[i]);put('reply-text',line);el('reply-caption').hidden=false;
+ speak(line,voiceCopy(charVoice[i]));
+ live();
+}
+function sendToBridge(text,to,generation){
  if(!bridgeUrl){flash('연결 설정에서 브릿지 주소를 넣으면 전송돼요');log('브릿지 미설정 · 인식: '+text);return;}
  sending++;live();
  bridgePost({action:'send',token:bridgeToken,to:to,text:text,senderLabel:senderLabel},function(data){
@@ -641,6 +787,27 @@ function sendTranscript(text){
   sending--;lastBridgeError=data.ok?'':data.error;updateBadge();
   if(data.ok){log('전송 완료 · '+to+' · '+data.id);live();announceWait(to);}
   else{log('전송 실패 · '+data.error);flash('전송 실패 · 연결 설정을 확인하세요');}
+ });
+}
+function sendTranscript(text){
+ var to=recipient(text),generation=epoch;
+ clearNotice();
+ replyRouter.pick(text,replyRules,{to:to,charIndex:chars.indexOf(ch)},function(res){
+  if(generation!==epoch){return;}
+  if(res&&res.matched){
+   log('대답 규칙 · '+res.ruleId+' · '+(res.mode==='local_and_send'?'즉시 대답 + 전송':'즉시 대답만')+' · '+res.reason);
+   speakRuleReply(res.replyText);
+   if(res.mode==='local_and_send'){sendToBridge(res.sendText||text,to,generation);}
+   return;
+  }
+  if(res&&res.mode==='local_only'){
+   log('대답 미매칭 · 단순 인사 · '+res.reason);
+   speakGreeting();
+   return;
+  }
+  log('대답 미매칭 · 기본 동작 · '+res.reason);
+  speakGreeting();
+  sendToBridge((res&&res.sendText)||text,to,generation);
  });
 }
 function pumpReplies(){
@@ -793,6 +960,95 @@ function renderTimers(){
   else{rem=periodRemain(i);put('timer-time-'+c,two(Math.floor(rem/60))+':'+two(rem%60));el('timer-chip-'+c).setAttribute('aria-label',names[i]+' 다음 확인까지 약 '+Math.floor(rem/60)+'분 '+(rem%60)+'초 (추정)');}
  }
 }
+function renderReplyList(){
+ var box=el('reply-list'),n=replyRules.length,i,r,row,top,lab,cb,sp,mode,del,kw,txt;
+ box.textContent='';
+ for(i=0;i<n;i++){
+  r=replyRules[i];
+  row=document.createElement('div');row.className='r-row'+(r.enabled?'':' r-off');row.setAttribute('data-reply-row',String(i));row.setAttribute('data-mode',r.mode);
+  top=document.createElement('div');top.className='r-top';
+  lab=document.createElement('label');lab.className='r-toggle';
+  cb=document.createElement('input');cb.type='checkbox';cb.className='r-on';cb.checked=r.enabled;
+  cb.setAttribute('aria-label','규칙 '+(i+1)+' 사용');cb.setAttribute('data-reply-on',String(i));
+  cb.onchange=function(){toggleReplyRule(Number(this.getAttribute('data-reply-on')),this.checked);};
+  sp=document.createElement('span');sp.textContent='사용';
+  lab.appendChild(cb);lab.appendChild(sp);
+  mode=document.createElement('select');mode.className='r-mode';mode.setAttribute('aria-label','규칙 '+(i+1)+' 동작');mode.setAttribute('data-reply-mode',String(i));
+  mode.add(new Option('즉시 대답만','local_only'));mode.add(new Option('즉시 대답 + 전송','local_and_send'));mode.value=r.mode;
+  mode.onchange=function(){editReplyMode(Number(this.getAttribute('data-reply-mode')),this);};
+  del=document.createElement('button');del.type='button';del.className='r-del';del.textContent='삭제';
+  del.setAttribute('aria-label','규칙 '+(i+1)+' 삭제');del.setAttribute('data-reply-del',String(i));
+  del.onclick=function(){deleteReplyRule(Number(this.getAttribute('data-reply-del')));};
+  top.appendChild(lab);top.appendChild(mode);top.appendChild(del);
+  kw=document.createElement('input');kw.type='text';kw.className='r-keywords';kw.maxLength=RULE_INPUT_MAX_LEN;kw.value=r.keywords.join(', ');
+  kw.setAttribute('aria-label','규칙 '+(i+1)+' 키워드');kw.setAttribute('data-reply-keywords',String(i));kw.placeholder='키워드 (쉼표로 여러 개)';
+  kw.onchange=function(){editReplyKeywords(Number(this.getAttribute('data-reply-keywords')),this);};
+  txt=document.createElement('input');txt.type='text';txt.className='r-text';txt.maxLength=REPLY_TEXT_MAX_LEN;txt.value=r.replyText;
+  txt.setAttribute('aria-label','규칙 '+(i+1)+' 대답 문구');txt.setAttribute('data-reply-text',String(i));txt.placeholder='대답 문구 (TTS로 읽을 글)';
+  txt.onchange=function(){editReplyText(Number(this.getAttribute('data-reply-text')),this);};
+  row.appendChild(top);row.appendChild(kw);row.appendChild(txt);box.appendChild(row);
+ }
+ put('reply-count','대답 규칙 '+n+' / '+MAX_REPLY_RULES+' · 남은 자리 '+(MAX_REPLY_RULES-n)+'개'+(n>=MAX_REPLY_RULES?' · 가득 참':''));
+ el('reply-add').disabled=n>=MAX_REPLY_RULES;el('reply-new-keywords').disabled=n>=MAX_REPLY_RULES;el('reply-new-text').disabled=n>=MAX_REPLY_RULES;el('reply-new-mode').disabled=n>=MAX_REPLY_RULES;
+ el('reply-new-keywords').placeholder=n>=MAX_REPLY_RULES?'가득 참 · 남은 자리 0개':'키워드 (쉼표로 여러 개)';
+}
+function toggleReplyRule(i,on){
+ if(i<0||i>=replyRules.length){return;}
+ replyRules[i].enabled=!!on;renderReplyList();saveSettings();
+ put('reply-status','규칙 '+(i+1)+' '+(on?'사용':'끔'));log('대답 규칙 '+(i+1)+' '+(on?'사용':'끔'));
+}
+function editReplyMode(i,sel){
+ if(i<0||i>=replyRules.length){return;}
+ replyRules[i].mode=cleanRuleMode(sel.value);renderReplyList();saveSettings();
+ put('reply-status','규칙 '+(i+1)+' 동작 · '+(replyRules[i].mode==='local_and_send'?'즉시 대답 + 전송':'즉시 대답만'));log('대답 규칙 '+(i+1)+' 동작 · '+replyRules[i].mode);
+}
+function editReplyKeywords(i,input){
+ if(i<0||i>=replyRules.length){return;}
+ var kw=parseRuleKeywords(input.value);
+ if(!kw.length){put('reply-status','키워드는 비울 수 없어요. 지우려면 삭제를 누르세요.');input.value=replyRules[i].keywords.join(', ');return;}
+ if(kw.join('|')!==replyRules[i].keywords.join('|')){replyRules[i].keywords=kw;saveSettings();log('대답 규칙 '+(i+1)+' 키워드 수정 · '+kw.join(', '));}
+ input.value=kw.join(', ');
+ put('reply-status','규칙 '+(i+1)+' 키워드 · '+kw.join(', '));
+}
+function editReplyText(i,input){
+ if(i<0||i>=replyRules.length){return;}
+ var tx=cleanRuleText(input.value);
+ if(!tx){put('reply-status','대답 문구는 비울 수 없어요. 지우려면 삭제를 누르세요.');input.value=replyRules[i].replyText;return;}
+ if(tx!==replyRules[i].replyText){replyRules[i].replyText=tx;saveSettings();log('대답 규칙 '+(i+1)+' 문구 수정');put('reply-status','규칙 '+(i+1)+' 문구 수정');}
+ input.value=tx;
+}
+function deleteReplyRule(i){
+ if(i<0||i>=replyRules.length){return;}
+ replyRules.splice(i,1);renderReplyList();saveSettings();
+ put('reply-status','규칙 삭제 · 남은 자리 '+(MAX_REPLY_RULES-replyRules.length)+'개');log('대답 규칙 삭제 · 총 '+replyRules.length+'개');
+}
+function addReplyRule(){
+ var kw=parseRuleKeywords(el('reply-new-keywords').value),tx=cleanRuleText(el('reply-new-text').value),md=cleanRuleMode(el('reply-new-mode').value),r;
+ if(replyRules.length>=MAX_REPLY_RULES){put('reply-status','대답 규칙은 최대 '+MAX_REPLY_RULES+'개까지예요');return;}
+ if(!kw.length||!tx){put('reply-status','키워드와 대답 문구를 모두 입력해 주세요');return;}
+ r={id:nextRuleId(),enabled:true,keywords:kw,replyText:tx,mode:md};
+ replyRules.push(r);el('reply-new-keywords').value='';el('reply-new-text').value='';renderReplyList();saveSettings();
+ put('reply-status','규칙 추가 · '+r.id+' · '+(md==='local_and_send'?'즉시 대답 + 전송':'즉시 대답만')+' · 총 '+replyRules.length+'개');
+ log('대답 규칙 추가 · '+r.id+' · '+kw.join(', ')+' · '+md);
+}
+on('reply-add',addReplyRule);
+function testReplyPreview(){
+ var text=(el('reply-test-input').value||'').trim(),desc;
+ if(!text){put('reply-test-result','미리 테스트할 문장을 입력해 주세요');return;}
+ replyRouter.pick(text,replyRules,{preview:true,charIndex:chars.indexOf(ch)},function(res){
+  var idx=res&&res.matched?replyRuleIndex(res.ruleId):-1;
+  if(res&&res.matched){
+   desc='일치 · 규칙 '+(idx+1)+' ('+res.ruleId+') · '+res.reason+' · '+(res.mode==='local_and_send'?'즉시 대답 + 전송':'즉시 대답만')+' · 대답: "'+res.replyText+'"'+(res.mode==='local_and_send'?' · 전송: "'+res.sendText+'"':' · 전송: 없음');
+  }else if(res&&res.mode==='local_only'){
+   desc='일치 없음 · 기본 동작: 단순 인사 → 랜덤 인사말 · 전송 없음';
+  }else{
+   desc='일치 없음 · 기본 동작: 인사 후 전송 · 전송: "'+text+'"';
+  }
+  put('reply-test-result',desc);log('미리 테스트 · '+text+' → '+desc);
+ });
+}
+on('reply-test-btn',testReplyPreview);
+el('reply-test-input').addEventListener('keydown',function(e){if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();testReplyPreview();}});
 function renderGreetList(){
  var box=el('greet-list'),n=greetings.length,i,row,input,btn;
  box.textContent='';
@@ -875,7 +1131,7 @@ function getSettings(){
  return {names:names.slice(),theme:document.documentElement.getAttribute('data-theme'),
   mode:setting,fit:stage.getAttribute('data-fit'),autoblink:el('autoblink-toggle').checked,store:settingsStore,
   voices:charVoice.map(voiceCopy),routeKeys:routeKeys.slice(),pollSec:pollSec,senderLabel:senderLabel,bridgeUrl:bridgeUrl,bridgeToken:bridgeToken,
-  greetings:greetings.slice(),alarms:alarms.map(function(a){return {time:a.time,text:a.text};}),checkPeriods:checkPeriods.slice()};
+  greetings:greetings.slice(),alarms:alarms.map(function(a){return {time:a.time,text:a.text};}),checkPeriods:checkPeriods.slice(),replyRules:replyRules.map(copyReplyRule)};
 }
 function cleanName(value,i){
  return String(value).replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ').slice(0,12)||['A','B','C'][i];
@@ -900,6 +1156,10 @@ function applySettings(s){
  if(Array.isArray(s.greetings)){greetings=cleanGreetList(s.greetings);lastGreetIndex=-1;renderGreetList();}
  if(Array.isArray(s.alarms)){alarms=cleanAlarmList(s.alarms);renderAlarmList();}
  if(Array.isArray(s.checkPeriods)&&s.checkPeriods.length===3){s.checkPeriods.forEach(function(v,i){checkPeriods[i]=allowedPeriod(v);});chars.forEach(function(c,i){el('period-'+c).value=String(checkPeriods[i]);});renderTimers();}
+ if(Array.isArray(s.replyRules)){
+  s.replyRules=s.replyRules.filter(function(r){return r&&typeof r.replyText==='string'&&(typeof r.keywords==='string'||(Array.isArray(r.keywords)&&r.keywords.every(function(k){return typeof k==='string';})));});
+ }
+ if(Array.isArray(s.replyRules)){replyRules=cleanReplyRuleList(s.replyRules);renderReplyList();}
  restoreRadio(s);render();syncDiag();
 }
 function readLocalSettings(){
@@ -938,7 +1198,7 @@ el('name-input').addEventListener('keydown',function(e){
 on('settings-export',function(){
  var s=getSettings(),data={app:'desk-clock',version:1,exportedAt:new Date().toISOString(),
   names:s.names,theme:s.theme,mode:s.mode,fit:s.fit,autoblink:s.autoblink,
-  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods};
+  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules};
  var link=document.createElement('a'),url;
  try{
   url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -969,7 +1229,7 @@ el('settings-import').onchange=function(){
 };
 
 function openDrawer(t){
- tab=['voice','greet','diag','link'].indexOf(t)>=0?t:'media';
+ tab=['voice','greet','reply','diag','link'].indexOf(t)>=0?t:'media';
  el('name-input').value=names[chars.indexOf(ch)];
  drawer.hidden=false;el('drawer-backdrop').hidden=false;el('btn-settings').setAttribute('aria-expanded','true');
  each('[data-tab]',function(b){
@@ -1390,7 +1650,7 @@ function endSpeech(reason,cancel){
  utter=null;tts='idle';talkState(false);speechControls(false);
  put('tts-status','상태: 대기');show('idle');log('말하기 종료 · '+reason);
  if(replyCurrent){replyCurrent=null;el('reply-caption').hidden=true;live();}
-else if(greetCurrent||alarmCurrent){greetCurrent=null;alarmCurrent=null;el('reply-caption').hidden=true;live();}
+else if(greetCurrent||alarmCurrent||ruleCurrent){greetCurrent=null;alarmCurrent=null;ruleCurrent=null;el('reply-caption').hidden=true;live();}
  pumpReplies();
 }
 function speak(sentence,opts){
@@ -1537,7 +1797,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.4.0-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Desk Clock · v0.5.0-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -1631,12 +1891,12 @@ window.addEventListener('pagehide',function(){
  videos.forEach(function(v){v.pause();});
 });
 window.addEventListener('pageshow',function(e){if(e.persisted){render();}});
-renderGreetList();renderAlarmList();renderTimers();
+renderGreetList();renderAlarmList();renderTimers();renderReplyList();
 loadAlarmFired(new Date());
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Desk Clock v0.4.0-public 시작');
+refresh();openDB();scheduleBlink();log('Desk Clock v0.5.0-public 시작');
 }());
 </script>
 </body>

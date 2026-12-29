@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<title>Desk Clock</title>
+<title>Talk on AIr</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0d12}
@@ -302,6 +302,112 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 #tutorial .tut-bubble[data-placement=bottom] .tut-tail{top:-10px;border-left:2px solid #C9A15C;border-top:2px solid #C9A15C;border-top-left-radius:4px}
 #tutorial .tut-bubble[data-placement=left] .tut-tail,#tutorial .tut-bubble[data-placement=right] .tut-tail{display:none}
 #tutorial .tut-skip2{position:fixed;top:10px;right:10px;z-index:66;height:36px;min-height:0;min-width:76px;padding:0 13px;border-radius:99px;border:1.5px solid #FFD37A;background:#2E1747;color:#FFF8EC;font-size:12.5px;font-weight:800;cursor:pointer;pointer-events:auto;box-shadow:0 5px 14px rgba(8,14,24,.45)}
+#brand-logo{display:flex;align-items:baseline;gap:4px;margin:0 0 7px;line-height:1;letter-spacing:-.01em}
+#brand-logo .bl-talk{font-size:15px;font-weight:600;color:var(--sub)}
+#brand-logo .bl-on{font-size:24px;font-weight:800;color:var(--ink)}
+#brand-logo .bl-r{font-size:24px;font-weight:800;color:var(--ink);opacity:.2;transition:opacity .18s ease,color .18s ease,text-shadow .25s ease}
+#brand-logo[data-state=listening] .bl-r,#brand-logo[data-state=thinking] .bl-r,#brand-logo[data-state=speaking] .bl-r{opacity:1;color:rgb(var(--tone));text-shadow:0 0 10px rgba(var(--tone),.85),0 0 22px rgba(var(--tone),.5)}
+#brand-sub{margin-left:3px;font-size:11px;font-weight:700;color:var(--sub);align-self:center;padding:2px 7px;border:1px solid var(--edge);border-radius:99px}
+#top-status{position:fixed;top:calc(var(--gap) + 54px);right:var(--gap);z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:calc(100vw - 2 * var(--gap))}
+#conn-badge,#gauge-mini{border-radius:99px;padding:5px 11px;min-height:0;font-size:12px;font-weight:700;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);line-height:1.3;white-space:nowrap;color:var(--ink)}
+#conn-badge{color:#ffd37a;border-color:#ffd37a88}
+#gauge-mini{display:inline-flex;align-items:center;gap:6px}
+.gauge-track{display:block;width:38px;height:5px;border-radius:9px;background:var(--edge);overflow:hidden}
+#gauge-mini .gauge-track{flex:none}
+.gauge-fill{display:block;height:100%;width:0;border-radius:9px;background:rgb(var(--tone));transition:width .25s ease,background .2s ease}
+#gauge-mini[data-level=warn],#gauge-panel[data-level=warn] #gauge-usage{color:#F5B84A}
+#gauge-mini[data-level=high],#gauge-panel[data-level=high] #gauge-usage{color:#ff7a66}
+#gauge-mini[data-level=warn] .gauge-fill,#gauge-panel[data-level=warn] .gauge-fill{background:#F5B84A}
+#gauge-mini[data-level=high] .gauge-fill,#gauge-panel[data-level=high] .gauge-fill{background:#ff7a66}
+@media(max-width:480px){#top-status{top:calc(var(--gap) + 46px)}#gauge-mini{font-size:11px;padding:4px 8px;gap:4px}#gauge-mini .gauge-track{width:24px}}
+#ai-error-banner{position:fixed;left:50%;bottom:calc(var(--gap) + 150px);transform:translateX(-50%);z-index:5;padding:9px 14px;border-radius:16px;font-size:13px;line-height:1.4;max-width:min(92vw,440px);text-align:center;color:#ffd9cf;border-color:#ff7a6688}
+#drawer nav{flex-wrap:wrap;gap:2px 4px}
+#drawer nav button{flex:1 1 auto;min-width:40px;padding:10px 6px;white-space:nowrap}
+#gauge-panel{margin:10px 0 12px;padding:11px 13px;border:1px solid var(--edge);border-radius:14px;background:rgba(127,127,127,.10)}
+.gauge-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px;font-size:14px}
+#gauge-usage{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+#gauge-panel .gauge-track{width:100%;height:9px;border-radius:12px}
+#gauge-note{margin:6px 0 0;font-size:12.5px}
+#gauge-warn{margin-top:8px;padding-top:8px;border-top:1px solid var(--edge)}
+#gauge-warn p{margin:0 0 6px;font-size:13px;font-weight:700;line-height:1.4}
+#gauge-warn button{width:100%;font-size:13px;padding:8px 10px;min-height:40px}
+#chat-mode-switch{display:flex;gap:8px;margin:6px 0 2px}
+#chat-mode-switch button{flex:1;font-size:13px;padding:9px 8px;min-height:44px;line-height:1.3}
+#chat-mode-switch [aria-pressed=true]{background:rgb(var(--tone));color:#0b2532;border-color:#ffffff99}
+.conn-card{margin:10px 0;padding:13px;border:1px solid var(--edge);border-radius:16px;background:rgba(127,127,127,.10)}
+.conn-card.conn-soon{opacity:.88}
+.conn-card-head{display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+.conn-card-head h3{margin:0;font-size:15.5px;line-height:1.3}
+.conn-tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:rgb(var(--tone));color:#0b2532;font-size:11.5px;font-weight:800;flex:none}
+.conn-tag.soon{background:var(--box);color:var(--sub);border:1px solid var(--edge)}
+.conn-link{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin:0 0 8px;border-radius:13px;border:1px solid var(--edge);background:var(--panel);color:var(--key);font-weight:700;text-decoration:none}
+#gem-steps{margin:0 0 8px;padding:0;list-style:none;counter-reset:gemstep}
+#gem-steps li{position:relative;padding-left:26px;margin:0 0 5px;font-size:13px;line-height:1.42;counter-increment:gemstep}
+#gem-steps li:before{content:counter(gemstep);position:absolute;left:0;top:1px;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:rgb(var(--tone));color:#0b2532;font-size:11.5px;font-weight:800}
+.conn-card #gem-note{margin:0 0 8px;font-size:12.5px;line-height:1.4}
+.conn-saved{margin:0 0 8px;padding:7px 10px;border:1px solid #50bca8;border-radius:12px;background:rgba(80,188,168,.16);font-size:13px;font-weight:700}
+.conn-card input[type=password],.conn-card input[type=text]{flex:1;width:auto;min-width:0;margin:0;border:1px solid var(--edge);color:var(--ink);background:var(--box);border-radius:13px;padding:9px;min-height:44px}
+#gem-key-show{flex:none}
+#gem-key-clear{color:var(--warn)}
+#card-proxy button{width:100%}
+#adv-team{margin:18px 0 6px;border-top:1px solid var(--edge);padding-top:4px}
+#adv-team>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--sub);padding:10px 0;min-height:44px}
+#adv-team #panel-link{padding:0 0 6px}
+#brand-logo{padding-right:36px;white-space:nowrap}
+#drawer nav #tab-voice{flex:1 1 auto}
+@media(max-width:480px){
+ #brand-logo{gap:2px;padding-right:32px}
+ #brand-logo .bl-on,#brand-logo .bl-r{font-size:19px}
+ #brand-sub{font-size:10px;padding:2px 4px}
+ #drawer nav button{padding-inline:2px}
+}
+
+/* === v0.9.1 === */
+#controls{overflow:visible;max-height:none}
+#meeting-row{display:flex;justify-content:center;width:100%}
+#meeting-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:99px;padding:5px 14px;min-height:32px;font-size:12.5px;font-weight:700;line-height:1.25;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+#meeting-btn:before{content:"";width:7px;height:7px;border-radius:50%;background:rgb(var(--tone));flex:none}
+#meeting-btn[aria-pressed=true]{background:rgba(var(--tone),.22);border-color:rgb(var(--tone));color:var(--ink);box-shadow:0 0 16px rgba(var(--tone),.35)}
+#meeting-btn[aria-pressed=true]:before{background:#ff6b5a;animation:meetPulse 1s ease-in-out infinite}
+@keyframes meetPulse{50%{opacity:.25}}
+#meeting-backdrop{position:fixed;inset:0;background:#020b166b;z-index:7}
+#meeting-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(94vw,460px);max-height:86vh;overflow-y:auto;background:var(--panel);border:1px solid var(--edge);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0005;z-index:8;animation:sheetUp .22s ease-out;padding:14px 16px 16px}
+#meeting-sheet .ms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#meeting-sheet .ms-head h2{font-size:17px}
+#meeting-close{padding:6px 12px;min-height:38px;flex:none}
+#meeting-warn{margin:0 0 10px;padding:9px 11px;border:1px solid #ff7a6688;border-radius:12px;background:rgba(255,122,102,.12);font-size:13px;font-weight:700;line-height:1.4}
+#meeting-timer{display:flex;gap:8px;margin:0 0 10px}
+#meeting-timer button{flex:1;min-height:44px;font-size:14px}
+#meeting-timer [aria-pressed=true]{background:rgb(var(--tone));color:#0b2532;border-color:#ffffff99}
+#meeting-sheet label{display:block;margin-top:2px;font-size:13px;color:var(--sub)}
+#meeting-topic{margin:4px 0 10px}
+#meeting-sheet .row{display:flex;gap:8px}
+#meeting-start{flex:1}
+#meeting-cancel{flex:none}
+#meeting-status{min-height:20px}
+.chat-head-btns{display:flex;gap:6px;align-items:center;flex:none}
+#chat-copy{padding:6px 11px;min-height:38px;font-size:13px;flex:none}
+.chat-recent{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--sub);flex:none;white-space:nowrap}
+.chat-recent input{width:18px;height:18px;margin:0}
+#key-guide{display:flex;gap:6px;margin:0 0 8px}
+.kg-card{flex:1 1 0;min-width:0;padding:5px 4px 4px;border:1px solid var(--edge);border-radius:10px;background:var(--box);text-align:center}
+.kg-mock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:46px}
+.kg-line{display:block;height:3px;border-radius:2px;background:var(--edge)}
+.kg-line.w50{width:50%}.kg-line.w60{width:60%}.kg-line.w70{width:70%}.kg-line.w80{width:80%}.kg-line.w90{width:90%}
+.kg-ring{display:inline-flex;padding:2px;border:2px solid #ff4d3a;border-radius:999px;box-shadow:0 0 0 2px rgba(255,77,58,.22)}
+.kg-btn{display:inline-block;padding:2px 5px;border-radius:6px;background:rgb(var(--tone));color:#0b2532;font-size:9.5px;font-weight:800;line-height:1.15;white-space:nowrap}
+.kg-cap{margin:3px 0 0;font-size:10.5px;font-weight:700;line-height:1.25;color:var(--sub);word-break:keep-all}
+#gem-key-show,#gem-key-paste{flex:none;font-size:12.5px;padding:8px 10px}
+#team-quick{margin:14px 0 6px;padding:0 13px;border:1px solid var(--edge);border-radius:16px;background:rgba(127,127,127,.10)}
+#team-quick>summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 0;min-height:44px}
+#team-quick-body{padding:0 0 10px}
+#team-quick .row{flex-wrap:wrap}
+#team-names-input{flex:1;width:auto;min-width:150px;margin:0;border:1px solid var(--edge);color:var(--ink);background:var(--box);border-radius:13px;padding:9px;min-height:44px}
+#team-quick-btn{flex:none;font-size:13px;padding:9px 12px}
+#team-quick-status{min-height:20px}
+@media(max-width:480px){#meeting-btn{font-size:12px;padding:4px 12px;min-height:30px}}
+.chat-foot{flex-wrap:wrap}
+#chat-status{flex:1 1 140px}
 </style>
 </head>
 <body data-char="b" data-caption="off">
@@ -327,15 +433,22 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div id="talk-glow"></div><div id="wave-ring"><i></i><i></i><i></i></div>
 </main>
 <div id="glass-card" class="glass">
+<div id="brand-logo" data-state="idle" aria-label="Talk on AIr · 온에어"><span class="bl-talk">Talk</span><span class="bl-on">on AI</span><span class="bl-r" id="logo-r">r</span><span id="brand-sub">온에어</span></div>
 <div id="clock"><span id="clock-date"></span> <span id="clock-time"></span></div>
 <button id="theme-toggle" aria-label="테마 전환">🌙</button>
 <div id="weather-dummy"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffd479" stroke="#ffd479" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>21°C 맑음 <small>· 데모</small></div>
 </div>
 <button class="glass" id="btn-settings" aria-controls="drawer" aria-expanded="false">⚙️ 설정</button>
 <span id="bridge-badge" hidden aria-hidden="true"></span>
+<div id="top-status">
+<button id="conn-badge" type="button" hidden>연결 전 기본 대답</button>
+<button id="gauge-mini" type="button" hidden aria-label="오늘 사용량 보기 · 설정 대화 탭 열기"><span id="gauge-mini-text">오늘 0 / 500</span><i class="gauge-track"><i id="gauge-mini-fill"></i></i></button>
+</div>
+<p id="ai-error-banner" class="glass" role="alert" hidden></p>
 <div id="controls">
 <div id="ai-timers" hidden aria-label="AI별 다음 확인까지 남은 시간"><span class="timer-chip" id="timer-chip-a" data-on="false"><b id="timer-name-a">A</b><span id="timer-time-a">변경 감지</span></span><span class="timer-chip" id="timer-chip-b" data-on="true"><b id="timer-name-b">B</b><span id="timer-time-b">변경 감지</span></span><span class="timer-chip" id="timer-chip-c" data-on="false"><b id="timer-name-c">C</b><span id="timer-time-c">변경 감지</span></span><span class="timer-chip" id="timer-chip-d" data-on="false" hidden><b id="timer-name-d">D</b><span id="timer-time-d">변경 감지</span></span><span class="timer-chip" id="timer-chip-e" data-on="false" hidden><b id="timer-name-e">E</b><span id="timer-time-e">변경 감지</span></span><span class="timer-chip" id="timer-chip-f" data-on="false" hidden><b id="timer-name-f">F</b><span id="timer-time-f">변경 감지</span></span><span class="timer-chip" id="timer-chip-g" data-on="false" hidden><b id="timer-name-g">G</b><span id="timer-time-g">변경 감지</span></span></div>
 <div id="char-switch"><button class="glass" id="char-a" aria-pressed="false">A</button><button class="glass" id="char-b" aria-pressed="true">B</button><button class="glass" id="char-c" aria-pressed="false">C</button><button class="glass" id="char-d" aria-pressed="false">D</button><button class="glass" id="char-e" aria-pressed="false" hidden>E</button><button class="glass" id="char-f" aria-pressed="false" hidden>F</button><button class="glass" id="char-g" aria-pressed="false" hidden>G</button></div>
+<div id="meeting-row"><button id="meeting-btn" type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="meeting-sheet"><span id="meeting-btn-label">회의 모드</span></button></div>
 <div id="reply-caption" hidden><b id="reply-sender"></b><span id="reply-text"></span></div>
 <p id="live-pill" role="status" aria-live="polite" hidden></p>
 <p id="think-pill" role="status" hidden>생각 중…</p>
@@ -352,14 +465,173 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div id="drawer-backdrop" hidden></div>
 <div id="chat-backdrop" hidden></div>
 <section id="chat-sheet" hidden role="dialog" aria-modal="true" aria-label="대화보기">
-<div class="chat-head"><h2>대화보기</h2><button id="chat-close" type="button" aria-label="닫기">✕</button></div>
+<div class="chat-head"><h2>대화보기</h2><div class="chat-head-btns"><button id="chat-copy" type="button">대화 복사</button><button id="chat-close" type="button" aria-label="닫기">✕</button></div></div>
 <div id="chat-list" role="log" aria-live="off"></div>
 <p id="chat-empty" class="sub">아직 대화 기록이 없어요. 말하기로 말을 걸면 여기에 차곡차곡 쌓여요.</p>
-<div class="chat-foot"><button id="chat-clear" type="button">기록 비우기</button><span id="chat-status" class="status" role="status"></span></div>
+<div class="chat-foot"><button id="chat-clear" type="button">기록 비우기</button><label class="chat-recent"><input type="checkbox" id="chat-copy-recent">최근 20줄만</label><span id="chat-status" class="status" role="status"></span></div>
+</section>
+<div id="meeting-backdrop" hidden></div>
+<section id="meeting-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="meeting-title">
+<div class="ms-head"><h2 id="meeting-title">회의 모드</h2><button id="meeting-close" type="button" aria-label="닫기">✕</button></div>
+<p id="meeting-warn">AI 팀이 실시간으로 함께 회의해요. 대화가 빠르게 오가는 만큼 사용량 게이지도 빨리 닳아요!</p>
+<div id="meeting-timer" role="group" aria-label="회의 시간"><button id="meeting-min-10" type="button" aria-pressed="true">10분</button><button id="meeting-min-30" type="button" aria-pressed="false">30분</button></div>
+<label for="meeting-topic">회의 주제 (선택)</label>
+<input type="text" id="meeting-topic" maxlength="60" placeholder="예: 오늘 저녁 메뉴 정하기" aria-label="회의 주제 한 줄" autocomplete="off">
+<div class="row"><button id="meeting-start" type="button" class="primary">부스터 시작</button><button id="meeting-cancel" type="button">취소</button></div>
+<p id="meeting-status" class="status" role="status"></p>
 </section>
 <aside id="drawer" hidden role="dialog" aria-modal="true" aria-label="설정">
 <header><div class="between"><h2><span id="current-name">B</span> · 설정</h2><button id="drawer-close" aria-label="닫기">✕</button></div>
-<nav role="tablist"><button role="tab" id="tab-media" data-tab="media" aria-selected="true">미디어</button><button role="tab" id="tab-voice" data-tab="voice" aria-selected="false">음성/테스트</button><button role="tab" id="tab-greet" data-tab="greet" aria-selected="false">인사말</button><button role="tab" id="tab-reply" data-tab="reply" aria-selected="false">대답</button><button role="tab" id="tab-diag" data-tab="diag" aria-selected="false">진단</button><button role="tab" id="tab-link" data-tab="link" aria-selected="false">연결</button></nav></header>
+<nav role="tablist"><button role="tab" id="tab-chat" data-tab="chat" aria-selected="false">대화</button><button role="tab" id="tab-media" data-tab="media" aria-selected="true">미디어</button><button role="tab" id="tab-voice" data-tab="voice" aria-selected="false">음성/테스트</button><button role="tab" id="tab-greet" data-tab="greet" aria-selected="false">인사말</button><button role="tab" id="tab-reply" data-tab="reply" aria-selected="false">대답</button><button role="tab" id="tab-diag" data-tab="diag" aria-selected="false">진단</button></nav></header>
+<section id="panel-chat" hidden>
+<h2>대화 연결</h2>
+<p class="sub">아래 두 가지 중 편한 방법으로 대화를 시작해 보세요.</p>
+<div class="wrap" style="margin:10px 0"><button id="tutorial-replay" type="button">🎓 튜토리얼 다시 보기</button></div>
+
+<div id="gauge-panel" data-level="calm">
+<div class="gauge-head"><b id="gauge-title">사용량</b><span id="gauge-usage">0 / 500 · 앱 추정치</span></div>
+<div class="gauge-track"><i id="gauge-fill" class="gauge-fill"></i></div>
+<p id="gauge-note" class="sub">앱 추정치 · 무료 한도는 한국시간 오후 5시에 다시 차요</p>
+<div id="gauge-warn" hidden><p id="gauge-warn-text"></p><button id="gauge-reset-link" type="button">충전/리셋권 (준비 중)</button></div>
+</div>
+
+<div id="chat-mode-switch" role="group" aria-label="대화 방식 선택">
+<button id="chatmode-byok" type="button" aria-pressed="true">내 열쇠로 무료</button>
+<button id="chatmode-proxy" type="button" aria-pressed="false">구독으로 열쇠 없이 · 준비 중</button>
+</div>
+<p id="chat-mode-status" class="status" role="status"></p>
+
+<div id="card-byok" class="conn-card">
+<div class="conn-card-head"><span class="conn-tag">30초</span><h3>내 무료 열쇠로 요금 0원 (30초)</h3></div>
+<a id="gem-key-get" class="conn-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a>
+<div id="key-guide" role="list" aria-label="무료 열쇠 받는 방법 그림 안내">
+<div class="kg-card" role="listitem"><div class="kg-mock"><span class="kg-line w60"></span><span class="kg-line w80"></span><span class="kg-ring"><span class="kg-btn">새 키 만들기</span></span></div><p class="kg-cap">① 새 키 만들기</p></div>
+<div class="kg-card" role="listitem"><div class="kg-mock"><span class="kg-line w70"></span><span class="kg-line w90"></span><span class="kg-ring"><span class="kg-btn">키 만들기</span></span></div><p class="kg-cap">② 키 만들기</p></div>
+<div class="kg-card" role="listitem"><div class="kg-mock"><span class="kg-line w50"></span><span class="kg-ring"><span class="kg-btn">복사</span></span></div><p class="kg-cap">③ 복사 후 돌아오기</p></div>
+</div>
+<ol id="gem-steps">
+<li><b>「무료 열쇠 받기」</b> 누르고 Google 로그인</li>
+<li><b>새 키 만들기(Create API key)</b> → <b>키 만들기</b></li>
+<li>키 옆 <b>복사</b> → 아래 칸에 붙여넣고 <b>저장 &amp; 테스트</b></li>
+</ol>
+<p id="gem-note" class="sub">무료 등급은 Google 제품 개선에 사용될 수 있으며, 무료 한도(일일 횟수)는 Google 정책에 따라 바뀔 수 있어요. 무료 키에는 결제 카드를 붙이지 마세요.</p>
+<p id="gem-key-saved" class="conn-saved" hidden>✅ 열쇠 저장됨 · 이 기기에만</p>
+<div class="row"><input type="password" id="gem-key-input" autocomplete="off" spellcheck="false" placeholder="열쇠 붙여넣기" aria-label="내 무료 열쇠"><button id="gem-key-paste" type="button">📋 붙여넣기</button><button id="gem-key-show" type="button" aria-pressed="false">표시</button></div>
+<div class="wrap" style="margin:10px 0"><button id="gem-key-save" type="button" class="primary">저장 &amp; 테스트</button><button id="gem-key-clear" type="button" hidden>열쇠 지우기</button></div>
+<p id="gem-key-status" class="status" role="status"></p>
+<p class="sub">① 이 열쇠는 이 브라우저에만 저장돼요 ② 대화할 때 Google AI로 바로 전송돼요(우리 서버 없음) ③ 무료 키는 하루 한도가 있어요</p>
+</div>
+
+<div id="card-proxy" class="conn-card conn-soon">
+<div class="conn-card-head"><span class="conn-tag soon">출시 예정</span><h3>열쇠 없이 바로 쓰기 · 월 구독 / 리셋권 (준비 중)</h3></div>
+<p class="sub">나중에 결제 버튼 1번만 누르면 기존 캐릭터·목소리·대화 그대로 서버로 자동 전환돼요!</p>
+<button id="proxy-soon-btn" type="button" aria-disabled="true">출시 예정 · 준비 중</button>
+<p id="proxy-status" class="status" role="status"></p>
+</div>
+
+<details id="team-quick">
+<summary>⚡ 내 AI 팀 한 번에 만들기</summary>
+<div id="team-quick-body">
+<p class="sub" id="team-quick-help">이름을 쉼표나 줄바꿈으로 한 줄에 적으면 캐릭터가 한 번에 만들어져요. 열쇠 1개로 나만의 AI 팀 캐릭터를 한 번에 만들어요. 다른 앱 계정과 자동으로 연결되는 건 아니에요.</p>
+<div class="row"><input type="text" id="team-names-input" maxlength="120" placeholder="미나미, 원이, 리브, 메이" aria-label="AI 팀 이름 한 줄" autocomplete="off"><button id="team-quick-btn" type="button" class="primary">한 번에 만들기</button></div>
+<p id="team-quick-status" class="status" role="status"></p>
+</div>
+</details>
+<details id="adv-team">
+<summary>⚙ 고급 · AI 팀(발신함) 연결</summary>
+<div id="panel-link">
+<h3>브릿지 연결 (AI 팀 발신함)</h3>
+<p class="sub">이 화면에서 말하거나 보낸 문장이 전용 Apps Script 브릿지를 거쳐 발신함으로 전송되고, AI 답장을 이 화면에서 받아 읽습니다.</p>
+<label for="bridge-url">브릿지 주소 (https://...exec)</label>
+<input type="text" id="bridge-url" placeholder="https://...exec" autocomplete="off" spellcheck="false">
+<label for="bridge-token">전용 토큰</label>
+<div class="row"><input type="password" id="bridge-token" autocomplete="new-password" aria-label="전용 토큰"><button id="bridge-token-show" type="button" aria-pressed="false">토큰 표시</button></div>
+<p id="bridge-filled-hint" role="status" hidden>입력 완료! 이제 아래 「저장 &amp; 바로 켜기」를 누르세요 <button type="button" id="bridge-goto-key">▼ 열쇠 저장으로 이동</button></p>
+<details id="connect-guide">
+<summary>처음 연결 안내 · 주소와 토큰이 없을 때</summary>
+<p class="cg-lead">아직 연결이 안 됐다면, 아래 두 가지 중에 해당하는 방법으로 채워 주세요.</p>
+<h4 class="cg-h">① 이미 다른 기기에서 연결해 둔 분</h4>
+<p class="cg-p">그 기기의 <b>설정 → 연결</b>에서 <b>브릿지 주소</b>와 <b>전용 토큰</b>을 그대로 복사해 위 두 칸에 붙여넣으면 끝이에요.</p>
+<h4 class="cg-h">② 완전 처음인 분</h4>
+<ol>
+<li><a id="connect-guide-script" href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Apps Script 열기 ↗</a> 로 내 프로젝트를 열고, 브릿지 코드를 붙여넣은 뒤 [배포 → 새 배포]에서 웹 앱으로 배포하세요. 배포하면 나오는 주소가 위 「브릿지 주소」 칸에 들어갑니다.</li>
+<li>Apps Script의 [프로젝트 설정 → 스크립트 속성]에 정해 둔 토큰 값이 위 「전용 토큰」 칸입니다. 주소와 토큰이 둘 다 맞아야 연결돼요.</li>
+<li>열쇠는 같은 화면 맨 아래 「빠른 대화 열쇠」 칸에 붙여넣고 「저장 &amp; 바로 켜기」를 누르면 끝이에요. 무료 열쇠는 <a id="connect-guide-key" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a> 에서 받을 수 있어요.</li>
+</ol>
+<p class="cg-note" id="connect-guide-keep">아래 「빠른 대화 열쇠」 칸에 붙여넣어 둔 열쇠는 지워지지 않았어요.</p>
+<button type="button" id="guide-back-key" class="cg-btn">▼ 아래 열쇠 저장으로 돌아가기</button>
+<p class="cg-note">주소·토큰·열쇠는 이 기기에만 저장됩니다.</p>
+</details>
+<label for="bridge-sender">전송 이름</label>
+<input type="text" id="bridge-sender" maxlength="24" value="대표">
+<label for="route-a">A 수신·발신 매핑 이름</label>
+<input type="text" id="route-a" maxlength="24" value="A">
+<label for="route-b">B 수신·발신 매핑 이름</label>
+<input type="text" id="route-b" maxlength="24" value="B">
+<label for="route-c">C 수신·발신 매핑 이름</label>
+<input type="text" id="route-c" maxlength="24" value="C">
+<label for="route-d">D 수신·발신 매핑 이름</label>
+<input type="text" id="route-d" maxlength="24" value="D">
+<label for="route-e">E 수신·발신 매핑 이름</label>
+<input type="text" id="route-e" maxlength="24" value="E">
+<label for="route-f">F 수신·발신 매핑 이름</label>
+<input type="text" id="route-f" maxlength="24" value="F">
+<label for="route-g">G 수신·발신 매핑 이름</label>
+<input type="text" id="route-g" maxlength="24" value="G">
+<h3>AI별 확인 주기</h3>
+<p class="sub">각 AI가 공지를 확인하는 주기예요. 정해 두면 다음 확인까지 남은 시간을 화면 위에 카운트로 보여 줘요(추정). 모르는 AI는 '변경 감지'로 두세요.</p>
+<label for="period-a" id="period-label-a">A 확인 주기</label>
+<select id="period-a"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-b" id="period-label-b">B 확인 주기</label>
+<select id="period-b"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-c" id="period-label-c">C 확인 주기</label>
+<select id="period-c"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-d" id="period-label-d">D 확인 주기</label>
+<select id="period-d"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-e" id="period-label-e">E 확인 주기</label>
+<select id="period-e"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-f" id="period-label-f">F 확인 주기</label>
+<select id="period-f"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="period-g" id="period-label-g">G 확인 주기</label>
+<select id="period-g"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
+<label for="poll-sec">폴링 주기</label>
+<select id="poll-sec"><option value="0">꺼짐</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option></select>
+<div class="wrap" style="margin:12px 0"><button id="bridge-ping" class="primary" type="button">연결 테스트 (Ping)</button><button id="bridge-poll-now" type="button">지금 확인 (수동 폴링)</button></div>
+<button id="bridge-reset" type="button">연결 정보 초기화</button>
+<p id="bridge-status" class="status" role="status">아직 확인 안 함</p>
+<section id="media-auto">
+<h2>사진으로 영상 만들기</h2>
+<p class="sub">사진 한 장을 고르면 5초 세로 영상으로 만들어 이 기기 화면에 자동으로 넣어요.</p>
+<label for="ms-target">대상 칸</label>
+<select id="ms-target"></select>
+<label for="ms-slot">자리</label>
+<select id="ms-slot"><option value="video_idle">대기 영상 · idle</option><option value="video_talk">말하기 영상 · talk</option></select>
+<label for="ms-note">한 줄 요청 (선택 · 최대 120자)</label>
+<input type="text" id="ms-note" maxlength="120" placeholder="예: 웃으면서 손 흔들기">
+<label class="pick primary" id="ms-pick-label">사진 고르기<input type="file" id="ms-photo" accept="image/*"></label>
+<div id="ms-preview" hidden><img id="ms-thumb" alt="고른 사진 미리보기"><span id="ms-photo-info" class="sub"></span></div>
+<div class="row"><button id="ms-submit" type="button" class="primary" disabled>영상 만들기</button><button id="ms-check-now" type="button">지금 확인</button></div>
+<p id="ms-status" class="status" role="status">아직 요청 없음</p>
+<div id="ms-retry-row" hidden><button id="ms-retry" type="button">다시 시도</button></div>
+<label class="row"><input type="checkbox" id="ms-auto-check" checked>연결된 브릿지에서 새 영상 자동 받기</label>
+</section>
+<h3>빠른 대화</h3>
+<label class="row"><input type="checkbox" id="relay-toggle">빠른 대화 모드</label>
+<p class="sub" id="relay-hint">켜면 말할 때 바로 대답해요. 연결이 늦어지면 아래 대답 규칙으로 자동으로 돌아가요.</p>
+<p id="bridge-features" class="status" role="status" hidden><span class="feat" id="feat-relay" data-state="off">빠른 대화: 아직 확인 안 함</span> <span class="feat" id="feat-media" data-state="off">사진→영상: 아직 확인 안 함</span></p>
+<div id="relay-key-box">
+<label for="relay-key-input">빠른 대화 열쇠</label>
+<p class="sub" id="relay-key-help">복사한 열쇠를 여기 붙여넣고 저장하면 바로 켜져요.</p>
+<a id="relay-key-get" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a>
+<div class="row"><input type="password" id="relay-key-input" autocomplete="off" spellcheck="false" placeholder="열쇠 붙여넣기" aria-label="빠른 대화 열쇠"><button id="relay-key-show" type="button" aria-pressed="false">표시</button></div>
+<div class="wrap" style="margin:10px 0"><button id="relay-key-save" type="button" class="primary">저장 &amp; 바로 켜기</button><button id="relay-key-clear" type="button" hidden>열쇠 지우기</button></div>
+<p id="relay-key-status" class="status" role="status"></p>
+<button type="button" id="relay-key-top" class="cg-btn" hidden>▲ 위 주소·토큰 채우러 가기</button>
+</div>
+<p class="sub">브릿지 주소·토큰은 이 기기에만 저장됩니다. 토큰을 넣어 둔 화면을 잃어버리면 Apps Script 속성에서 토큰만 바꾸면 즉시 무효화됩니다.</p>
+</div>
+</details>
+</section>
 <section id="panel-media">
 <h2>이름 · 백업</h2>
 <label for="name-input">현재 칸 표시 이름 (최대 12자)</label>
@@ -367,7 +639,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <p class="sub">바꾼 이름은 이 기기에만 저장됩니다. 위 칸(A·B·C)을 바꿔가며 각각 이름을 정할 수 있어요.</p>
 <div class="row"><button id="settings-export">이름·설정 내보내기(JSON)</button><label class="pick">이름·설정 불러오기(JSON)<input type="file" id="settings-import" accept="application/json,.json"></label></div>
 <p class="sub">이름·테마·모드·맞춤 설정만 JSON으로 백업합니다(사진·영상은 제외).</p>
-<p class="sub" id="bridge-backup-note">보안상 브릿지 주소·토큰은 백업에서 제외됩니다.</p>
+<p class="sub" id="bridge-backup-note">보안상 열쇠·연결 정보는 백업에서 제외됩니다.</p>
 <p id="settings-msg" class="status" role="status"></p>
 <h3>표시할 칸 (A~G · 최대 7개)</h3>
 <div id="slot-toggles"><label class="slot-on"><input type="checkbox" id="slot-on-a" checked><span id="slot-on-label-a">A</span></label><label class="slot-on"><input type="checkbox" id="slot-on-b" checked><span id="slot-on-label-b">B</span></label><label class="slot-on"><input type="checkbox" id="slot-on-c" checked><span id="slot-on-label-c">C</span></label><label class="slot-on"><input type="checkbox" id="slot-on-d" checked><span id="slot-on-label-d">D</span></label><label class="slot-on"><input type="checkbox" id="slot-on-e"><span id="slot-on-label-e">E</span></label><label class="slot-on"><input type="checkbox" id="slot-on-f"><span id="slot-on-label-f">F</span></label><label class="slot-on"><input type="checkbox" id="slot-on-g"><span id="slot-on-label-g">G</span></label></div>
@@ -387,23 +659,6 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div id="video-slots"></div>
 <p class="sub" id="media-upload-hint">연결된 AI가 만든 MP4(2~4MB 권장)를 업로드하세요.</p>
 <details id="slot-list-details"><summary>개별 슬롯 보기</summary><div id="image-slots"></div></details>
-<hr>
-<section id="media-auto">
-<h2>사진으로 영상 만들기</h2>
-<p class="sub">사진 한 장을 고르면 5초 세로 영상으로 만들어 이 기기 화면에 자동으로 넣어요.</p>
-<label for="ms-target">대상 칸</label>
-<select id="ms-target"></select>
-<label for="ms-slot">자리</label>
-<select id="ms-slot"><option value="video_idle">대기 영상 · idle</option><option value="video_talk">말하기 영상 · talk</option></select>
-<label for="ms-note">한 줄 요청 (선택 · 최대 120자)</label>
-<input type="text" id="ms-note" maxlength="120" placeholder="예: 웃으면서 손 흔들기">
-<label class="pick primary" id="ms-pick-label">사진 고르기<input type="file" id="ms-photo" accept="image/*"></label>
-<div id="ms-preview" hidden><img id="ms-thumb" alt="고른 사진 미리보기"><span id="ms-photo-info" class="sub"></span></div>
-<div class="row"><button id="ms-submit" type="button" class="primary" disabled>영상 만들기</button><button id="ms-check-now" type="button">지금 확인</button></div>
-<p id="ms-status" class="status" role="status">아직 요청 없음</p>
-<div id="ms-retry-row" hidden><button id="ms-retry" type="button">다시 시도</button></div>
-<label class="row"><input type="checkbox" id="ms-auto-check" checked>연결된 브릿지에서 새 영상 자동 받기</label>
-</section>
 <hr>
 <h2>기기 저장 공간</h2>
 <div id="storage-usage" class="note"></div><div id="stored-list" class="sub"></div>
@@ -524,82 +779,6 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 </div><hr><div class="between"><h2>진단 로그</h2><button id="diag-log-clear">비우기</button></div><pre id="diag-log"></pre>
 
 </section>
-<section id="panel-link" hidden>
-<h2>브릿지 연결</h2>
-<p class="sub">이 화면에서 말하거나 보낸 문장이 전용 Apps Script 브릿지를 거쳐 발신함으로 전송되고, AI 답장을 이 화면에서 받아 읽습니다.</p>
-<div class="wrap" style="margin:10px 0"><button id="tutorial-replay" type="button">🎓 튜토리얼 다시 보기</button></div>
-<label for="bridge-url">브릿지 주소 (https://...exec)</label>
-<input type="text" id="bridge-url" placeholder="https://...exec" autocomplete="off" spellcheck="false">
-<label for="bridge-token">전용 토큰</label>
-<div class="row"><input type="password" id="bridge-token" autocomplete="new-password" aria-label="전용 토큰"><button id="bridge-token-show" type="button" aria-pressed="false">토큰 표시</button></div>
-<p id="bridge-filled-hint" role="status" hidden>입력 완료! 이제 아래 「저장 &amp; 바로 켜기」를 누르세요 <button type="button" id="bridge-goto-key">▼ 열쇠 저장으로 이동</button></p>
-<details id="connect-guide">
-<summary>처음 연결 안내 · 주소와 토큰이 없을 때</summary>
-<p class="cg-lead">아직 연결이 안 됐다면, 아래 두 가지 중에 해당하는 방법으로 채워 주세요.</p>
-<h4 class="cg-h">① 이미 다른 기기에서 연결해 둔 분</h4>
-<p class="cg-p">그 기기의 <b>설정 → 연결</b>에서 <b>브릿지 주소</b>와 <b>전용 토큰</b>을 그대로 복사해 위 두 칸에 붙여넣으면 끝이에요.</p>
-<h4 class="cg-h">② 완전 처음인 분</h4>
-<ol>
-<li><a id="connect-guide-script" href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Apps Script 열기 ↗</a> 로 내 프로젝트를 열고, 브릿지 코드를 붙여넣은 뒤 [배포 → 새 배포]에서 웹 앱으로 배포하세요. 배포하면 나오는 주소가 위 「브릿지 주소」 칸에 들어갑니다.</li>
-<li>Apps Script의 [프로젝트 설정 → 스크립트 속성]에 정해 둔 토큰 값이 위 「전용 토큰」 칸입니다. 주소와 토큰이 둘 다 맞아야 연결돼요.</li>
-<li>열쇠는 같은 화면 맨 아래 「빠른 대화 열쇠」 칸에 붙여넣고 「저장 &amp; 바로 켜기」를 누르면 끝이에요. 무료 열쇠는 <a id="connect-guide-key" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a> 에서 받을 수 있어요.</li>
-</ol>
-<p class="cg-note" id="connect-guide-keep">아래 「빠른 대화 열쇠」 칸에 붙여넣어 둔 열쇠는 지워지지 않았어요.</p>
-<button type="button" id="guide-back-key" class="cg-btn">▼ 아래 열쇠 저장으로 돌아가기</button>
-<p class="cg-note">주소·토큰·열쇠는 이 기기에만 저장됩니다.</p>
-</details>
-<label for="bridge-sender">전송 이름</label>
-<input type="text" id="bridge-sender" maxlength="24" value="대표">
-<label for="route-a">A 수신·발신 매핑 이름</label>
-<input type="text" id="route-a" maxlength="24" value="A">
-<label for="route-b">B 수신·발신 매핑 이름</label>
-<input type="text" id="route-b" maxlength="24" value="B">
-<label for="route-c">C 수신·발신 매핑 이름</label>
-<input type="text" id="route-c" maxlength="24" value="C">
-<label for="route-d">D 수신·발신 매핑 이름</label>
-<input type="text" id="route-d" maxlength="24" value="D">
-<label for="route-e">E 수신·발신 매핑 이름</label>
-<input type="text" id="route-e" maxlength="24" value="E">
-<label for="route-f">F 수신·발신 매핑 이름</label>
-<input type="text" id="route-f" maxlength="24" value="F">
-<label for="route-g">G 수신·발신 매핑 이름</label>
-<input type="text" id="route-g" maxlength="24" value="G">
-<h3>AI별 확인 주기</h3>
-<p class="sub">각 AI가 공지를 확인하는 주기예요. 정해 두면 다음 확인까지 남은 시간을 화면 위에 카운트로 보여 줘요(추정). 모르는 AI는 '변경 감지'로 두세요.</p>
-<label for="period-a" id="period-label-a">A 확인 주기</label>
-<select id="period-a"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="period-b" id="period-label-b">B 확인 주기</label>
-<select id="period-b"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="period-c" id="period-label-c">C 확인 주기</label>
-<select id="period-c"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="period-d" id="period-label-d">D 확인 주기</label>
-<select id="period-d"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="period-e" id="period-label-e">E 확인 주기</label>
-<select id="period-e"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="period-f" id="period-label-f">F 확인 주기</label>
-<select id="period-f"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="period-g" id="period-label-g">G 확인 주기</label>
-<select id="period-g"><option value="0">변경 감지 · 모름(카운트 없음)</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="15">15분마다</option><option value="20">20분마다</option><option value="25">25분마다</option><option value="30">30분마다</option><option value="60">60분마다</option></select>
-<label for="poll-sec">폴링 주기</label>
-<select id="poll-sec"><option value="0">꺼짐</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option></select>
-<div class="wrap" style="margin:12px 0"><button id="bridge-ping" class="primary" type="button">연결 테스트 (Ping)</button><button id="bridge-poll-now" type="button">지금 확인 (수동 폴링)</button></div>
-<button id="bridge-reset" type="button">연결 정보 초기화</button>
-<p id="bridge-status" class="status" role="status">아직 확인 안 함</p>
-<h3>빠른 대화</h3>
-<label class="row"><input type="checkbox" id="relay-toggle">빠른 대화 모드</label>
-<p class="sub" id="relay-hint">켜면 말할 때 바로 대답해요. 연결이 늦어지면 아래 대답 규칙으로 자동으로 돌아가요.</p>
-<p id="bridge-features" class="status" role="status" hidden><span class="feat" id="feat-relay" data-state="off">빠른 대화: 아직 확인 안 함</span> <span class="feat" id="feat-media" data-state="off">사진→영상: 아직 확인 안 함</span></p>
-<div id="relay-key-box">
-<label for="relay-key-input">빠른 대화 열쇠</label>
-<p class="sub" id="relay-key-help">복사한 열쇠를 여기 붙여넣고 저장하면 바로 켜져요.</p>
-<a id="relay-key-get" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a>
-<div class="row"><input type="password" id="relay-key-input" autocomplete="off" spellcheck="false" placeholder="열쇠 붙여넣기" aria-label="빠른 대화 열쇠"><button id="relay-key-show" type="button" aria-pressed="false">표시</button></div>
-<div class="wrap" style="margin:10px 0"><button id="relay-key-save" type="button" class="primary">저장 &amp; 바로 켜기</button><button id="relay-key-clear" type="button" hidden>열쇠 지우기</button></div>
-<p id="relay-key-status" class="status" role="status"></p>
-<button type="button" id="relay-key-top" class="cg-btn" hidden>▲ 위 주소·토큰 채우러 가기</button>
-</div>
-<p class="sub">브릿지 주소·토큰은 이 기기에만 저장됩니다. 토큰을 넣어 둔 화면을 잃어버리면 Apps Script 속성에서 토큰만 바꾸면 즉시 무효화됩니다.</p>
-</section>
 </aside>
 <div id="tutorial" hidden>
 <div class="tut-hole" id="tutHole" aria-hidden="true"></div>
@@ -691,10 +870,51 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.8.2-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.9.1-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
+window.__talkOnAir=window.__tabDesk;
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',pollSec=30;
+var chatMode='byok', advancedBridgeOn=false, proxyBase='', proxyUsage=null;
+var GEM_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+var GEM_KEY_STORE='talkOnAir.gemKey.v1', USAGE_STORE='talkOnAir.usage.v1', ENT_STORE='talkOnAir.entitlement.v1';
+var BYOK_DAILY_LIMIT=500, BYOK_TIMEOUT=20000;
+function laDateKey(d){
+ try{
+  var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),y,m,dd,i;
+  for(i=0;i<p.length;i++){if(p[i].type==='year'){y=p[i].value;}else if(p[i].type==='month'){m=p[i].value;}else if(p[i].type==='day'){dd=p[i].value;}}
+  if(y&&m&&dd){return y+'-'+m+'-'+dd;}
+ }catch(e){}
+ var u=new Date(d.getTime()-8*3600000);
+ return u.getUTCFullYear()+'-'+two(u.getUTCMonth()+1)+'-'+two(u.getUTCDate());
+}
+function readGemKey(){
+ try{
+  var o=JSON.parse(localStorage.getItem(GEM_KEY_STORE));
+  if(o&&typeof o.key==='string'&&/^[A-Za-z0-9_\-]{20,200}$/.test(o.key)){return o.key;}
+ }catch(e){}
+ return '';
+}
+function saveGemKey(key){try{localStorage.setItem(GEM_KEY_STORE,JSON.stringify({key:key,savedAt:Date.now()}));}catch(e){}}
+function clearGemKey(){try{localStorage.removeItem(GEM_KEY_STORE);}catch(e){}}
+function entitlementToken(){
+ try{
+  var o=JSON.parse(localStorage.getItem(ENT_STORE));
+  if(o&&typeof o.token==='string'&&o.token&&Number(o.exp)>Date.now()){return o.token;}
+ }catch(e){}
+ return '';
+}
+function readUsage(){
+ var today=laDateKey(new Date()),o=null;
+ try{o=JSON.parse(localStorage.getItem(USAGE_STORE));}catch(e){}
+ if(!o||typeof o!=='object'||o.date!==today||typeof o.count!=='number'||!isFinite(o.count)||o.count<0){return {date:today,count:0};}
+ return {date:today,count:Math.floor(o.count)};
+}
+function bumpUsage(){
+ var u=readUsage();u.count=u.count+1;
+ try{localStorage.setItem(USAGE_STORE,JSON.stringify({date:u.date,count:u.count}));}catch(e){}
+ return u;
+}
 var routeKeys=['A','B','C','D','E','F','G'];
 var defaults=[1.08,1,0.94,1.02,0.98,1.04,0.96],charVoice=defaults.map(function(p){return {voiceName:'',pitch:p,rate:1};});
 var seenIds=[],replyQueue=[],replyCurrent=null,listenState='idle',listener=null;
@@ -753,6 +973,10 @@ function restoreRadio(s){
  if(typeof s.senderLabel==='string'){senderLabel=trimField(s.senderLabel,24)||'대표';}
  if(typeof s.pollSec==='number'){pollSec=[0,15,30,60].indexOf(s.pollSec)>=0?s.pollSec:30;}
  el('bridge-url').value=bridgeUrl;el('bridge-token').value=bridgeToken;el('bridge-sender').value=senderLabel;
+if(typeof s.advancedBridgeOn==='boolean'){advancedBridgeOn=s.advancedBridgeOn;}
+else if(bridgeUrl&&bridgeToken&&s.relayOn===true){advancedBridgeOn=true;}
+el('relay-toggle').checked=advancedBridgeOn;
+if(advancedBridgeOn){el('adv-team').open=true;}
  el('poll-sec').value=String(pollSec);
  chars.forEach(function(c,i){
   if(Array.isArray(s.routeKeys)&&i<s.routeKeys.length&&typeof s.routeKeys[i]==='string'){routeKeys[i]=trimField(s.routeKeys[i],24);}
@@ -793,6 +1017,7 @@ function editLink(){
  }
  bridgeUrl=url;bridgeToken=token;pollSec=[0,15,30,60].indexOf(seconds)>=0?seconds:30;
  saveSettings();schedulePoll(300);msLinkChanged();
+ applyChatMode();
 }
 ['bridge-url','bridge-token','poll-sec'].forEach(function(id){watch(id,editLink);});
 function revealToken(open){
@@ -810,6 +1035,17 @@ function updateBadge(){
  badge.hidden=!lastBridgeError&&!replyQueue.length;
  badge.setAttribute('data-state',lastBridgeError?'error':replyQueue.length?'queued':'');
 }
+function logoState(){
+ if(tts!=='idle'||talking){return 'speaking';}
+ if(listenState==='starting'||listenState==='listening'){return 'listening';}
+ if(meetingActive||relayPending){return 'thinking';}
+ return 'idle';
+}
+function syncLogo(){
+ var s=logoState(),l=el('brand-logo');
+ if(l&&l.getAttribute('data-state')!==s){l.setAttribute('data-state',s);}
+ document.body.setAttribute('data-onair',s);
+}
 function syncTalkButtons(){
  var listening=listenState==='starting'||listenState==='listening',playing=tts!=='idle';
  el('btn-listen').setAttribute('aria-pressed',String(listening));
@@ -817,6 +1053,7 @@ function syncTalkButtons(){
  el('btn-chat').hidden=playing;
  el('btn-stop').hidden=!playing;
  el('btn-stop').setAttribute('aria-pressed',String(playing));
+ syncLogo();
 }
 function live(){
  syncTalkButtons();
@@ -824,6 +1061,7 @@ function live(){
  var value=relayPending?'생각 중…':listenState!=='idle'?'듣는 중 · '+(interim||'…'):replyCurrent?'답장 재생 중 · '+replyCurrent.sender:
   alarmCurrent?'알람 재생 중 · '+alarmCurrent.time:greetCurrent?'인사 재생 중':ruleCurrent?'대답 재생 중':sending?'보내는 중…':notice;
  put('live-pill',value);el('live-pill').hidden=relayPending||!value;
+ syncLogo();
 }
 function clearNotice(){clearTimeout(noticeTimer);notice='';}
 function flash(text){
@@ -871,6 +1109,22 @@ function bridgePost(payload,done,timeoutMs){
    },offline);
   },offline).then(null,offline);
  }catch(e){offline();}
+}
+function aiPost(url,headers,bodyObj,done,timeoutMs){
+ var settled=false,timer;
+ function finish(r){if(settled){return;}settled=true;clearTimeout(timer);done(r);}
+ function fail(code){finish({ok:false,status:0,code:code,data:null});}
+ try{
+  timer=setTimeout(function(){fail('timeout');},(typeof timeoutMs==='number'&&timeoutMs>0)?timeoutMs:BYOK_TIMEOUT);
+  window.fetch(url,{method:'POST',headers:headers,body:JSON.stringify(bodyObj)}).then(function(res){
+   if(!res){fail('network');return;}
+   return res.text().then(function(raw){
+    var data=null;
+    try{data=JSON.parse(raw);}catch(e){}
+    finish({ok:!!res.ok,status:res.status||0,data:data,raw:raw});
+   },function(){fail('network');}).then(null,function(){fail('network');});
+  },function(){fail('network');}).then(null,function(){fail('network');});
+ }catch(e){fail('network');}
 }
 function copyReplyRule(r){return {id:r.id,enabled:r.enabled!==false,keywords:r.keywords.slice(),replyText:r.replyText,mode:r.mode};}
 function nextRuleId(){ruleIdSeq++;return 'r'+ruleIdSeq;}
@@ -1018,7 +1272,43 @@ function msHex8(){
 function msNorm(t){return String(t==null?'':t).replace(/\s+/g,' ').trim().toLowerCase();}
 function msClock(ts){var d=new Date(ts);return two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());}
 function msLine(t){return String(t==null?'':t).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();}
-function applyRelayMode(){replyRouter.provider=el('relay-toggle').checked?'relay':'keyword';}
+function resolveProvider(){
+ if(advancedBridgeOn&&bridgeUrl&&/^https:\/\//i.test(bridgeUrl.trim())&&bridgeToken&&bridgeToken.trim()){return 'bridge';}
+ if(chatMode==='proxy'&&entitlementToken()&&proxyBase){return 'proxy';}
+ if(readGemKey()){return 'byok';}
+ return 'keyword';
+}
+function applyChatMode(){replyRouter.provider=resolveProvider();renderConnUi();}
+function applyRelayMode(){applyChatMode();}
+function gaugeLevel(pct){if(pct>=95){return 'high';}if(pct>=80){return 'warn';}return 'calm';}
+function renderConnUi(){
+ var prov=replyRouter.provider||resolveProvider(),used=0,limit=BYOK_DAILY_LIMIT,usageText='',note='',miniText='',isCloud=(prov==='byok'||prov==='proxy');
+ if(prov==='proxy'&&proxyUsage&&typeof proxyUsage.used==='number'){used=proxyUsage.used;limit=Number(proxyUsage.limit)||0;usageText=proxyUsage.label||('이번 달 '+used+' / '+limit);note='서버 기준 사용량';miniText=used+' / '+limit;}
+ else{used=readUsage().count;limit=BYOK_DAILY_LIMIT;usageText='오늘 대화 '+used+' / '+limit+' · 앱 추정치';note='앱 추정치 · 무료 한도는 한국시간 오후 5시에 다시 차요';miniText='오늘 '+used+' / '+limit;}
+ var pct=limit>0?Math.min(100,Math.round(used/limit*100)):0,lvl=gaugeLevel(pct);
+ el('gauge-panel').setAttribute('data-level',lvl);put('gauge-usage',usageText);el('gauge-fill').style.width=pct+'%';put('gauge-note',note);
+ var warn=el('gauge-warn');
+ if(lvl!=='calm'){warn.hidden=false;put('gauge-warn-text',lvl==='high'?'오늘 한도에 거의 다 왔어요. 한도가 차면 한국시간 오후 5시에 다시 차요.':'오늘 사용량이 80%를 넘었어요. 리셋권이 준비되면 여기서 충전할 수 있어요.');}
+ else{warn.hidden=true;}
+ var mini=el('gauge-mini');
+ if(isCloud){mini.hidden=false;mini.setAttribute('data-level',lvl);put('gauge-mini-text',miniText);el('gauge-mini-fill').style.width=pct+'%';}
+ else{mini.hidden=true;}
+ var badge=el('conn-badge');
+ if(prov==='keyword'){badge.hidden=false;put('conn-badge','연결 전 기본 대답');}else{badge.hidden=true;}
+ el('chatmode-byok').setAttribute('aria-pressed',String(chatMode!=='proxy'));
+ el('chatmode-proxy').setAttribute('aria-pressed',String(chatMode==='proxy'));
+ var saved=el('gem-key-saved');
+ if(readGemKey()){saved.hidden=false;el('gem-key-clear').hidden=false;}else{saved.hidden=true;el('gem-key-clear').hidden=true;}
+}
+var aiErrorTimer;
+function showAiError(msg){
+ var b=el('ai-error-banner');put('ai-error-banner',msg);b.hidden=false;
+ clearTimeout(aiErrorTimer);aiErrorTimer=setTimeout(function(){b.hidden=true;},9000);
+}
+function hideAiError(){clearTimeout(aiErrorTimer);el('ai-error-banner').hidden=true;}
+on('conn-badge',function(){openDrawer('chat');});
+on('gauge-mini',function(){openDrawer('chat');});
+el('gauge-mini-fill').className='gauge-fill';
 function quickHint(){
  put('relay-hint',!msRelayKnown?RELAY_HINT_DEFAULT:!msRelayReady?
  (el('relay-toggle').checked?'빠른 대화가 아직 준비되지 않았어요. 지금은 규칙 대답으로 돌아가요.':'빠른 대화 설정이 아직 없어요. 켜도 대답 규칙으로 돌아가요.'):
@@ -1133,7 +1423,7 @@ on('relay-key-save',function(){
     put('feat-relay','빠른 대화: 준비됨');el('feat-relay').setAttribute('data-state','ok');
     el('relay-key-clear').hidden=false;quickHint();msRender();
    }
-   el('relay-toggle').checked=true;saveSettings();applyRelayMode();quickHint();
+   advancedBridgeOn=true;el('relay-toggle').checked=true;saveSettings();applyChatMode();quickHint();
    keyStatus('✅ 연결 완료! 이제 말하기를 눌러 보세요!');
    if(tut.open&&!tut.done&&tut.step===4){tutSetStep(5,true);}
   },15000);
@@ -1157,7 +1447,7 @@ on('relay-key-clear',function(){
   if(!data||data.ok!==true){
    keyStatus('지우지 못했어요. 잠시 뒤에 다시 해 보세요.');log('빠른 대화 열쇠 지우기 실패 · '+keyErrorCode(data));return;
   }
-  el('relay-toggle').checked=false;saveSettings();applyRelayMode();msRelayKnown=true;msRelayReady=false;
+  advancedBridgeOn=false;el('relay-toggle').checked=false;saveSettings();applyChatMode();msRelayKnown=true;msRelayReady=false;
   put('feat-relay','빠른 대화: 미설정');el('feat-relay').setAttribute('data-state','off');el('relay-key-clear').hidden=true;
   keyStatus('열쇠를 지웠어요.');quickHint();log('빠른 대화 열쇠 지움');
  },15000);
@@ -1171,6 +1461,98 @@ on('relay-key-top',function(){bridgeGoTop();});
 watch('bridge-url',bridgeFieldsCheck);watch('bridge-token',bridgeFieldsCheck);
 el('connect-guide').addEventListener('toggle',bridgeFieldsCheck);
 
+var GEM_ERR_TEXT={
+ auth:'열쇠가 맞지 않아요. 다시 복사해서 붙여넣어 주세요.',
+ daily:'오늘 무료 한도를 다 썼어요. 무료 열쇠 한도는 한국시간 오후 5시에 다시 차요. (유료 구독은 한도 없이)',
+ minute:'잠깐 한도가 찼어요. 몇 초 뒤에 다시 해 보세요.',
+ busy:'잠시 붐비거나 연결이 불안정해요. 잠깐 뒤에 다시 해 주세요.',
+ nokey:'설정 → 대화에서 무료 열쇠를 넣어 주세요.'
+};
+function geminiErrorCode(r){
+ if(!r){return 'busy';}
+ if(r.code==='timeout'||r.code==='network'){return 'busy';}
+ if(r.status===400||r.status===401||r.status===403){return 'auth';}
+ if(r.status===429){
+  var s='';
+  try{s=JSON.stringify(r.data||{});}catch(e){}
+  if(/PerMinute|per minute|RPM/i.test(s)){return 'minute';}
+  return 'daily';
+ }
+ return 'busy';
+}
+function buildSysPrompt(){
+ return '당신은 "'+names[chars.indexOf(ch)]+'"입니다. 친절하고 다정한 개인 비서입니다. 지금 사용자가 탁상 무전기로 말을 걸었습니다. 답변 규칙: 소리로 읽히니 한국어 구어체 1~2문장(60자 안팎)만. 마크다운·번호 목록·URL·표·이모지 금지. 절대 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+}
+function extractGemText(d){
+ try{
+  var p=d.candidates[0].content.parts,t='',i;
+  for(i=0;i<p.length;i++){if(p[i]&&!p[i].thought&&typeof p[i].text==='string'){t+=p[i].text;}}
+  return t.replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+ }catch(e){return '';}
+}
+REPLY_PROVIDERS.byok=function(text,rules,ctx,done){
+ var source=String(text==null?'':text),cur=msLine(source),gen=epoch,key=readGemKey();
+ if(ctx&&ctx.preview){REPLY_PROVIDERS.keyword(source,rules,ctx,done);return;}
+ function fallback(code){
+  log('내 열쇠 대화 실패 · '+code+' → 규칙 폴백');
+  REPLY_PROVIDERS.keyword(source,rules,ctx,function(res){res.fallback=true;res.aiError=GEM_ERR_TEXT[code]||GEM_ERR_TEXT.busy;res.aiErrorCode=code;done(res);});
+ }
+ if(!key){fallback('nokey');return;}
+ if(readUsage().count>=BYOK_DAILY_LIMIT){fallback('daily');return;}
+ var history=[];
+ chatLog.forEach(function(e,j){
+  if(!e||!e.text||(j===chatLog.length-1&&e.kind==='user'&&msLine(e.text)===cur.slice(0,500))){return;}
+  history.push({role:e.kind==='ai'?'model':'user',parts:[{text:String(e.text).slice(0,500)}]});
+ });
+ history=history.slice(-RELAY_HISTORY_MAX);
+ while(history.length&&history[0].role!=='user'){history.shift();}
+ history.push({role:'user',parts:[{text:cur.slice(0,500)}]});
+ relayPending=true;live();
+ aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
+  {systemInstruction:{parts:[{text:buildSysPrompt()}]},contents:history,generationConfig:{maxOutputTokens:400,thinkingConfig:{thinkingLevel:'minimal'}}},
+  function(r){
+   relayPending=false;live();
+   if(gen!==epoch){pumpReplies();return;}
+   if(r&&r.ok&&r.data){
+    var t=extractGemText(r.data);
+    if(t){bumpUsage();renderConnUi();done({provider:'byok',byok:true,matched:true,ruleId:null,mode:'local_only',replyText:t,sendText:'',reason:'내 열쇠 대화'});return;}
+   }
+   fallback(geminiErrorCode(r));pumpReplies();
+  },BYOK_TIMEOUT);
+};
+REPLY_PROVIDERS.proxy=function(text,rules,ctx,done){
+ var source=String(text==null?'':text),cur=msLine(source),gen=epoch,token=entitlementToken();
+ if(ctx&&ctx.preview){REPLY_PROVIDERS.keyword(source,rules,ctx,done);return;}
+ function fallback(code,msg){
+  log('구독 대화 실패 · '+code+' → 폴백');
+  if(code==='subscription_ended'&&chatMode==='proxy'&&readGemKey()){chatMode='byok';saveSettings();applyChatMode();}
+  REPLY_PROVIDERS.keyword(source,rules,ctx,function(res){res.fallback=true;res.aiError=msg;res.aiErrorCode=code;done(res);});
+ }
+ if(!token||!proxyBase){fallback('proxy_unready','구독은 아직 준비 중이에요. 지금은 내 열쇠로 대화해요.');return;}
+ var history=[];
+ chatLog.forEach(function(e,j){
+  if(!e||!e.text||(j===chatLog.length-1&&e.kind==='user'&&msLine(e.text)===cur.slice(0,500))){return;}
+  history.push({role:e.kind==='ai'?'assistant':'user',text:String(e.text).slice(0,500)});
+ });
+ history=history.slice(-RELAY_HISTORY_MAX);
+ relayPending=true;live();
+ aiPost(proxyBase.replace(/\/+$/,'')+'/v1/chat',{'Content-Type':'application/json','Authorization':'Bearer '+token},
+  {text:cur,characterId:ch,history:history},
+  function(r){
+   relayPending=false;live();
+   if(gen!==epoch){pumpReplies();return;}
+   if(r&&r.ok&&r.data&&r.data.ok===true&&typeof r.data.reply==='string'&&r.data.reply.trim()){
+    if(r.data.usage&&typeof r.data.usage.used==='number'){
+     proxyUsage={used:r.data.usage.used,limit:Number(r.data.usage.limit)||0,label:typeof r.data.usage.label==='string'?r.data.usage.label:''};
+     renderConnUi();
+    }
+    done({provider:'proxy',proxy:true,matched:true,ruleId:null,mode:'local_only',replyText:String(r.data.reply).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim(),sendText:'',reason:'구독 대화'});
+    return;
+   }
+   if(r&&r.status===402){fallback('subscription_ended','구독이 끝났어요. 내 열쇠로 계속하거나 새로 구독해 주세요.');return;}
+   fallback('busy','잠시 붐비거나 연결이 불안정해요. 잠깐 뒤에 다시 해 주세요.');pumpReplies();
+  },BYOK_TIMEOUT);
+};
 REPLY_PROVIDERS.relay=function(text,rules,ctx,done){
  var source=String(text==null?'':text),cur=msLine(source),history=[],i=chars.indexOf(ch),targetKey=chars[i],targetName=routeKeys[i]||names[i],cid=msHex8(),gen=epoch;
  if(ctx&&ctx.preview){REPLY_PROVIDERS.keyword(source,rules,ctx,done);return;}
@@ -1201,8 +1583,125 @@ bridgePost({action:'relay_chat',token:bridgeToken,text:cur,targetKey:targetKey,t
  fallback((data&&data.error)||'오류');pumpReplies();
 },RELAY_TIMEOUT);
 };
+REPLY_PROVIDERS.bridge=REPLY_PROVIDERS.relay;
+var gemBusy=false, gemClearArmed=false, gemClearTimer;
+function gemKeyStatus(t){put('gem-key-status',t);}
+function disarmGemClear(){clearTimeout(gemClearTimer);gemClearArmed=false;put('gem-key-clear','열쇠 지우기');}
+function revealGemKey(open){
+ el('gem-key-input').type=open?'text':'password';
+ el('gem-key-show').setAttribute('aria-pressed',String(open));
+ put('gem-key-show',open?'숨기기':'표시');
+}
+on('gem-key-show',function(){revealGemKey(el('gem-key-input').type==='password');});
+var gemPasteBusy=false;
+function gemKeyPaste(){
+ if(gemPasteBusy){return;}
+ var input=el('gem-key-input');
+ function hint(){gemKeyStatus('입력칸을 길게 눌러 직접 붙여넣어 주세요');}
+ function applyClipboard(text){
+  var v=String(text==null?'':text).replace(/^\s+|\s+$/g,'');
+  if(v&&!/\s/.test(v)&&(/^AIza[0-9A-Za-z_\-]{10,}$/.test(v)||v.length>=20)){
+   input.value=v;
+   gemKeyStatus('붙여넣었어요! 이제 「저장 & 테스트」를 누르세요');
+   log('무료 열쇠 붙여넣기');
+   try{el('gem-key-save').focus();}catch(ignore){}
+   return;
+  }
+  hint();
+ }
+ try{
+  if(navigator.clipboard&&navigator.clipboard.readText){
+   gemPasteBusy=true;
+   navigator.clipboard.readText().then(function(text){gemPasteBusy=false;applyClipboard(text);},function(){gemPasteBusy=false;hint();});
+   return;
+  }
+ }catch(e){}
+ hint();
+}
+on('gem-key-paste',gemKeyPaste);
+function quickTeamParse(){
+ var raw=el('team-names-input').value,parts=String(raw==null?'':raw).split(/[,，\n\r]+/),list=[],i,s,extra=0;
+ for(i=0;i<parts.length;i++){
+  s=String(parts[i]).replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ');
+  if(!s){continue;}
+  if(list.length<chars.length){list.push(s);}else{extra++;}
+ }
+ return {list:list,extra:extra};
+}
+function applyQuickTeam(){
+ var r=quickTeamParse(),list=r.list,msg,i;
+ if(!list.length){put('team-quick-status','이름을 먼저 적어 주세요. 쉼표나 줄바꿈으로 나눠 한 줄에 적으면 돼요.');return;}
+ for(i=0;i<chars.length;i++){
+  if(i<list.length){updateName(i,list[i]);slotOn[i]=true;}
+  else{slotOn[i]=false;}
+ }
+ slotOn[0]=true;
+ syncSlots();
+ saveSettings();
+ syncDiag();refresh();msFillTargets();
+ msg='✅ '+list.length+'명 팀 세팅 완료! 열쇠 1개로 다 같이 대화해요';
+ if(r.extra>0){msg+=' ('+chars.length+'명까지만 만들 수 있어요)';}
+ put('team-quick-status',msg);
+ log('AI 팀 한 번에 만들기 · '+list.length+'명'+(r.extra>0?' · '+r.extra+'명 생략':''));
+}
+on('team-quick-btn',applyQuickTeam);
+el('team-names-input').addEventListener('keydown',function(e){
+ if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();applyQuickTeam();}
+});
+function geminiTest(key,done){
+ aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
+  {contents:[{role:'user',parts:[{text:'ok'}]}],generationConfig:{maxOutputTokens:4,thinkingConfig:{thinkingLevel:'minimal'}}},
+  function(r){done(r);},15000);
+}
+on('gem-key-save',function(){
+ if(gemBusy){return;}
+ var key=el('gem-key-input').value.trim();
+ if(!key){gemKeyStatus('열쇠를 먼저 붙여넣어 주세요.');return;}
+ if(!/^[A-Za-z0-9_\-]{20,200}$/.test(key)){gemKeyStatus(GEM_ERR_TEXT.auth);return;}
+ disarmGemClear();gemBusy=true;el('gem-key-save').disabled=true;gemKeyStatus('열쇠를 확인하는 중…');
+ geminiTest(key,function(r){
+  gemBusy=false;el('gem-key-save').disabled=false;
+  if(r&&r.ok&&r.data&&extractGemText(r.data)!==null&&r.data.candidates){
+   saveGemKey(key);el('gem-key-input').value='';revealGemKey(false);
+   gemKeyStatus('연결 성공! 이제 말 걸어 보세요');
+   chatMode='byok';saveSettings();applyChatMode();
+   log('무료 열쇠 저장됨');
+   if(tut.open&&!tut.done&&tut.step===4){tutSetStep(5,true);}
+   return;
+  }
+  var code=geminiErrorCode(r);
+  gemKeyStatus(GEM_ERR_TEXT[code]||GEM_ERR_TEXT.busy);
+  log('무료 열쇠 확인 실패 · '+code);
+ });
+});
+el('gem-key-input').addEventListener('keydown',function(e){
+ if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();el('gem-key-save').click();}
+});
+on('gem-key-clear',function(){
+ if(gemBusy){return;}
+ if(!gemClearArmed){gemClearArmed=true;put('gem-key-clear','한 번 더 누르면 지워져요');gemClearTimer=setTimeout(disarmGemClear,4000);return;}
+ disarmGemClear();clearGemKey();
+ gemKeyStatus('열쇠를 지웠어요.');log('무료 열쇠 지움');
+ applyChatMode();
+});
+on('chatmode-byok',function(){
+ chatMode='byok';disarmGemClear();saveSettings();applyChatMode();
+ put('chat-mode-status',readGemKey()?'내 열쇠로 대화해요.':'내 열쇠를 넣으면 바로 대화할 수 있어요.');
+ log('대화 방식 · 내 열쇠로 무료');
+});
+on('chatmode-proxy',function(){
+ chatMode='proxy';disarmGemClear();saveSettings();applyChatMode();
+ put('chat-mode-status',(entitlementToken()&&proxyBase)?'구독으로 대화해요.':'구독은 아직 준비 중이에요. 지금은 내 열쇠(또는 기본 대답)로 대화해요.');
+ log('대화 방식 · 구독(준비 중)');
+});
+on('proxy-soon-btn',function(){
+ put('proxy-status','곧 열려요. 준비되면 버튼 한 번으로 바뀌고, 지금 넣은 열쇠·캐릭터는 그대로 남아요.');
+});
+on('gauge-reset-link',function(){
+ put('chat-mode-status','충전/리셋권은 준비 중이에요. 열리면 여기서 한 번에 바뀌어요.');
+});
 on('relay-toggle',function(){
- saveSettings();applyRelayMode();log('빠른 대화 모드 '+(this.checked?'켜짐':'꺼짐'));quickHint();
+ advancedBridgeOn=this.checked;saveSettings();applyChatMode();log('빠른 대화 모드 '+(this.checked?'켜짐':'꺼짐'));quickHint();
 });
 el('default-speech-toggle').addEventListener('change',function(){saveSettings();log('기본 대답 멘트 읽기 '+(this.checked?'켜짐':'꺼짐'));});
 el('caption-toggle').addEventListener('change',function(){document.body.setAttribute('data-caption',this.checked?'on':'off');saveSettings();log('메인 자막 '+(this.checked?'표시':'숨김'));});
@@ -1475,7 +1974,7 @@ function speakRuleReply(line){
  live();
 }
 function sendToBridge(text,to,generation,chatId){
- if(!bridgeUrl){flash('연결 설정에서 브릿지 주소를 넣으면 전송돼요');log('브릿지 미설정 · 인식: '+text);updateChatEntry(chatId,'전송 안 됨');return;}
+if(!bridgeUrl){flash('아직 대화 연결 전이에요. 설정 → 대화에서 무료 열쇠를 넣어 주세요.');log('연결 전 · 기본 대답 규칙으로 처리: '+text);updateChatEntry(chatId,'연결 전');return;}
  sending++;live();
  bridgePost({action:'send',token:bridgeToken,to:to,text:text,senderLabel:senderLabel},function(data){
   if(generation!==epoch){return;}
@@ -1484,13 +1983,22 @@ function sendToBridge(text,to,generation,chatId){
   else{log('전송 실패 · '+data.error);flash('전송 실패 · 연결 설정을 확인하세요');updateChatEntry(chatId,'전송 실패');}
  });
 }
+el('team-names-input').addEventListener('paste',function(e){
+ var t=e.clipboardData&&e.clipboardData.getData('text/plain');
+ if(t&&/[\r\n]/.test(t)){
+  e.preventDefault();
+  this.setRangeText(t.replace(/[\r\n]+/g,',').slice(0,this.maxLength-this.value.length+this.selectionEnd-this.selectionStart),this.selectionStart,this.selectionEnd,'end');
+ }
+});
 function sendTranscript(text){
+ if(meetingActive){meetingInjectUser(text);return;}
  var to=recipient(text),generation=epoch,chatId=addChat('user',senderLabel||'대표',text,'대기');
  clearNotice();
  replyRouter.pick(text,replyRules,{to:to,charIndex:chars.indexOf(ch)},function(res){
   if(generation!==epoch){return;}
-if(res&&res.relay){
- log('빠른 대화 · '+(res.personaName||'')+' · '+(res.dispatched?'전달됨':'대답'));
+if(res&&res.aiError){showAiError(res.aiError);}
+if(res&&(res.relay||res.byok||res.proxy)){
+ log((res.byok?'내 열쇠 대화':res.proxy?'구독 대화':'빠른 대화')+' · '+(res.personaName||'')+' · '+(res.dispatched?'전달됨':'대답'));
  addChat('ai',names[chars.indexOf(ch)],res.replyText,'');
  updateChatEntry(chatId,res.dispatched?'전달됨':'대답');
  speakRuleReply(res.replyText);
@@ -1509,6 +2017,12 @@ if(res&&res.relay){
    else{ updateChatEntry(chatId,'표시만'); }
    return;
   }
+if(res&&res.aiError){
+ log('대화 오류 · '+res.aiErrorCode);
+ updateChatEntry(chatId,'오류');
+ if(el('default-speech-toggle').checked){speakGreeting();}
+ return;
+}
   log('대답 미매칭 · 기본 동작 · '+res.reason);
   updateChatEntry(chatId,'전송 중');
   if(el('default-speech-toggle').checked){ speakGreeting(); }
@@ -1625,6 +2139,60 @@ function closeChat(){
  log('대화보기 닫기');
  try{el('btn-chat').focus();}catch(ignore){}
 }
+function chatStamp(at){
+ var d=new Date(at);
+ return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes());
+}
+function buildChatCopyText(recent){
+ var list=chatLog.slice(),i,lines=[],e;
+ if(recent&&list.length>20){list=list.slice(list.length-20);}
+ for(i=0;i<list.length;i++){
+  e=list[i];
+  if(!e||!e.text){continue;}
+  lines.push(chatStamp(e.at)+' · '+(e.name||(e.kind==='ai'?'AI':(senderLabel||'대표')))+': '+e.text);
+ }
+ if(!lines.length){return '';}
+ return '[Talk on AIr 대화 기록]\n'+lines.join('\n');
+}
+function copyText(text,done){
+ var settled=false;
+ function finish(ok){if(settled){return;}settled=true;done(!!ok);}
+ function fallback(){
+  var ok=false,ta;
+  try{
+   ta=document.createElement('textarea');
+   ta.value=text;ta.setAttribute('readonly','');
+   ta.style.position='fixed';ta.style.top='-1000px';ta.style.left='-1000px';ta.style.opacity='0';
+   document.body.appendChild(ta);
+   ta.focus();ta.select();
+   try{ta.setSelectionRange(0,text.length);}catch(ignore){}
+   ok=!!document.execCommand('copy');
+   if(ta.parentNode){ta.parentNode.removeChild(ta);}
+  }catch(e){ok=false;}
+  finish(ok);
+ }
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(function(){finish(true);},function(){fallback();});
+   return;
+  }
+ }catch(e){}
+ fallback();
+}
+var chatCopyTimer;
+function chatCopyStatus(text){
+ put('chat-status',text);
+ clearTimeout(chatCopyTimer);
+ if(text){chatCopyTimer=setTimeout(function(){if(!chatClearArmed){put('chat-status','');}},4000);}
+}
+on('chat-copy',function(){
+ var text=buildChatCopyText(el('chat-copy-recent').checked);
+ if(!text){chatCopyStatus('복사할 대화가 없어요');log('대화 복사 · 기록 없음');return;}
+ copyText(text,function(ok){
+  if(ok){chatCopyStatus('복사됐어요! 다른 AI 앱에 붙여넣어 이어가세요');log('대화 복사 · '+text.split('\n').length+'줄');}
+  else{chatCopyStatus('복사가 안 됐어요. 한 번 더 눌러 주세요');log('대화 복사 실패');}
+ });
+});
 on('btn-chat',function(){if(chatOpen){closeChat();}else{openChat();}});
 on('chat-close',closeChat);on('chat-backdrop',closeChat);
 on('chat-clear',function(){
@@ -1638,6 +2206,236 @@ on('chat-clear',function(){
   clearTimeout(chatClearTimer);chatClearTimer=setTimeout(disarmChatClear,3000);
  }
 });
+// === v0.9.1 회의 모드 (부스터) ===
+var MEETING_MAX_TURNS=12, MEETING_GAP_MS=2500, MEETING_MAX_TOKENS=200, MEETING_DEMO_DELAY=300;
+var MEETING_DEMO_LINES=[
+ '좋은 생각이에요. 저는 그 방향에 찬성해요!',
+ '음, 저는 조금 다르게 보고 싶어요. 하나씩 정리해 보면 좋겠어요.',
+ '좋아요. 그럼 첫 번째 안부터 차근차근 정해 볼까요?',
+ '저도 의견에 힘을 보탤게요. 지금은 가장 쉬운 것부터 해 보는 게 좋아요.',
+ '그 부분은 잠깐 짚고 넘어가요. 다음은 어떻게 할까요?',
+ '재밌는 이야기네요. 저는 두 번째 안도 괜찮다고 생각해요.'
+];
+var meetingActive=false, meetingEndAt=0, meetingMinutes=10, meetingTopic='', meetingTurns=0;
+var meetingTimer=null, meetingGap=null, meetingBusy=false, meetingGen=0, meetingSpeaker=0, meetingPendingUser='', meetingGapMs=MEETING_GAP_MS;
+function meetingTeam(){return activeChars();}
+function meetingProv(){return resolveProvider();}
+function meetingDemo(){var p=meetingProv();return !(p==='byok'||p==='proxy');}
+function meetingRemain(){return Math.max(0,meetingEndAt-Date.now());}
+function meetingTime(ms){ms=Math.max(0,ms);return two(Math.floor(ms/60000))+':'+two(Math.floor((ms%60000)/1000));}
+function meetingRender(){
+ var b=el('meeting-btn'),on=meetingActive;
+ b.setAttribute('aria-pressed',String(on));
+ if(on){put('meeting-btn-label','회의 중 · '+meetingTime(meetingRemain())+' · ■ 끄기');}
+ else{put('meeting-btn-label','회의 모드');}
+}
+function meetingTick(){
+ if(!meetingActive){return;}
+ if(meetingRemain()<=0){meetingRender();stopMeeting('time');return;}
+ meetingRender();
+}
+function meetingGaugeUsed(){
+ var p=meetingProv();
+ if(p==='proxy'&&proxyUsage&&typeof proxyUsage.used==='number'){return proxyUsage.used;}
+ return readUsage().count;
+}
+function meetingGaugeFull(){return meetingGaugeUsed()>=BYOK_DAILY_LIMIT;}
+function meetingSetMinutes(min){
+ meetingMinutes=(min===30)?30:10;
+ el('meeting-min-10').setAttribute('aria-pressed',String(meetingMinutes===10));
+ el('meeting-min-30').setAttribute('aria-pressed',String(meetingMinutes===30));
+}
+function openMeetingSheet(){
+ if(!drawer.hidden){closeDrawer();}
+ if(chatOpen){closeChat();}
+ if(meetingActive){return;}
+ el('meeting-sheet').hidden=false;el('meeting-backdrop').hidden=false;
+ var team=meetingTeam();
+ put('meeting-status',team.length<2?'지금 팀원은 '+team.length+'명이에요. 두 명 이상부터 회의할 수 있어요.':'팀원 '+team.length+'명이 참여해요.');
+ meetingSetMinutes(meetingMinutes);
+ log('회의 모드 창 열기');
+ try{el('meeting-start').focus();}catch(ignore){}
+}
+function closeMeetingSheet(){
+ el('meeting-sheet').hidden=true;el('meeting-backdrop').hidden=true;
+}
+function lastUserText(){
+ var i;
+ for(i=chatLog.length-1;i>=0;i--){if(chatLog[i]&&chatLog[i].kind==='user'&&chatLog[i].text){return chatLog[i].text;}}
+ return '';
+}
+function startMeeting(){
+ if(meetingActive){return;}
+ var team=meetingTeam(),topic;
+ if(team.length<2){put('meeting-status','회의는 팀원 두 명 이상부터 할 수 있어요. 설정 → 대화의 「⚡ 내 AI 팀 한 번에 만들기」로 팀원을 더해 주세요.');return;}
+ meetingMinutes=el('meeting-min-30').getAttribute('aria-pressed')==='true'?30:10;
+ topic=msLine(el('meeting-topic').value).slice(0,60);
+ if(!topic){topic=lastUserText().slice(0,60);}
+ if(!topic){topic='자유롭게 이야기 나누기';}
+ meetingTopic=topic;
+ meetingGen++;
+ meetingActive=true;meetingEndAt=Date.now()+meetingMinutes*60000;meetingTurns=0;meetingBusy=false;meetingSpeaker=0;meetingPendingUser='';
+ closeMeetingSheet();
+ clearInterval(meetingTimer);meetingTimer=setInterval(meetingTick,250);
+ clearTimeout(meetingGap);meetingGap=null;
+ meetingRender();syncLogo();live();
+ log('회의 시작 · '+meetingMinutes+'분 · '+team.length+'명 · 주제: '+topic);
+ flash(meetingDemo()?'회의 시작 · 데모 모드 (열쇠를 넣으면 진짜 대화)':'회의 시작 · '+meetingMinutes+'분');
+ scheduleMeetingTurn(450);
+}
+function scheduleMeetingTurn(delay){
+ clearTimeout(meetingGap);meetingGap=null;
+ if(!meetingActive){return;}
+ meetingGap=setTimeout(meetingNextTurn,typeof delay==='number'?delay:meetingGapMs);
+}
+function meetingInjectUser(text){
+ var clean=msLine(text).slice(0,500);
+ if(!clean){return;}
+ addChat('user',senderLabel||'대표',clean,'회의');
+ meetingPendingUser=clean;
+ log('회의 끼어들기 · '+clean);
+ if(!meetingBusy){scheduleMeetingTurn(300);}
+}
+function meetingHistory(){
+ var out=[],i,e,role,txt;
+ for(i=Math.max(0,chatLog.length-6);i<chatLog.length;i++){
+  e=chatLog[i];
+  if(!e||!e.text){continue;}
+  role=e.kind==='ai'?'model':'user';
+  txt=String(e.text).slice(0,300);
+  if(out.length&&out[out.length-1].role===role){out[out.length-1].parts[0].text+=' '+txt;}
+  else{out.push({role:role,parts:[{text:txt}]});}
+ }
+ return out;
+}
+function buildMeetingPrompt(name,topic,userMsg){
+ var s='당신은 "'+name+'"입니다. 지금 여러 AI 팀원\uc774 함께하는 짧은 회의 중입니다. 회의 주제: "'+topic+'". ';
+ s+='답변 규칙: 한국어 구어체 1~2문장(60자 안팎)만 아주 짧게. 앞사람 말을 이어서 자연스럽게 의견을 보태세요. 마크다운·번호 목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+ if(userMsg){s+=' 사용자가 방금 "'+userMsg+'"라고 말했으니 그 말에 자연스럽게 답하세요.';}
+ return s;
+}
+function meetingSpeak(idx,text){
+ ruleCurrent=text;
+ put('reply-sender',names[idx]);put('reply-text',text);el('reply-caption').hidden=false;
+ speak(text,voiceCopy(charVoice[idx]));
+ live();
+}
+function meetingDeliver(idx,text,status,noBump){
+ var name=names[idx],clean=msLine(text).slice(0,500);
+ if(!meetingActive||!clean){meetingBusy=false;return;}
+ meetingTurns++;
+ addChat('ai',name,clean,status);
+ if(!noBump){bumpUsage();renderConnUi();}
+ log('회의'+(status.indexOf('데모')>=0?' 데모':'')+' · '+name+' · '+clean);
+ meetingSpeak(idx,clean);
+ meetingBusy=false;
+ if(meetingGaugeFull()){stopMeeting('gauge');return;}
+ if(meetingTurns>=MEETING_MAX_TURNS){stopMeeting('maxturn');return;}
+ meetingAfterSpeech();
+}
+function meetingAfterSpeech(){
+ clearTimeout(meetingGap);meetingGap=null;
+ if(!meetingActive){return;}
+ if(tts!=='idle'||relayPending||listenState!=='idle'){meetingGap=setTimeout(meetingAfterSpeech,120);return;}
+ meetingGap=setTimeout(meetingNextTurn,meetingGapMs);
+}
+function meetingFail(code){
+ showAiError(GEM_ERR_TEXT[code]||GEM_ERR_TEXT.busy);
+ stopMeeting('error');
+}
+function meetingDemoTurn(idx,userMsg){
+ var gen=meetingGen;
+ meetingGap=setTimeout(function(){
+  meetingGap=null;
+  if(gen!==meetingGen||!meetingActive){return;}
+  var line=MEETING_DEMO_LINES[meetingTurns%MEETING_DEMO_LINES.length];
+  if(userMsg){line='방금 하신 말씀 잘 들었어요. '+line;meetingPendingUser='';}
+  meetingDeliver(idx,line,'회의 · 데모');
+ },MEETING_DEMO_DELAY);
+}
+function meetingNextTurn(){
+ meetingGap=null;
+ if(!meetingActive){return;}
+ if(meetingRemain()<=0){stopMeeting('time');return;}
+ if(meetingTurns>=MEETING_MAX_TURNS){stopMeeting('maxturn');return;}
+ if(meetingGaugeFull()){stopMeeting('gauge');return;}
+ if(meetingBusy){return;}
+ if(tts!=='idle'||relayPending||listenState!=='idle'){scheduleMeetingTurn(300);return;}
+ var team=meetingTeam(),idx,prov=meetingProv(),gen=meetingGen,topic=meetingTopic,userMsg=meetingPendingUser,i,h,hist,mh,contents,ins,key,token;
+ if(team.length<2){stopMeeting('error');return;}
+ idx=chars.indexOf(team[meetingSpeaker%team.length]);
+ meetingSpeaker++;
+ meetingBusy=true;
+ if(prov==='byok'){
+  key=readGemKey();
+  if(!key){meetingBusy=false;meetingDemoTurn(idx,userMsg);return;}
+  contents=meetingHistory();
+  ins='회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 아주 짧게 말해 주세요.';
+  if(userMsg){ins+=' 사용자 방금 말: "'+userMsg+'"';meetingPendingUser='';}
+  if(contents.length&&contents[contents.length-1].role==='user'){contents[contents.length-1].parts[0].text+=' '+ins;}
+  else{contents.push({role:'user',parts:[{text:ins}]});}
+  aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
+   {systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],topic,userMsg)}]},contents:contents,generationConfig:{maxOutputTokens:MEETING_MAX_TOKENS,thinkingConfig:{thinkingLevel:'minimal'}}},
+   function(r){
+    if(gen!==meetingGen||!meetingActive){return;}
+    if(r&&r.ok&&r.data){
+     var t=extractGemText(r.data);
+     if(t){meetingDeliver(idx,t,'회의');return;}
+    }
+    meetingBusy=false;meetingFail(geminiErrorCode(r));
+   },BYOK_TIMEOUT);
+  return;
+ }
+ if(prov==='proxy'){
+  token=entitlementToken();
+  if(!token||!proxyBase){meetingBusy=false;meetingDemoTurn(idx,userMsg);return;}
+  mh=meetingHistory();hist=[];
+  for(i=0;i<mh.length;i++){h=mh[i];hist.push({role:h.role==='model'?'assistant':'user',text:h.parts[0].text});}
+  aiPost(proxyBase.replace(/\/+$/,'')+'/v1/chat',{'Content-Type':'application/json','Authorization':'Bearer '+token},
+   {text:'회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 짧게 말해 주세요.'+(userMsg?' 사용자 방금 말: "'+userMsg+'"':''),characterId:chars[idx],history:hist},
+   function(r){
+    if(gen!==meetingGen||!meetingActive){return;}
+    if(r&&r.ok&&r.data&&r.data.ok===true&&typeof r.data.reply==='string'&&r.data.reply.trim()){
+     if(userMsg){meetingPendingUser='';}
+     var rep=String(r.data.reply).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
+     if(r.data.usage&&typeof r.data.usage.used==='number'){
+      proxyUsage={used:r.data.usage.used,limit:Number(r.data.usage.limit)||0,label:typeof r.data.usage.label==='string'?r.data.usage.label:''};
+      renderConnUi();meetingDeliver(idx,rep,'회의',true);return;
+     }
+     meetingDeliver(idx,rep,'회의');return;
+    }
+    meetingBusy=false;meetingFail('busy');
+   },BYOK_TIMEOUT);
+  return;
+ }
+ meetingDemoTurn(idx,userMsg);
+}
+function stopMeeting(reason){
+ if(!meetingActive){return '';}
+ meetingActive=false;meetingGen++;
+ clearInterval(meetingTimer);meetingTimer=null;
+ clearTimeout(meetingGap);meetingGap=null;
+ meetingBusy=false;meetingPendingUser='';
+ if((reason==='user'||reason==='hidden'||reason==='time')&&ruleCurrent&&tts!=='idle'){endSpeech('회의 종료',true);}
+ var why=reason==='time'?' · 시간이 다 됐어요':reason==='gauge'?' · 사용량 한도에 닿았어요':reason==='error'?' · 연결 오류로 멈췄어요':reason==='hidden'?' · 화면이 꺼져 멈췄어요':reason==='maxturn'?' · 최대 턴에 닿았어요':'';
+ var summary='회의 종료 ('+meetingTurns+'턴 사용)'+why;
+ put('meeting-status',summary);
+ meetingRender();syncLogo();live();
+ flash(summary);
+ log('회의 종료 · '+meetingTurns+'턴 · '+reason);
+ return summary;
+}
+on('meeting-btn',function(){if(meetingActive){stopMeeting('user');}else{openMeetingSheet();}});
+on('meeting-close',closeMeetingSheet);on('meeting-cancel',closeMeetingSheet);on('meeting-backdrop',closeMeetingSheet);
+on('meeting-min-10',function(){meetingSetMinutes(10);});
+on('meeting-min-30',function(){meetingSetMinutes(30);});
+on('meeting-start',startMeeting);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&meetingActive){stopMeeting('hidden');}});
+window.__talkOnAir.getMeeting=function(){return {active:meetingActive,remaining:meetingRemain(),minutes:meetingMinutes,topic:meetingTopic,turns:meetingTurns,maxTurns:MEETING_MAX_TURNS,busy:meetingBusy,team:meetingTeam().slice(),timer:!!meetingTimer,gap:!!meetingGap,provider:meetingProv(),demo:meetingDemo(),pendingUser:meetingPendingUser};};
+window.__talkOnAir.setMeetingGap=function(ms){var n=Number(ms);if(isFinite(n)&&n>=0&&n<=10000){meetingGapMs=n;}};
+window.__talkOnAir.setMeetingRemain=function(ms){var n=Number(ms);if(meetingActive&&isFinite(n)){meetingEndAt=Date.now()+Math.max(0,n);meetingTick();}};
+window.__talkOnAir.buildChatCopyText=buildChatCopyText;
+window.__talkOnAir.addChat=addChat;
 function acceptReplies(messages){
  messages.forEach(function(msg){
   if(!msg||typeof msg.id!=='string'||!msg.id.trim()||seenIds.indexOf(msg.id)>=0){return;}
@@ -1949,7 +2747,7 @@ function getSettings(){
   mode:setting,fit:stage.getAttribute('data-fit'),autoblink:el('autoblink-toggle').checked,store:settingsStore,
   voices:charVoice.map(voiceCopy),routeKeys:routeKeys.slice(),pollSec:pollSec,senderLabel:senderLabel,bridgeUrl:bridgeUrl,bridgeToken:bridgeToken,
   greetings:greetings.slice(),alarms:alarms.map(function(a){return {time:a.time,text:a.text};}),checkPeriods:checkPeriods.slice(),replyRules:replyRules.map(copyReplyRule),
-  slotOn:slotOn.slice(),relayOn:el('relay-toggle').checked,autoMedia:el('ms-auto-check').checked,defaultSpeech:el('default-speech-toggle').checked,captionOn:el('caption-toggle').checked};
+  chatMode:chatMode,advancedBridgeOn:advancedBridgeOn,slotOn:slotOn.slice(),relayOn:el('relay-toggle').checked,autoMedia:el('ms-auto-check').checked,defaultSpeech:el('default-speech-toggle').checked,captionOn:el('caption-toggle').checked};
 }
 function cleanName(value,i){
  return String(value).replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ').slice(0,12)||['A','B','C','D','E','F','G'][i];
@@ -1962,6 +2760,7 @@ function updateName(i,value){
 }
 function applySettings(s){
  if(!s||typeof s!=='object'||Array.isArray(s)){return;}
+ chatMode=(s.chatMode==='proxy')?'proxy':'byok';
  var i;
  if(Array.isArray(s.names)){
   if(s.names.length===3){
@@ -1989,12 +2788,11 @@ function applySettings(s){
  if(Array.isArray(s.replyRules)){replyRules=cleanReplyRuleList(s.replyRules);renderReplyList();}
  syncSlots();
  restoreRadio(s);render();syncDiag();
-if(typeof s.relayOn==='boolean'){el('relay-toggle').checked=s.relayOn;}
 if(typeof s.autoMedia==='boolean'){el('ms-auto-check').checked=s.autoMedia;}
 if(typeof s.defaultSpeech==='boolean'){el('default-speech-toggle').checked=s.defaultSpeech;}
 if(typeof s.captionOn==='boolean'){el('caption-toggle').checked=s.captionOn;}
 document.body.setAttribute('data-caption',el('caption-toggle').checked?'on':'off');
-applyRelayMode();msRender();
+applyChatMode();msRender();
  if(ready){msTimerStart(1500);}
 }
 function readLocalSettings(){
@@ -2033,7 +2831,7 @@ el('name-input').addEventListener('keydown',function(e){
 on('settings-export',function(){
  var s=getSettings(),data={app:'desk-clock',version:1,exportedAt:new Date().toISOString(),
   names:s.names,theme:s.theme,mode:s.mode,fit:s.fit,autoblink:s.autoblink,
-  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules,slotOn:s.slotOn,relayOn:s.relayOn,autoMedia:s.autoMedia,defaultSpeech:s.defaultSpeech,captionOn:s.captionOn};
+  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules,chatMode:s.chatMode,advancedBridgeOn:s.advancedBridgeOn,slotOn:s.slotOn,relayOn:s.relayOn,autoMedia:s.autoMedia,defaultSpeech:s.defaultSpeech,captionOn:s.captionOn};
  var link=document.createElement('a'),url;
  try{
   url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -2055,7 +2853,7 @@ el('settings-import').onchange=function(){
    var data;
    try{data=JSON.parse(reader.result);}catch(e){invalid();return;}
    if(!data||typeof data!=='object'||!Array.isArray(data.names)||data.names.length<1||data.names.length>7){invalid();return;}
-   delete data.bridgeUrl;delete data.bridgeToken;
+   delete data.bridgeUrl;delete data.bridgeToken;delete data.gemKey;
    applySettings(data);saveSettings();refresh();put('settings-msg','불러오기 완료');log('설정 불러오기 완료');
   };
   reader.readAsText(file);
@@ -2064,8 +2862,9 @@ el('settings-import').onchange=function(){
 };
 
 function openDrawer(t){
- revealKey(false);
- tab=['voice','greet','reply','diag','link'].indexOf(t)>=0?t:'media';
+ revealKey(false);revealGemKey(false);
+ if(t==='link'){t='chat';el('adv-team').open=true;}
+ tab=['chat','voice','greet','reply','diag'].indexOf(t)>=0?t:'media';
  el('name-input').value=names[chars.indexOf(ch)];
  drawer.hidden=false;el('drawer-backdrop').hidden=false;el('btn-settings').setAttribute('aria-expanded','true');
  each('[data-tab]',function(b){
@@ -2076,7 +2875,7 @@ function openDrawer(t){
  msRender();
 }
 function closeDrawer(){
- revealKey(false);disarmKey();
+ revealKey(false);disarmKey();revealGemKey(false);disarmGemClear();
  drawer.hidden=true;el('drawer-backdrop').hidden=true;el('btn-settings').setAttribute('aria-expanded','false');
  disarm();log('설정 닫기');
 }
@@ -2085,6 +2884,7 @@ on('btn-settings',function(){openDrawer('media');});
 on('drawer-close',closeDrawer);on('drawer-backdrop',closeDrawer);
 document.addEventListener('keydown',function(e){
  if(e.key==='Escape'){
+  if(el('meeting-sheet')&&!el('meeting-sheet').hidden){closeMeetingSheet();return;}
   if(chatOpen){closeChat();return;}
   if(!drawer.hidden){closeDrawer();el('btn-settings').focus();}
   return;
@@ -2191,6 +2991,7 @@ function show(s){requested=s;render();}
 function talkState(onAir){
  talking=onAir;document.body.classList.toggle('talking',onAir);
  stage.setAttribute('data-talk',onAir?'1':'0');syncTalkButtons();
+ syncLogo();
 }
 function cancelBlink(){clearTimeout(blinkEnd);if(blinking){blinking=false;show('idle');}}
 function scheduleBlink(){
@@ -2541,7 +3342,7 @@ if(synth){
 }
 
 function greeting(){return '안녕하세요, '+names[chars.indexOf(ch)]+'입니다.';}
-on('btn-stop',function(){clearQueue();if(tts!=='idle'){endSpeech('정지',true);}});
+on('btn-stop',function(){if(meetingActive){stopMeeting('stop');}clearQueue();if(tts!=='idle'){endSpeech('정지',true);}});
 on('tts-say-btn',function(){speak(el('tts-input').value.trim()||greeting());});
 on('tts-reload-voices',function(){updateVoices();log('음성 다시 불러오기 · '+ko.length+'개');});
 function speechControls(playing){
@@ -2722,7 +3523,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Desk Clock · v0.8.2-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.1-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -2794,11 +3595,10 @@ var TUT_SAVED_DESC='✅ 열쇠가 저장됐어요! 이제 큰 「말하기」 �
 var tut={open:false,done:false,step:1,replay:false,soft:false,timers:[],nudgeT:0,vvT:0};
 var TUT_STEPS=[null,
  {title:'말 걸 비서 고르기',desc:'아래 동그란 버튼 중 하나를 눌러 말을 걸 비서를 골라 보세요.'},
- {title:'설정 열기',desc:'오른쪽 위 ⚙️ 설정을 눌러 보세요. 말투·연결 같은 걸 여기서 바꿔요.'},
- {title:'연결 탭 열기',desc:'설정 위쪽의 「연결」 탭을 눌러 보세요. 주소·토큰 칸이 비어 있으면 「처음 연결 안내」를 펼쳐 순서대로 채우면 돼요.'},
- {title:'빠른 대화 열쇠 넣기',desc:'「무료 열쇠 받기」로 받은 열쇠를 붙여넣고 「저장 & 바로 켜기」를 누르면 끝! 이미 넣었다면 아래 건너뛰기를 누르세요.'},
- {title:'말하기 눌러 보기!',desc:'이제 큰 「말하기」 버튼을 눌러 말을 걸어 보세요.'}
-];
+ {title:'설정 열기',desc:'오른쪽 위 ⚙️ 설정을 눌러 보세요. 말투·대화 연결 같은 걸 여기서 바꿔요.'},
+ {title:'대화 탭 열기',desc:'설정 위쪽의 「대화」 탭을 눌러 보세요. 무료 열쇠 한 칸만 넣으면 바로 대화할 수 있어요.'},
+ {title:'무료 열쇠 넣기',desc:'「무료 열쇠 받기」로 받은 열쇠를 붙여넣고 「저장 & 테스트」를 누르면 끝! 이미 넣었다면 아래 건너뛰기를 누르세요.'},
+ {title:'말하기 눌러 보기!',desc:'이제 큰 「말하기」 버튼을 눌러 말을 걸어 보세요.'}];
 function tutSeen(){try{return localStorage.getItem(TUT_KEY)==='1';}catch(e){return true;}}
 function tutMarkSeen(){try{localStorage.setItem(TUT_KEY,'1');}catch(e){}}
 function tutClear(){
@@ -2816,7 +3616,7 @@ function tutSetStep(n,saved){
  el('tutNext').hidden=!(n===4||n===5);put('tutNext',n===5?'완료':'다음 ›');
  el('tutAlready').hidden=n!==4;
  if(n===5&&!el('drawer').hidden){closeDrawer();}
- if(n===4){try{el('relay-key-box').scrollIntoView({block:'center'});}catch(e){}}
+ if(n===4){try{el('card-byok').scrollIntoView({block:'center'});}catch(e){}}
  tutLayout();tut.timers.push(setTimeout(tutLayout,60),setTimeout(tutLayout,320));
 }
 function tutStart(replay){
@@ -2857,7 +3657,7 @@ function tutPlace(bw,bh,hole,view,gap,m){
  return null;
 }
 function tutStep4Sub(){
- var ids=['relay-key-input','relay-key-show','relay-key-save','relay-key-clear'],l=1e9,t=1e9,r=-1e9,b=-1e9,n=0,i,e,q;
+ var ids=['gem-key-input','gem-key-show','gem-key-save','gem-key-clear','gem-key-status'],l=1e9,t=1e9,r=-1e9,b=-1e9,n=0,i,e,q;
  for(i=0;i<ids.length;i++){e=el(ids[i]);if(!e||e.hidden||!e.getClientRects().length){continue;}
   q=e.getBoundingClientRect();if(q.width<=0||q.height<=0){continue;}
   l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom);n++;}
@@ -2913,7 +3713,7 @@ function tutApply(hole,pos,view,typing){
  skip.style.right=avoid<skip.offsetWidth+8?'10px':(vw-avoid)+'px';
 }
 function tutLayoutBasic(){
- var step=tut.step,target=el(['','char-switch','btn-settings','tab-link','relay-key-box','btn-listen'][step]);
+ var step=tut.step,target=el(['','char-switch','btn-settings','tab-chat','card-byok','btn-listen'][step]);
  if(!target){return;}
  var view=tutView(),vw=window.innerWidth,vh=window.innerHeight,pad=6;
  var r=target.getBoundingClientRect(),hole=tutHoleFrom(r,pad,vw,vh);
@@ -2929,7 +3729,7 @@ function tutLayoutBasic(){
 function tutLayout4(){
  var view=tutView(),vw=window.innerWidth,vh=window.innerHeight,pad=8,gap=14,m=10,r2,h2;
  var b=el('tutBubble'),bw=b.offsetWidth,bh=b.offsetHeight,typing=false;
- var boxRect=function(){return el('relay-key-box').getBoundingClientRect();};
+ var boxRect=function(){return el('card-byok').getBoundingClientRect();};
  var subRect=function(){return tutStep4Sub()||boxRect();};
  var f=tutTry4(boxRect,pad,view,bw,bh,gap,m,vw,vh);
  if(!f.pos){
@@ -2957,7 +3757,7 @@ function tutNudge(){
 function tutIsTarget(t){
  var b;
  if(tut.step===1){b=t.closest('#char-switch button');return !!b&&!b.hidden&&b.getClientRects().length>0;}
- return !!t.closest(['','','#btn-settings','#tab-link','#relay-key-box','#btn-listen'][tut.step]);
+ return !!t.closest(['','','#btn-settings','#tab-chat','#card-byok','#btn-listen'][tut.step]);
 }
 function tutVV(){if(!tut.open||tut.done||tut.soft){return;}clearTimeout(tut.vvT);tut.vvT=setTimeout(tutLayout,40);}
 document.addEventListener('keydown',function(e){
@@ -2966,7 +3766,7 @@ document.addEventListener('keydown',function(e){
 window.addEventListener('resize',function(){if(tut.open&&!tut.done&&!tut.soft){tutLayout();}});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',tutVV);window.visualViewport.addEventListener('scroll',tutVV);}
 el('drawer').addEventListener('scroll',function(){if(tut.open&&!tut.done&&tut.step===4){tutLayout();}});
-el('relay-key-input').addEventListener('focus',tutVV);el('relay-key-input').addEventListener('blur',tutVV);
+el('gem-key-input').addEventListener('focus',tutVV);el('gem-key-input').addEventListener('blur',tutVV);
 window.__tabDesk.getTutorial=function(){return {open:tut.open,step:tut.step,done:tut.done,replay:tut.replay,soft:tut.soft,seen:tutSeen(),typing:el('tutorial').className.indexOf('tut-typing')>=0};};
 
 document.addEventListener('click',function(e){
@@ -2987,13 +3787,27 @@ document.addEventListener('click',function(e){
  },0);
 },true);
 on('tutorial-replay',function(){ if(!el('drawer').hidden){closeDrawer();} tutStart(true); log('튜토리얼 다시 보기'); });
+window.__tabDesk.getProvider=resolveProvider;
+window.__tabDesk.getChatMode=function(){return chatMode;};
+window.__tabDesk.isAdvancedBridgeOn=function(){return advancedBridgeOn;};
+window.__tabDesk.hasGemKey=function(){return !!readGemKey();};
+window.__tabDesk.getUsage=readUsage;
+window.__tabDesk.laDateKey=laDateKey;
+window.__tabDesk.renderConnUi=renderConnUi;
+window.__tabDesk.setProxyBase=function(u){proxyBase=String(u||'');applyChatMode();};
 syncSlots();renderGreetList();renderAlarmList();renderTimers();renderReplyList();
 loadAlarmFired(new Date());
 loadChatLog();updateChatDot();
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Desk Clock v0.8.2-public 시작');
+refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.1-public 시작');
+applyChatMode();syncLogo();
+var usageDay=laDateKey(new Date());
+setInterval(function(){
+ var day=laDateKey(new Date());
+ if(day!==usageDay){usageDay=day;renderConnUi();}
+},30000);
 setTimeout(tutAutoOpen,350);
 }());
 </script>

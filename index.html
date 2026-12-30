@@ -432,6 +432,35 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 #meeting-speaker-float{position:fixed;left:50%;top:calc(var(--gap) + 206px);transform:translateX(-50%);z-index:2;padding:6px 13px;border-radius:99px;border:1px solid #6bdcca;background:var(--glass);backdrop-filter:blur(14px);font-size:12.5px;font-weight:700;color:var(--ink);box-shadow:0 4px 16px #0003;white-space:nowrap;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mg-tile[data-speaking=true]{animation:none}}
 @media(max-width:480px){#meeting-grid{padding:calc(var(--gap) + 176px) 8px calc(var(--gap) + 222px)}#meeting-speaker-float{top:calc(var(--gap) + 176px)}}
+/* === v0.9.3 사진 2칸 · 슬라이드 · AI 역할/기억 · 회의 데모 배너 === */
+#photo-cards{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px}
+.pcard{padding:12px;border:1px solid var(--edge);border-radius:16px;background:rgba(127,127,127,.10)}
+.pcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.pcard-head b{font-size:15px;line-height:1.3}
+.pcount{flex:none;font-size:12px;font-weight:700;color:var(--key);background:var(--box);border:1px solid var(--edge);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.thumb{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--edge);background:var(--box);flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .tno{position:absolute;left:4px;bottom:3px;padding:0 5px;border-radius:6px;background:rgba(6,16,26,.66);color:#eefcff;font-size:10.5px;font-weight:700;line-height:1.4}
+.thumb .tdel{position:absolute;top:0;right:0;width:24px;height:24px;min-height:0;padding:0;border:0;border-radius:0 0 0 10px;background:rgba(6,16,26,.74);color:#fff;font-size:14px;font-weight:700;line-height:1}
+.thumb-empty{font-size:13px;color:var(--sub);padding:6px 0;display:block}
+#idle-slide-sec{margin:2px 0 8px}
+#media-view-now{width:100%;margin:2px 0 6px}
+#photo-slide-note{margin:0 0 6px;font-size:12.5px}
+#photo-note{min-height:0;margin:4px 0 0;font-weight:700}
+#photo-video-hint{margin:8px 0 0;padding:9px 11px;border:1px solid #F5B84A;border-radius:12px;background:rgba(245,184,74,.12)}
+#photo-video-hint p{margin:0 0 6px;font-size:13px;font-weight:700;line-height:1.4}
+#photo-video-hint button{width:100%}
+#adv-media-legacy,#video-mp4-section{margin:12px 0 4px;border-top:1px solid var(--edge);padding-top:2px}
+#adv-media-legacy>summary,#video-mp4-section>summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--sub);padding:10px 0;min-height:44px}
+#ai-role-input,#ai-memory-input{width:100%;margin:4px 0 8px;border:1px solid var(--edge);color:var(--ink);background:var(--box);border-radius:13px;padding:9px;min-height:44px}
+#ai-memory-input{font:inherit;line-height:1.45;resize:vertical;min-height:96px}
+#ai-memory-pick{flex:1;width:auto;min-width:0;margin:0;font-size:13px;padding:9px 10px;line-height:1.3}
+#ai-memory-clear{flex:none}
+#ai-memory-count,#ai-memory-status{font-size:12.5px}
+#ai-profile{margin:10px 0 12px}
+#ai-profile .conn-card-head h3{font-size:15px}
+#meeting-demo-banner{margin:0 0 4px;padding:6px 12px;border-radius:12px;border:1px solid #F5B84A;background:rgba(245,184,74,.16);color:var(--ink);font-size:12px;font-weight:700;line-height:1.35;max-width:min(92vw,420px);text-align:center}
 </style>
 </head>
 <body data-char="b" data-caption="off">
@@ -475,6 +504,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div id="ai-timers" hidden aria-label="AI별 다음 확인까지 남은 시간"><span class="timer-chip" id="timer-chip-a" data-on="false"><b id="timer-name-a">A</b><span id="timer-time-a">변경 감지</span></span><span class="timer-chip" id="timer-chip-b" data-on="true"><b id="timer-name-b">B</b><span id="timer-time-b">변경 감지</span></span><span class="timer-chip" id="timer-chip-c" data-on="false"><b id="timer-name-c">C</b><span id="timer-time-c">변경 감지</span></span><span class="timer-chip" id="timer-chip-d" data-on="false" hidden><b id="timer-name-d">D</b><span id="timer-time-d">변경 감지</span></span><span class="timer-chip" id="timer-chip-e" data-on="false" hidden><b id="timer-name-e">E</b><span id="timer-time-e">변경 감지</span></span><span class="timer-chip" id="timer-chip-f" data-on="false" hidden><b id="timer-name-f">F</b><span id="timer-time-f">변경 감지</span></span><span class="timer-chip" id="timer-chip-g" data-on="false" hidden><b id="timer-name-g">G</b><span id="timer-time-g">변경 감지</span></span></div>
 <div id="char-switch"><button class="glass" id="char-a" aria-pressed="false">A</button><button class="glass" id="char-b" aria-pressed="true">B</button><button class="glass" id="char-c" aria-pressed="false">C</button><button class="glass" id="char-d" aria-pressed="false">D</button><button class="glass" id="char-e" aria-pressed="false" hidden>E</button><button class="glass" id="char-f" aria-pressed="false" hidden>F</button><button class="glass" id="char-g" aria-pressed="false" hidden>G</button></div>
 <div id="meeting-controls">
+<p id="meeting-demo-banner" hidden role="status">데모 모드 · 고정 대본 재생 중 (설정→대화에서 열쇠를 연결하면 진짜 회의로 바뀌어요)</p>
 <div id="meeting-view" role="group" aria-label="회의 화면 보기" hidden><button id="meeting-view-grid" type="button" aria-pressed="true">격자</button><button id="meeting-view-speaker" type="button" aria-pressed="false">발화자</button><button id="meeting-view-pin" type="button" aria-pressed="false">고정</button></div>
 <div id="meeting-row"><button id="meeting-btn" type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="meeting-sheet"><span id="meeting-btn-label">회의 모드</span></button></div>
 </div>
@@ -516,6 +546,17 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <h2>대화 연결</h2>
 <p class="sub">아래 두 가지 중 편한 방법으로 대화를 시작해 보세요.</p>
 <div class="wrap" style="margin:10px 0"><button id="tutorial-replay" type="button">🎓 튜토리얼 다시 보기</button></div>
+
+<div id="ai-profile" class="conn-card">
+<div class="conn-card-head"><span class="conn-tag">AI</span><h3 id="ai-profile-title">B 역할 · 기억</h3></div>
+<p class="sub">이 AI가 첫 인사부터 그동안의 대화를 이어서 할 수 있게, 역할 한 줄과 기억할 내용을 적어 두세요.</p>
+<label for="ai-role-input">역할 한 줄 (최대 120자)</label>
+<input type="text" id="ai-role-input" maxlength="120" placeholder="예: 일정과 정산을 꼼꼼히 챙기는 비서" autocomplete="off">
+<label for="ai-memory-input">기억 · 최근 요약 (최대 3,000자)</label>
+<textarea id="ai-memory-input" rows="4" maxlength="3000" placeholder="지금까지 나눈 대화 요약이나 기억할 내용을 붙여넣어 주세요. 첫 인사부터 이어서 말해요!"></textarea>
+<div class="row" style="justify-content:space-between"><span id="ai-memory-count" class="sub">0/3000</span><span id="ai-memory-status" class="status" role="status"></span></div>
+<div class="wrap" style="margin:8px 0 0"><label class="pick" id="ai-memory-pick">📄 .md/.txt 불러오기<input type="file" id="ai-memory-file" accept=".md,.txt,text/plain,text/markdown"></label><button id="ai-memory-clear" type="button">비우기</button></div>
+</div>
 
 <div id="gauge-panel" data-level="calm">
 <div class="gauge-head"><b id="gauge-title">사용량</b><span id="gauge-usage">0 / 500 · 앱 추정치</span></div>
@@ -629,8 +670,8 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <button id="bridge-reset" type="button">연결 정보 초기화</button>
 <p id="bridge-status" class="status" role="status">아직 확인 안 함</p>
 <section id="media-auto">
-<h2>사진으로 영상 만들기</h2>
-<p class="sub">사진 한 장을 고르면 5초 세로 영상으로 만들어 이 기기 화면에 자동으로 넣어요.</p>
+<h2>사진으로 영상 만들기 (준비 중 · Phase 2)</h2>
+<p class="sub">Gemini 영상 생성은 유료 티어 전용이라 Phase 2 서버와 함께 열릴 예정이에요. 지금은 위 대기·말하기 사진과 숨쉬기 효과로 바로 쓸 수 있어요.</p>
 <label for="ms-target">대상 칸</label>
 <select id="ms-target"></select>
 <label for="ms-slot">자리</label>
@@ -681,15 +722,40 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <label class="row"><input type="checkbox" id="photo-motion-toggle" checked>사진 움직임 효과</label>
 <p class="sub" id="photo-motion-note">사진 모드에서 숨쉬듯 살짝 움직이고, 말할 때 살짝 밝아져요. 영상 모드에는 적용되지 않아요.</p>
 <p class="sub" id="mode-status"></p><span id="live-badge" hidden></span>
-<h3>사진 · 영상 등록</h3>
+<h3>사진 등록</h3>
+<div id="photo-cards">
+<div class="pcard" id="idle-card">
+<div class="pcard-head"><b>🧍 대기 사진</b><span id="idle-count" class="pcount">0/12장</span></div>
+<p class="sub">말이 없을 때 보여 줄 사진이에요. 여러 장 넣으면 정한 간격으로 돌아가며 보여 줘요.</p>
+<div id="idle-thumbs" class="thumbs" role="list" aria-label="대기 사진 목록"></div>
+<label class="pick primary" id="idle-pick-label">대기 사진 올리기 · 여러 장<input type="file" id="idle-photos-input" accept="image/*" multiple></label>
+</div>
+<div class="pcard" id="talk-card">
+<div class="pcard-head"><b>💬 말하기 사진</b><span id="talk-count" class="pcount">0/12장</span></div>
+<p class="sub">말할 때 잠깐 보여 줄 사진이에요. 비워 두면 대기 사진이 숨쉬는 효과로 대신해요.</p>
+<div id="talk-thumbs" class="thumbs" role="list" aria-label="말하기 사진 목록"></div>
+<label class="pick primary" id="talk-pick-label">말하기 사진 올리기 · 여러 장<input type="file" id="talk-photos-input" accept="image/*" multiple></label>
+</div>
+<label for="idle-slide-sec">슬라이드 전환 간격</label>
+<select id="idle-slide-sec"><option value="0">꺼짐 (0)</option><option value="30">30초</option><option value="60">1분</option><option value="300">5분</option><option value="1800">30분</option></select>
+<button id="media-view-now" type="button" class="primary">닫고 바로 보기</button>
+<p id="photo-slide-note" class="sub">대기 사진이 2장 이상이고 간격을 정하면 말이 없을 때 자동으로 넘어가요.</p>
+<p id="photo-note" class="status" role="status"></p>
+<div id="photo-video-hint" hidden><p>지금은 영상이 먼저 나오는 설정이에요. 올린 사진을 바로 보려면 사진 모드로 바꿔 주세요.</p><button id="photo-switch-photo" type="button">사진으로 보기</button></div>
+</div>
+<details id="adv-media-legacy">
+<summary>고급 · 세부 감정 슬롯 · 파일명 배치</summary>
 <label class="pick primary">여러 파일 한 번에 올리기<input type="file" id="file-multi" accept="image/*,video/mp4" multiple></label>
 <p class="sub">파일명으로 배치합니다. 키워드가 없는 사진은 기본 사진이 되며, 같은 슬롯은 마지막 파일로 교체됩니다. 사진은 긴 변 최대 720px로 압축합니다.</p>
 <div id="media-summary" class="note" role="status">기본 사진 한 장으로 시작할 수 있어요.</div>
-<div id="video-warn"></div><div id="video-error"></div>
-<h3>반복 영상 · MP4</h3>
-<div id="video-slots"></div>
-<p class="sub" id="media-upload-hint">연결된 AI가 만든 MP4(2~4MB 권장)를 업로드하세요.</p>
 <details id="slot-list-details"><summary>개별 슬롯 보기</summary><div id="image-slots"></div></details>
+</details>
+<details id="video-mp4-section">
+<summary>🎬 영상 파일 (MP4 직접 올리기 · 선택)</summary>
+<p class="sub" id="media-upload-hint">연결된 AI가 만든 MP4(2~4MB 권장)를 업로드하세요.</p>
+<div id="video-slots"></div>
+<div id="video-warn"></div><div id="video-error"></div>
+</details>
 <hr>
 <h2>기기 저장 공간</h2>
 <div id="storage-usage" class="note"></div><div id="stored-list" class="sub"></div>
@@ -873,7 +939,10 @@ function record(c,s,r){
 }
 function present(s){return !!record(ch,s);}
 function size(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':Math.ceil(n/1024)+' KB';}
-function bytes(){return all.reduce(function(n,s){var r=record(ch,s);return n+(r?r.bytes:0);},0);}
+function bytes(){
+ var n=all.reduce(function(n,s){var r=record(ch,s);return n+(r?r.bytes:0);},0);
+ return n+listBytesTotal(ch);
+}
 function visible(node){
  var style=getComputedStyle(node);
  return style.display!=='none'&&style.visibility!=='hidden'&&parseFloat(style.opacity)>0;
@@ -901,7 +970,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.9.2-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.9.3-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 window.__talkOnAir=window.__tabDesk;
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
@@ -1576,7 +1645,12 @@ function geminiErrorCode(r){
  return 'badreq';
 }
 function buildSysPrompt(){
- return '당신은 "'+names[chars.indexOf(ch)]+'"입니다. 친절하고 다정한 개인 비서입니다. 지금 사용자가 탁상 무전기로 말을 걸었습니다. 답변 규칙: 소리로 읽히니 한국어 구어체 1~2문장(60자 안팎)만. 마크다운·번호 목록·URL·표·이모지 금지. 절대 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+ var idx=chars.indexOf(ch),role=cleanRole(aiRole[idx]),mem=cleanMemory(aiMemory[idx]).slice(0,AI_MEMORY_PROMPT_MAX);
+ var s='당신은 "'+names[idx]+'"입니다. 친절하고 다정한 개인 비서입니다. 지금 사용자가 탁상 무전기로 말을 걸었습니다. ';
+ if(role){s+='당신의 역할: '+role+'. ';}
+ if(mem){s+='지난 대화 기억(요약): '+mem+(/[.!?。？！]$/.test(mem)?' ':'. ')+'첫 인사부터 이 기억을 자연스럽게 이어서 이야기하세요. ';}
+ s+='답변 규칙: 소리로 읽히니 한국어 구어체 1~2문장(60자 안팎)만. 마크다운·번호 목록·URL·표·이모지 금지. 절대 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+ return s;
 }
 function extractGemText(d){
  try{
@@ -1881,7 +1955,7 @@ function msStatusText(){
 }
 function msRender(){
  msFillTargets();
- el('ms-submit').disabled=!msPhoto||!!(msOutbox&&(msOutbox.state==='submitting'||msOutbox.state==='pending'))||!bridgeUrl.trim()||msFeat===false;
+ el('ms-submit').disabled=true;put('ms-submit','영상 만들기 (준비 중)');
  el('ms-retry-row').hidden=!(msOutbox&&msOutbox.state==='failed');
  put('ms-status',msStatusText());
 }
@@ -2317,6 +2391,7 @@ var MEETING_DEMO_LINES=[
 var meetingActive=false, meetingEndAt=0, meetingMinutes=10, meetingTopic='', meetingTurns=0;
 var meetingTimer=null, meetingGap=null, meetingBusy=false, meetingGen=0, meetingSpeaker=0, meetingPendingUser='', meetingGapMs=MEETING_GAP_MS;
 var meetingView='grid', meetingPin='', meetingSpeaking='';
+var meetingLastIdx=-1, meetingLastLine='';
 function meetingViewLabel(v){return v==='grid'?'격자':v==='speaker'?'발화자':'고정';}
 function meetingBuildGrid(){
  var g=el('meeting-grid'),team=meetingTeam(),speaker=meetingSpeaking,wrap,i,c,idx,tile,item,src,img,mono,cap,badge;
@@ -2380,10 +2455,11 @@ function meetingDemo(){var p=meetingProv();return !(p==='byok'||p==='proxy');}
 function meetingRemain(){return Math.max(0,meetingEndAt-Date.now());}
 function meetingTime(ms){ms=Math.max(0,ms);return two(Math.floor(ms/60000))+':'+two(Math.floor((ms%60000)/1000));}
 function meetingRender(){
- var b=el('meeting-btn'),on=meetingActive;
+ var b=el('meeting-btn'),on=meetingActive,dm=el('meeting-demo-banner');
  b.setAttribute('aria-pressed',String(on));
  if(on){put('meeting-btn-label','회의 중 · '+meetingTime(meetingRemain())+' · ■ 끄기');}
  else{put('meeting-btn-label','회의 모드');}
+ if(dm){dm.hidden=!(on&&meetingDemo());}
 }
 function meetingTick(){
  if(!meetingActive){return;}
@@ -2431,6 +2507,7 @@ function startMeeting(){
  meetingTopic=topic;
  meetingGen++;
  meetingActive=true;meetingEndAt=Date.now()+meetingMinutes*60000;meetingTurns=0;meetingBusy=false;meetingSpeaker=0;meetingPendingUser='';
+ meetingLastIdx=-1;meetingLastLine='';
  meetingView='grid';meetingPin=ch;meetingSpeaking='';
  closeMeetingSheet();
  clearInterval(meetingTimer);meetingTimer=setInterval(meetingTick,250);
@@ -2454,21 +2531,53 @@ function meetingInjectUser(text){
  if(!meetingBusy){scheduleMeetingTurn(300);}
 }
 function meetingHistory(){
- var out=[],i,e,role,txt;
- for(i=Math.max(0,chatLog.length-6);i<chatLog.length;i++){
+ var out=[],i,e,role,txt,lab,n;
+ for(i=Math.max(0,chatLog.length-8);i<chatLog.length;i++){
   e=chatLog[i];
   if(!e||!e.text){continue;}
   role=e.kind==='ai'?'model':'user';
-  txt=String(e.text).slice(0,300);
-  if(out.length&&out[out.length-1].role===role){out[out.length-1].parts[0].text+=' '+txt;}
+  lab='['+(e.name||(e.kind==='ai'?'AI':(senderLabel||'대표')))+']:';
+  txt=lab+' '+String(e.text).slice(0,300);
+  if(out.length&&out[out.length-1].role===role){out[out.length-1].parts[0].text+='\n'+txt;}
   else{out.push({role:role,parts:[{text:txt}]});}
  }
+ n=out.length;
+ for(i=0;i<n;i++){if(!out[i].parts[0].text){out[i].parts[0].text='[회의] 이어서 이야기합니다.';}}
+ if(!out.length||out[0].role!=='user'){out.unshift({role:'user',parts:[{text:'[회의] 짧은 회의를 시작합니다.'}]});}
  return out;
 }
-function buildMeetingPrompt(name,topic,userMsg){
- var s='당신은 "'+name+'"입니다. 지금 여러 AI 팀원\uc774 함께하는 짧은 회의 중입니다. 회의 주제: "'+topic+'". ';
- s+='답변 규칙: 한국어 구어체 1~2문장(60자 안팎)만 아주 짧게. 앞사람 말을 이어서 자연스럽게 의견을 보태세요. 마크다운·번호 목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
- if(userMsg){s+=' 사용자가 방금 "'+userMsg+'"라고 말했으니 그 말에 자연스럽게 답하세요.';}
+function meetingNameTokens(idx){
+ var t=[],raw=[names[idx],routeKeys[idx]],i,v;
+ for(i=0;i<raw.length;i++){
+  v=normalized(String(raw[i]==null?'':raw[i]));
+  if(v&&v.length>=2&&t.indexOf(v)<0){t.push(v);}
+ }
+ return t;
+}
+function mentionIndex(text,exclude){
+ var t=normalized(String(text==null?'':text)),team=meetingTeam(),i,c,idx,tk,j,re;
+ if(!t){return -1;}
+ for(i=0;i<team.length;i++){
+  c=team[i];idx=chars.indexOf(c);
+  if(idx<0||idx===exclude){continue;}
+  tk=meetingNameTokens(idx);
+  for(j=0;j<tk.length;j++){
+   if(/^[a-z0-9]+$/.test(tk[j])){
+    re=new RegExp('(^|[^a-z0-9])'+tk[j].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)');
+    if(re.test(t)){return idx;}
+   }else if(t.indexOf(tk[j])>=0){return idx;}
+  }
+ }
+ return -1;
+}
+function buildMeetingPrompt(name,idx,topic,userMsg,lastSpeaker,lastLine){
+ var role=idx>=0&&idx<chars.length?cleanRole(aiRole[idx]):'',mem=idx>=0&&idx<chars.length?cleanMemory(aiMemory[idx]).slice(0,600):'',s;
+ s='당신은 "'+name+'"입니다. 지금 여러 AI 팀원\uC774 함께하는 짧은 회의 중입니다. 회의 주제: "'+topic+'". ';
+ if(role){s+='당신의 역할: '+role+'. ';}
+ if(mem){s+='기억(요약): '+mem+(/[.!?。？！]$/.test(mem)?' ':'. ');}
+ if(lastSpeaker&&lastLine){s+='방금 앞사람('+lastSpeaker+')의 말: "'+String(lastLine).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지. ';}
+ s+='답변 규칙: 한국어 구어체 1~2문장(60자 안팎)만 아주 짧게. 마크다운·번호 목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+ if(userMsg){s+=' 사용자가 방금 "'+String(userMsg).slice(0,200)+'"라고 말했으니 그 말에 자연스럽게 답하세요.';}
  return s;
 }
 function meetingSpeak(idx,text){
@@ -2484,6 +2593,7 @@ function meetingDeliver(idx,text,status,noBump){
  var name=names[idx],clean=msLine(text).slice(0,500);
  if(!meetingActive||!clean){meetingBusy=false;return;}
  meetingTurns++;
+ meetingLastIdx=idx;meetingLastLine=clean;
  addChat('ai',name,clean,status);
  if(!noBump){bumpUsage();renderConnUi();}
  log('회의'+(status.indexOf('데모')>=0?' 데모':'')+' · '+name+' · '+clean);
@@ -2521,21 +2631,32 @@ function meetingNextTurn(){
  if(meetingGaugeFull()){stopMeeting('gauge');return;}
  if(meetingBusy){return;}
  if(tts!=='idle'||relayPending||listenState!=='idle'){scheduleMeetingTurn(300);return;}
- var team=meetingTeam(),idx,prov=meetingProv(),gen=meetingGen,topic=meetingTopic,userMsg=meetingPendingUser,i,h,hist,mh,contents,ins,key,token;
+ var team=meetingTeam(),idx,prov=meetingProv(),gen=meetingGen,topic=meetingTopic,userMsg=meetingPendingUser,i,h,hist,mh,contents,ins,key,token,from='',lastSpk='',lastLn='';
  if(team.length<2){stopMeeting('error');return;}
- idx=chars.indexOf(team[meetingSpeaker%team.length]);
- meetingSpeaker++;
+ idx=mentionIndex(userMsg,meetingLastIdx);
+ if(idx>=0){from='user';}
+ if(idx<0&&meetingLastLine){idx=mentionIndex(meetingLastLine,meetingLastIdx);if(idx>=0){from='last';}}
+ if(idx>=0){
+  meetingSpeaker=(team.indexOf(chars[idx])+1)%team.length;
+  log('회의 지목 · '+names[idx]+' ('+(from==='user'?'사용자':'앞사람')+' 말에서 이름)');
+ }else{
+  idx=chars.indexOf(team[meetingSpeaker%team.length]);
+  meetingSpeaker++;
+ }
+ lastSpk=meetingLastIdx>=0?names[meetingLastIdx]:'';
+ lastLn=meetingLastLine;
  meetingBusy=true;
  if(prov==='byok'){
   key=readGemKey();
   if(!key){meetingBusy=false;meetingDemoTurn(idx,userMsg);return;}
   contents=meetingHistory();
   ins='회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 아주 짧게 말해 주세요.';
+  if(lastSpk&&lastLn){ins+=' 방금 앞사람('+lastSpk+')의 말: "'+String(lastLn).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지.';}
   if(userMsg){ins+=' 사용자 방금 말: "'+userMsg+'"';meetingPendingUser='';}
-  if(contents.length&&contents[contents.length-1].role==='user'){contents[contents.length-1].parts[0].text+=' '+ins;}
-  else{contents.push({role:'user',parts:[{text:ins}]});}
+  if(contents.length&&contents[contents.length-1].role==='user'){contents[contents.length-1].parts[0].text+='\n'+ins;}
+  else{contents.push({role:'user',parts:[{text:'[회의] '+ins}]});}
   aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
-   {systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],topic,userMsg)}]},contents:contents,generationConfig:{maxOutputTokens:MEETING_MAX_TOKENS}},
+   {systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],idx,topic,userMsg,lastSpk,lastLn)}]},contents:contents,generationConfig:{maxOutputTokens:MEETING_MAX_TOKENS}},
    function(r){
     if(gen!==meetingGen||!meetingActive){return;}
     if(r&&r.ok&&r.data){
@@ -2552,7 +2673,7 @@ function meetingNextTurn(){
   mh=meetingHistory();hist=[];
   for(i=0;i<mh.length;i++){h=mh[i];hist.push({role:h.role==='model'?'assistant':'user',text:h.parts[0].text});}
   aiPost(proxyBase.replace(/\/+$/,'')+'/v1/chat',{'Content-Type':'application/json','Authorization':'Bearer '+token},
-   {text:'회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 짧게 말해 주세요.'+(userMsg?' 사용자 방금 말: "'+userMsg+'"':''),characterId:chars[idx],history:hist},
+   {text:'회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 짧게 말해 주세요.'+(lastSpk&&lastLn?' 방금 앞사람('+lastSpk+')의 말에 반응해 주세요.':'')+(userMsg?' 사용자 방금 말: "'+userMsg+'"':''),characterId:chars[idx],history:hist},
    function(r){
     if(gen!==meetingGen||!meetingActive){return;}
     if(r&&r.ok&&r.data&&r.data.ok===true&&typeof r.data.reply==='string'&&r.data.reply.trim()){
@@ -2595,7 +2716,7 @@ on('meeting-min-10',function(){meetingSetMinutes(10);});
 on('meeting-min-30',function(){meetingSetMinutes(30);});
 on('meeting-start',startMeeting);
 document.addEventListener('visibilitychange',function(){if(document.hidden&&meetingActive){stopMeeting('hidden');}});
-window.__talkOnAir.getMeeting=function(){return {active:meetingActive,remaining:meetingRemain(),minutes:meetingMinutes,topic:meetingTopic,turns:meetingTurns,maxTurns:MEETING_MAX_TURNS,busy:meetingBusy,team:meetingTeam().slice(),timer:!!meetingTimer,gap:!!meetingGap,provider:meetingProv(),demo:meetingDemo(),pendingUser:meetingPendingUser,view:meetingView,pin:meetingPin,speaking:meetingSpeaking};};
+window.__talkOnAir.getMeeting=function(){return {active:meetingActive,remaining:meetingRemain(),minutes:meetingMinutes,topic:meetingTopic,turns:meetingTurns,maxTurns:MEETING_MAX_TURNS,busy:meetingBusy,team:meetingTeam().slice(),timer:!!meetingTimer,gap:!!meetingGap,provider:meetingProv(),demo:meetingDemo(),pendingUser:meetingPendingUser,view:meetingView,pin:meetingPin,speaking:meetingSpeaking,lastSpeaker:meetingLastIdx>=0?names[meetingLastIdx]:'',lastLine:meetingLastLine};};
 window.__talkOnAir.setMeetingGap=function(ms){var n=Number(ms);if(isFinite(n)&&n>=0&&n<=10000){meetingGapMs=n;}};
 window.__talkOnAir.setMeetingRemain=function(ms){var n=Number(ms);if(meetingActive&&isFinite(n)){meetingEndAt=Date.now()+Math.max(0,n);meetingTick();}};
 window.__talkOnAir.buildChatCopyText=buildChatCopyText;
@@ -2911,7 +3032,8 @@ function getSettings(){
   mode:setting,fit:stage.getAttribute('data-fit'),autoblink:el('autoblink-toggle').checked,store:settingsStore,
   voices:charVoice.map(voiceCopy),routeKeys:routeKeys.slice(),pollSec:pollSec,senderLabel:senderLabel,bridgeUrl:bridgeUrl,bridgeToken:bridgeToken,
   greetings:greetings.slice(),alarms:alarms.map(function(a){return {time:a.time,text:a.text};}),checkPeriods:checkPeriods.slice(),replyRules:replyRules.map(copyReplyRule),
-  chatMode:chatMode,advancedBridgeOn:advancedBridgeOn,slotOn:slotOn.slice(),relayOn:el('relay-toggle').checked,autoMedia:el('ms-auto-check').checked,defaultSpeech:el('default-speech-toggle').checked,captionOn:el('caption-toggle').checked,motionOn:el('photo-motion-toggle').checked};
+  chatMode:chatMode,advancedBridgeOn:advancedBridgeOn,slotOn:slotOn.slice(),relayOn:el('relay-toggle').checked,autoMedia:el('ms-auto-check').checked,defaultSpeech:el('default-speech-toggle').checked,captionOn:el('caption-toggle').checked,motionOn:el('photo-motion-toggle').checked,
+  roles:aiRole.slice(),memories:aiMemory.slice(),idleSlideSec:idleSlideSec};
 }
 function cleanName(value,i){
  return String(value).replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ').slice(0,12)||['A','B','C','D','E','F','G'][i];
@@ -2920,7 +3042,7 @@ function updateName(i,value){
  var v=cleanName(value,i);
  names[i]=v;put('slot-on-label-'+chars[i],v);put('char-'+chars[i],v);
  put('period-label-'+chars[i],v+' 확인 주기');put('timer-name-'+chars[i],v);
- if(chars[i]===ch){put('current-name',v);put('initial',v.charAt(0));el('name-input').value=v;}
+ if(chars[i]===ch){put('current-name',v);put('initial',v.charAt(0));el('name-input').value=v;renderAiProfile();}
 }
 function applySettings(s){
  if(!s||typeof s!=='object'||Array.isArray(s)){return;}
@@ -2956,9 +3078,12 @@ if(typeof s.autoMedia==='boolean'){el('ms-auto-check').checked=s.autoMedia;}
 if(typeof s.defaultSpeech==='boolean'){el('default-speech-toggle').checked=s.defaultSpeech;}
 if(typeof s.captionOn==='boolean'){el('caption-toggle').checked=s.captionOn;}
 if(typeof s.motionOn==='boolean'){el('photo-motion-toggle').checked=s.motionOn;}
-applyPhotoMotion();
-document.body.setAttribute('data-caption',el('caption-toggle').checked?'on':'off');
-applyChatMode();msRender();
+ if(Array.isArray(s.roles)){for(i=0;i<chars.length;i++){aiRole[i]=cleanRole(i<s.roles.length?s.roles[i]:'');}}
+ if(Array.isArray(s.memories)){for(i=0;i<chars.length;i++){aiMemory[i]=cleanMemory(i<s.memories.length?s.memories[i]:'');}}
+ if(s.idleSlideSec!==undefined&&s.idleSlideSec!==null){idleSlideSec=allowedSlideSec(s.idleSlideSec);}
+ applyPhotoMotion();
+ document.body.setAttribute('data-caption',el('caption-toggle').checked?'on':'off');
+ applyChatMode();renderAiProfile();renderPhotoThumbs();msRender();
  if(ready){msTimerStart(1500);}
 }
 function readLocalSettings(){
@@ -2997,7 +3122,7 @@ el('name-input').addEventListener('keydown',function(e){
 on('settings-export',function(){
  var s=getSettings(),data={app:'desk-clock',version:1,exportedAt:new Date().toISOString(),
   names:s.names,theme:s.theme,mode:s.mode,fit:s.fit,autoblink:s.autoblink,
-  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules,chatMode:s.chatMode,advancedBridgeOn:s.advancedBridgeOn,slotOn:s.slotOn,relayOn:s.relayOn,autoMedia:s.autoMedia,defaultSpeech:s.defaultSpeech,captionOn:s.captionOn,motionOn:s.motionOn};
+  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules,chatMode:s.chatMode,advancedBridgeOn:s.advancedBridgeOn,slotOn:s.slotOn,relayOn:s.relayOn,autoMedia:s.autoMedia,defaultSpeech:s.defaultSpeech,captionOn:s.captionOn,motionOn:s.motionOn,roles:s.roles,memories:s.memories,idleSlideSec:s.idleSlideSec};
  var link=document.createElement('a'),url;
  try{
   url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -3038,6 +3163,8 @@ function openDrawer(t){
  });
  disarm();drawer.scrollTop=0;log(el('tab-'+tab).textContent+' 설정');
  if(tab==='media'&&!msPhoto&&!msOutbox){el('ms-target').value=ch;}
+ if(tab==='media'){renderPhotoThumbs();showPhotoVideoHint();}
+ if(tab==='chat'){renderAiProfile();}
  msRender();
 }
 function closeDrawer(){
@@ -3142,14 +3269,22 @@ function render(){
   }
  }else{
   if(active){hideVideos();}
+  var pick=use?null:currentPhoto(),item=null,key2='';
+  if(pick&&pick.src){
+   mode='image';placeholder.style.display='none';shown=pick.shown;chain=[shown];
+   if(photo.key!==pick.key){photo.key=pick.key;photo.item=null;photo.src=pick.src;photoSwapFx();}
+   photo.style.display='block';
+  }else{
   shown=use?'placeholder':r.shown;chain=use?['video_idle 없음','placeholder']:r.chain;
   if(shown==='placeholder'){
    mode='placeholder';photo.style.display='none';placeholder.style.display='grid';
   }else{
    mode='image';placeholder.style.display='none';
-   var item=record(ch,shown);
-   if(photo.item!==item){photo.item=item;photo.src=item.dataUrl||item.blobUrl||'';}
+   item=record(ch,shown);
+   key2=shown+':'+(item&&item.dataUrl?item.dataUrl.length:0);
+   if(photo.key!==key2||photo.item!==item){photo.key=key2;photo.item=item;photo.src=item.dataUrl||item.blobUrl||'';}
    photo.style.display='block';
+  }
   }
  }
  stage.setAttribute('data-mode',mode);
@@ -3189,7 +3324,7 @@ function selectCharacter(c,automatic){
   el('name-input').value=names[i];
   renderTimers();document.body.setAttribute('data-char',c);put('current-name',names[i]);put('initial',names[i].charAt(0));
   chars.forEach(function(k){el('char-'+k).setAttribute('aria-pressed',String(k===ch));});
-  photo.style.display='none';put('media-summary','선택한 캐릭터 · '+names[i]);refresh();log('캐릭터 '+names[i]);
+  photo.style.display='none';put('media-summary','선택한 캐릭터 · '+names[i]);refresh();renderAiProfile();log('캐릭터 '+names[i]);
 }
 chars.forEach(function(c){on('char-'+c,function(){selectCharacter(c,false);});});
 // ── 좌우 슬라이드 전환 (터치 스와이프 · PC 마우스 드래그) ──
@@ -3299,9 +3434,11 @@ function refresh(){
   if(r.kind==='video'&&r.bytes>15*1048576){warnings.push(r.name+' · 15MB를 넘는 영상입니다(약 '+(r.bytes/1048576).toFixed(1)+' MB). 저장은 되지만 탭에서 느려질 수 있어요.');}
  });
  put('video-warn',warnings.join(' '));put('stored-list',list.join('\n')||'없음');
- put('storage-usage',(db?'저장됨: ':'메모리: ')+'이미지 '+slots.filter(present).length+'개 · 영상 '+vs.filter(present).length+'개 · 합계 '+size(bytes()));
+ put('storage-usage',(db?'저장됨: ':'메모리: ')+'이미지 '+slots.filter(present).length+'개 · 영상 '+vs.filter(present).length+'개 · 대기 사진 '+listItems('idle').length+'장 · 말하기 사진 '+listItems('talk').length+'장 · 합계 '+size(bytes()));
  el('local-note').hidden=!(!db&&(location.protocol==='file:'||location.protocol==='content:'));
- bindVideos();render();syncDiag();
+ bindVideos();render();renderPhotoThumbs();showPhotoVideoHint();
+ if(el('video-mp4-section')&&(present('video_idle')||present('video_talk'))){el('video-mp4-section').open=true;}
+ syncDiag();
 }
 function syncDiag(){
  if(!metrics){return;}
@@ -3338,7 +3475,7 @@ function openDB(){
      var cursor=read.result;
      if(cursor){
       var r=cursor.value;
-      if(chars.indexOf(r.char)>=0&&all.indexOf(r.slot)>=0){record(r.char,r.slot,r);}
+      if(chars.indexOf(r.char)>=0&&(all.indexOf(r.slot)>=0||PHOTO_LIST_SLOTS.indexOf(r.slot)>=0)){record(r.char,r.slot,r);}
       cursor.continue();
      }
     };
@@ -3486,9 +3623,261 @@ function removeSlots(keys){
 }
 function disarm(){clearTimeout(resetTimer);armed=false;put('btn-reset-media','현재 캐릭터 미디어 초기화');}
 on('btn-reset-media',function(){
- if(armed){removeSlots(all);return;}
+ if(armed){
+  var keys=all.concat(PHOTO_LIST_SLOTS);
+  idleIdx=0;talkIdx=0;photo.key='';photo.item=null;photo.removeAttribute('src');
+  removeSlots(keys);return;
+ }
  armed=true;put('btn-reset-media','한 번 더 누르면 초기화');resetTimer=setTimeout(disarm,3000);
 });
+// === v0.9.3 사진 2칸 · 슬라이드 · AI 역할/기억 ===
+var PHOTO_MAX=12,AI_ROLE_MAX=120,AI_MEMORY_MAX=3000,AI_MEMORY_PROMPT_MAX=1200,PHOTO_LIST_SLOTS=['idle_list','talk_list'];
+var HEIC_TEXT='이 사진 형식(HEIC)은 브라우저에서 열기 어려워요. 갤러리에서 JPG/PNG로 저장하거나 캡처해서 올려 주세요.';
+var SLIDE_OPTIONS=[0,30,60,300,1800],PHOTO_FADE_MS=280,TALK_CYCLE_MS=2500,PHOTO_TICK_MS=500;
+var aiRole=[],aiMemory=[],idleSlideSec=0,idleIdx=0,talkIdx=0,slideClock=0,talkClock=0,aiSaveTimer;
+(function(){var i;for(i=0;i<chars.length;i++){aiRole.push('');aiMemory.push('');}})();
+function cleanRole(v){return String(v==null?'':v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,AI_ROLE_MAX);}
+function cleanMemory(v){return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').replace(/^\s+|\s+$/g,'').slice(0,AI_MEMORY_MAX);}
+function allowedSlideSec(v){var n=Number(v);if(!isFinite(n)||n<0){return 0;}return Math.min(86400,Math.floor(n));}
+function listKeyOf(kind){return kind+'_list';}
+function listRecOf(kind){return record(ch,listKeyOf(kind));}
+function listItems(kind){
+ var rec=listRecOf(kind),l;
+ if(rec&&rec.items&&rec.items.length){return rec.items;}
+ if(kind==='idle'){
+  l=record(ch,'idle');
+  if(l&&(l.dataUrl||l.blobUrl)){return [{legacy:true,dataUrl:l.dataUrl,blobUrl:l.blobUrl,name:l.name||'기본 사진',bytes:l.bytes||0}];}
+ }
+ return [];
+}
+function listBytesTotal(c){
+ var n=0,i,k,rec,items;
+ for(k=0;k<PHOTO_LIST_SLOTS.length;k++){
+  rec=cache[c].images[PHOTO_LIST_SLOTS[k]];
+  if(!rec||!rec.items){continue;}
+  items=rec.items;
+  for(i=0;i<items.length;i++){n+=items[i].bytes||0;}
+ }
+ return n;
+}
+function photoPick(kind){
+ var list=listItems(kind),n=list.length,i,it;
+ if(!n){return null;}
+ i=(kind==='talk'?talkIdx:idleIdx)%n;if(i<0){i=0;}
+ it=list[i];
+ return {key:kind+':'+i+':'+(it.updated||0)+':'+(it.dataUrl?it.dataUrl.length:0),src:it.dataUrl||it.blobUrl||'',shown:listKeyOf(kind),index:i};
+}
+function currentPhoto(){
+ var talk=listItems('talk'),idle=listItems('idle'),p,b;
+ if(requested==='blink'&&present('blink')){
+  b=record(ch,'blink');
+  if(b&&(b.dataUrl||b.blobUrl)){return {key:'legacy:blink:'+(b.dataUrl?b.dataUrl.length:0),src:b.dataUrl||b.blobUrl||'',shown:'blink'};}
+ }
+ if(talking&&talk.length){p=photoPick('talk');if(p&&p.src){return p;}}
+ if((requested==='talk_1'||requested==='talk_2')&&talk.length){p=photoPick('talk');if(p&&p.src){return p;}}
+ if(idle.length){p=photoPick('idle');if(p&&p.src){return p;}}
+ return null;
+}
+function photoSwapFx(){
+ var rmt=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ photo.style.transition='none';photo.style.opacity=rmt?'1':'.55';
+ if(rmt){return;}
+ try{void photo.offsetWidth;}catch(ignore){}
+ photo.style.transition='opacity .28s ease';photo.style.opacity='1';
+}
+function renderPhotoThumbs(){
+ var kinds=['idle','talk'],k,kk,list,i,box,t,img,del,no,d;
+ for(k=0;k<kinds.length;k++){
+  kk=kinds[k];list=listItems(kk);box=el(kk+'-thumbs');
+  put(kk+'-count',list.length+'/'+PHOTO_MAX+'장');
+  if(!box){continue;}
+  while(box.firstChild){box.removeChild(box.firstChild);}
+  if(!list.length){
+   d=document.createElement('span');d.className='thumb-empty';
+   d.textContent=kk==='idle'?'아직 없어요. 아래 버튼으로 사진을 올려 주세요.':'아직 없어요. 말할 때는 대기 사진으로 보여 줘요.';
+   box.appendChild(d);continue;
+  }
+  for(i=0;i<list.length;i++){
+   t=document.createElement('div');t.className='thumb';t.setAttribute('role','listitem');
+   img=document.createElement('img');img.alt=(kk==='idle'?'대기':'말하기')+' 사진 '+(i+1);img.src=list[i].dataUrl||list[i].blobUrl||'';t.appendChild(img);
+   no=document.createElement('span');no.className='tno';no.textContent=String(i+1);t.appendChild(no);
+   del=document.createElement('button');del.type='button';del.className='tdel';del.setAttribute('data-photo-del',kk+':'+i);
+   del.setAttribute('aria-label',(kk==='idle'?'대기':'말하기')+' 사진 '+(i+1)+' 지우기');del.textContent='×';t.appendChild(del);
+   box.appendChild(t);
+  }
+ }
+ if(el('idle-slide-sec')){el('idle-slide-sec').value=String(idleSlideSec);}
+}
+function showPhotoVideoHint(){
+ var h=el('photo-video-hint');
+ if(!h){return;}
+ h.hidden=!(setting==='auto'&&present('video_idle'));
+}
+function photoNotice(t){put('photo-note',t);if(t){log('사진 · '+t);}}
+function isHeicFile(file){return /\.(heic|heif)$/i.test(String(file&&file.name||''))||/^image\/(heic|heif)$/i.test(String(file&&file.type||''));}
+function afterPhotoUpload(added){
+ var changed=false;
+ if(!added){return;}
+ if(setting==='video'){setting='photo';el('media-mode-select').value='photo';changed=true;photoNotice('사진 모드로 바꿨어요');}
+ else if(setting==='auto'&&present('video_idle')){
+  photoNotice('사진 '+added+'장을 넣었어요. 영상이 먼저 나오는 설정이에요. 아래 「사진으로 보기」를 누르면 사진이 바로 나와요.');
+ }
+ else{photoNotice('사진 '+added+'장을 넣었어요');}
+ saveSettings();render();showPhotoVideoHint();
+}
+function photoUpload(kind,files){
+ var list=Array.prototype.slice.call(files||[]),c=ch,i=0,added=0;
+ if(!list.length){return;}
+ photoNotice('사진 준비 중 · '+list.length+'개');
+ function next(){
+  var file,cur,item;
+  if(i>=list.length){
+   if(c===ch){refresh();renderPhotoThumbs();}
+   if(added>0){afterPhotoUpload(added);}
+   if(!added&&!el('photo-note').textContent){photoNotice('사진을 넣지 못했어요. JPG/PNG 사진으로 다시 시도해 주세요.');}
+   return;
+  }
+  file=list[i++];
+  if(isHeicFile(file)){photoNotice(HEIC_TEXT);next();return;}
+  if(listItems(kind).length>=PHOTO_MAX){photoNotice('사진은 한 칸에 '+PHOTO_MAX+'장까지 넣을 수 있어요.');next();return;}
+  encode(c,listKeyOf(kind),file,function(r,why){
+   if(!r||!r.dataUrl){
+    photoNotice(/^image\//i.test(String(file.type||''))?HEIC_TEXT:'사진을 읽지 못했어요 · '+file.name);
+    log('사진 오류 '+file.name+' · '+(why||'저장 불가'));next();return;
+   }
+   cur=listRecOf(kind);
+   if(!cur||!cur.items){cur={key:c+':'+listKeyOf(kind),char:c,slot:listKeyOf(kind),kind:'image',items:[]};}
+   item={dataUrl:r.dataUrl,blobUrl:null,name:file.name,bytes:r.bytes||file.size||0,width:r.width||0,height:r.height||0,updated:Date.now()};
+   cur.items=cur.items.slice(0,PHOTO_MAX-1).concat([item]);
+   cur.updated=Date.now();
+   record(c,listKeyOf(kind),cur);
+   if(c===ch){renderPhotoThumbs();render();}
+   persist(c,[],cur,function(){});
+   added++;
+   log('사진 추가 · '+kind+' · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));
+   next();
+  });
+ }
+ next();
+}
+function removePhoto(kind,idx){
+ var list=listItems(kind).slice(),c=ch,item=list[idx],rec2,cur;
+ if(!item){return;}
+ if(item.legacy){removeSlots(['idle']);renderPhotoThumbs();return;}
+ list.splice(idx,1);
+ if(!list.length){record(c,listKeyOf(kind),null);persist(c,[listKeyOf(kind)],null,function(){});}
+ else{
+  rec2={key:c+':'+listKeyOf(kind),char:c,slot:listKeyOf(kind),kind:'image',items:list,updated:Date.now()};
+  record(c,listKeyOf(kind),rec2);persist(c,[],rec2,function(){});
+ }
+ if(kind==='idle'&&idleIdx>=list.length){idleIdx=0;}
+ if(kind==='talk'&&talkIdx>=list.length){talkIdx=0;}
+ photoNotice((kind==='idle'?'대기':'말하기')+' 사진 1장을 지웠어요');
+ log('사진 삭제 · '+kind+' '+(idx+1)+'번째');
+ refresh();renderPhotoThumbs();
+}
+function slideEligible(){
+ return idleSlideSec>0&&listItems('idle').length>=2&&!talking&&tts==='idle'&&mode==='image'&&!document.hidden&&!meetingActive;
+}
+function photoTimerTick(){
+ var talk=listItems('talk');
+ if(talking&&talk.length>=2){
+  talkClock+=PHOTO_TICK_MS;
+  if(talkClock>=TALK_CYCLE_MS){talkClock=0;talkIdx++;render();}
+  return;
+ }
+ talkClock=0;
+ if(slideEligible()){
+  slideClock+=PHOTO_TICK_MS;
+  if(slideClock>=idleSlideSec*1000){slideClock=0;idleIdx++;render();}
+ }else{slideClock=0;}
+}
+setInterval(photoTimerTick,PHOTO_TICK_MS);
+function renderAiProfile(){
+ var i=chars.indexOf(ch),role=aiRole[i]||'',mem=aiMemory[i]||'';
+ if(!el('ai-profile-title')){return;}
+ put('ai-profile-title',names[i]+' 역할 · 기억');
+ if(el('ai-role-input')&&document.activeElement!==el('ai-role-input')){el('ai-role-input').value=role;}
+ if(el('ai-memory-input')&&document.activeElement!==el('ai-memory-input')){el('ai-memory-input').value=mem;}
+ put('ai-memory-count',mem.length+'/'+AI_MEMORY_MAX);
+}
+function saveAiProfile(msg){
+ var i=chars.indexOf(ch);
+ aiRole[i]=cleanRole(el('ai-role-input').value);
+ aiMemory[i]=cleanMemory(el('ai-memory-input').value);
+ put('ai-memory-count',aiMemory[i].length+'/'+AI_MEMORY_MAX);
+ if(msg){put('ai-memory-status',msg);}
+ saveSettings();
+}
+function aiProfileChanged(){
+ put('ai-memory-count',String(el('ai-memory-input').value||'').length+'/'+AI_MEMORY_MAX);
+ put('ai-memory-status','입력 중…');
+ clearTimeout(aiSaveTimer);
+ aiSaveTimer=setTimeout(function(){saveAiProfile('저장했어요');},700);
+}
+if(el('idle-photos-input')){el('idle-photos-input').onchange=function(){var f=Array.prototype.slice.call(this.files||[]);this.value='';photoUpload('idle',f);};}
+if(el('talk-photos-input')){el('talk-photos-input').onchange=function(){var f=Array.prototype.slice.call(this.files||[]);this.value='';photoUpload('talk',f);};}
+if(el('photo-cards')){
+ el('photo-cards').addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-photo-del]'):null,parts;
+  if(!b){return;}
+  parts=b.getAttribute('data-photo-del').split(':');
+  removePhoto(parts[0],Number(parts[1]));
+ });
+}
+on('media-view-now',function(){photoNotice('');closeDrawer();});
+on('photo-switch-photo',function(){setting='photo';el('media-mode-select').value='photo';saveSettings();render();showPhotoVideoHint();photoNotice('사진 모드로 바꿨어요');});
+if(el('idle-slide-sec')){
+ el('idle-slide-sec').onchange=function(){idleSlideSec=allowedSlideSec(this.value);slideClock=0;saveSettings();log('슬라이드 간격 · '+(idleSlideSec?idleSlideSec+'초':'꺼짐'));};
+}
+if(el('ai-role-input')){
+ el('ai-role-input').addEventListener('input',aiProfileChanged);
+ el('ai-role-input').addEventListener('change',function(){saveAiProfile('저장했어요');});
+}
+if(el('ai-memory-input')){
+ el('ai-memory-input').addEventListener('input',aiProfileChanged);
+ el('ai-memory-input').addEventListener('change',function(){saveAiProfile('저장했어요');});
+}
+on('ai-memory-clear',function(){
+ el('ai-memory-input').value='';
+ saveAiProfile('기억을 비웠어요');
+ renderAiProfile();
+});
+if(el('ai-memory-file')){
+ el('ai-memory-file').onchange=function(){
+  var file=this.files&&this.files[0],reader;
+  if(!file){return;}
+  try{
+   reader=new FileReader();
+   reader.onerror=function(){put('ai-memory-status','파일을 읽지 못했어요');};
+   reader.onload=function(){
+    var text=String(reader.result==null?'':reader.result),cut=false;
+    if(text.length>AI_MEMORY_MAX){text=text.slice(0,AI_MEMORY_MAX);cut=true;}
+    el('ai-memory-input').value=text;
+    saveAiProfile(cut?'3,000자까지만 넣었어요':'파일을 불러왔어요');
+    renderAiProfile();
+    if(cut){put('ai-memory-status','3,000자까지만 넣었어요');}
+    log('기억 파일 · '+file.name+' · '+text.length+'자');
+   };
+   reader.readAsText(file);
+  }catch(e){put('ai-memory-status','파일을 읽지 못했어요');}
+  this.value='';
+ };
+}
+window.__tabDesk.getPhotos=function(){
+ var i,idle=listItems('idle'),talk=listItems('talk'),oi=[],ot=[];
+ for(i=0;i<idle.length;i++){oi.push({name:idle[i].name||'',legacy:!!idle[i].legacy,bytes:idle[i].bytes||0,src:idle[i].dataUrl||idle[i].blobUrl||''});}
+ for(i=0;i<talk.length;i++){ot.push({name:talk[i].name||'',legacy:!!talk[i].legacy,bytes:talk[i].bytes||0,src:talk[i].dataUrl||talk[i].blobUrl||''});}
+ return {idle:oi,talk:ot,idleIndex:idleIdx,talkIndex:talkIdx,slideSec:idleSlideSec,setting:setting,cap:PHOTO_MAX,shown:shown,talking:talking};
+};
+window.__tabDesk.setSlideSec=function(n){var v=Number(n);if(isFinite(v)&&v>=0){idleSlideSec=v;slideClock=0;saveSettings();}return idleSlideSec;};
+window.__tabDesk.getAiProfile=function(){var i=chars.indexOf(ch);return {character:ch,name:names[i],role:aiRole[i]||'',memory:aiMemory[i]||''};};
+window.__tabDesk.setAiProfile=function(role,memory){
+ var i=chars.indexOf(ch);
+ aiRole[i]=cleanRole(role);aiMemory[i]=cleanMemory(memory);
+ saveSettings();renderAiProfile();
+ return {character:ch,role:aiRole[i],memory:aiMemory[i]};
+};
 var synth=window.speechSynthesis,voices=[],ko=[],speechId=0,lipTimer,limitTimer,activeUtter=null,lastUtter=null,lastCancelAt=0,pendingSpeakTimer=null,TTS_CANCEL_DELAY=70;
 var recName=window.SpeechRecognition?'SpeechRecognition':window.webkitSpeechRecognition?'webkitSpeechRecognition':'';
 var Rec=window[recName],Audio=window.AudioContext||window.webkitAudioContext;
@@ -3693,7 +4082,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.2-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.3-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -3971,7 +4360,8 @@ loadChatLog();updateChatDot();
 function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
-refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.2-public 시작');
+renderAiProfile();renderPhotoThumbs();
+refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.3-public 시작');
 applyChatMode();syncLogo();applyPhotoMotion();
 var usageDay=laDateKey(new Date());
 setInterval(function(){

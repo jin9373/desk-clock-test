@@ -484,7 +484,12 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 #idle-slide-sec{margin:2px 0 8px}
 #media-view-now{width:100%;margin:2px 0 6px}
 #photo-slide-note{margin:0 0 6px;font-size:12.5px}
-#photo-note{min-height:0;margin:4px 0 0;font-weight:700}
+#photo-note{min-height:0;margin:2px 0 0;font-weight:700}
+/* === v0.9.7 첫 문장 스트리밍 · 사진 즉시 분류 표시 === */
+#photo-pending{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0}
+#photo-pending[hidden]{display:none}
+.thumb.pending{border:1px dashed rgb(var(--tone));opacity:.92}
+.thumb .pbadge{position:absolute;left:0;right:0;bottom:0;padding:2px 0;background:rgba(6,16,26,.72);color:#eefcff;font-size:10.5px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap}
 #photo-video-hint{margin:8px 0 0;padding:9px 11px;border:1px solid #F5B84A;border-radius:12px;background:rgba(245,184,74,.12)}
 #photo-video-hint p{margin:0 0 6px;font-size:13px;font-weight:700;line-height:1.4}
 #photo-video-hint button{width:100%}
@@ -834,6 +839,8 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 <h3>사진 등록</h3>
 <div id="photo-unified">
 <label class="pick primary" id="unified-photo-label">사진 올리기 · 여러 장<input type="file" id="unified-photos-input" accept="image/*" multiple></label>
+<p id="photo-note" class="status" role="status"></p>
+<div id="photo-pending" hidden role="list" aria-label="분류 중인 사진"></div>
 <p id="photo-unified-note" class="sub">사진을 한 번에 올리면 무료 AI가 표정·포즈를 보고 '대기 / 말하기'로 자동 분류해요. 마음에 안 들면 썸네일 ↔ 버튼으로 바로 옮길 수 있어요.</p>
 </div>
 <div id="photo-cards">
@@ -853,7 +860,6 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 <select id="idle-slide-sec"><option value="0">꺼짐 (0)</option><option value="30">30초</option><option value="60">1분</option><option value="300">5분</option><option value="1800">30분</option></select>
 <button id="media-view-now" type="button" class="primary">닫고 바로 보기</button>
 <p id="photo-slide-note" class="sub">대기 사진이 2장 이상이고 간격을 정하면 말이 없을 때 자동으로 넘어가요.</p>
-<p id="photo-note" class="status" role="status"></p>
 <div id="photo-video-hint" hidden><p>지금은 영상이 먼저 나오는 설정이에요. 올린 사진을 바로 보려면 사진 모드로 바꿔 주세요.</p><button id="photo-switch-photo" type="button">사진으로 보기</button></div>
 </div>
 <details id="adv-media-legacy">
@@ -1117,7 +1123,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.9.6-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.9.7-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 window.__talkOnAir=window.__tabDesk;
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
@@ -1186,6 +1192,7 @@ function bumpUsage(){
 var routeKeys=['A','B','C','D','E','F','G'];
 var defaults=[1.08,1,0.94,1.02,0.98,1.04,0.96],charVoice=defaults.map(function(p){return {voiceName:'',pitch:p,rate:1};});
 var seenIds=[],replyQueue=[],replyCurrent=null,listenState='idle',listener=null;
+var speechChain=[],activeChatStream=null,meetingStream=null;
 var lastBridgeError='',pollTimer,lastPollTime='',lastPollCount=0,pollBusy=false,epoch=0;
 var notice='',noticeTimer,interim='',sending=0;
 var LISTEN_SILENCE_MS=3000, LISTEN_START_WAIT_MS=4500, LISTEN_MAX_MS=60000, LISTEN_MAX_RESTARTS=12, LISTEN_RESTART_DELAY_MS=80;
@@ -1285,7 +1292,7 @@ el('poll-sec').value='30';
 function editLink(){
  var url=trimField(el('bridge-url').value,2048),token=el('bridge-token').value,seconds=Number(el('poll-sec').value);
  if(url!==bridgeUrl||token!==bridgeToken){
-  epoch++;pollBusy=false;sending=0;lastBridgeError='';put('bridge-status','아직 확인 안 함');updateBadge();live();
+  epoch++;pollBusy=false;sending=0;lastBridgeError='';put('bridge-status','아직 확인 안 함');abortStreams();updateBadge();live();
  }
  bridgeUrl=url;bridgeToken=token;pollSec=[0,15,30,60].indexOf(seconds)>=0?seconds:30;
  saveSettings();schedulePoll(300);msLinkChanged();
@@ -1299,7 +1306,7 @@ function revealToken(open){
 on('bridge-token-show',function(){revealToken(el('bridge-token').type==='password');});
 on('bridge-reset',function(){
  el('bridge-url').value='';el('bridge-token').value='';revealToken(false);
- epoch++;pollBusy=false;sending=0;lastBridgeError='';lastPollTime='';lastPollCount=0;
+ epoch++;pollBusy=false;sending=0;lastBridgeError='';lastPollTime='';lastPollCount=0;abortStreams();
  clearNotice();editLink();bridgeFieldsCheck();put('bridge-status','연결 정보를 지웠습니다');updateBadge();live();log('연결 정보 초기화');
 });
 function updateBadge(){
@@ -1429,7 +1436,7 @@ function gemChainPost(headers,base,done,timeoutMs,kind){
   aiPost(GEM_BASE+step.model+':generateContent',headers,gemChainBody(step,base),function(r){
    var okNow=!!(r&&r.ok&&r.data),code=geminiErrorCode(r),st=Number(r&&r.status)||0,more=(i<chain.length-1),reason='';
    if(okNow){
-    if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;}else if(base.track===false){lastSummaryModel=step.model;}
+    if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiFirstMs=0;lastAiStreamUsed=false;lastAiModel=step.model;}else if(base.track===false){lastSummaryModel=step.model;}
     updateModelLatencyUi();done(r);return;
    }
    var info=gemErrInfo(r),msg=String(info&&info.msg||'');
@@ -1440,13 +1447,280 @@ function gemChainPost(headers,base,done,timeoutMs,kind){
     log('대화 모델 자동 폴백 · '+step.model+' → '+chain[i+1].model+' ('+reason+(st?' · HTTP '+st:'')+')');
     i++;attempt();return;
    }
-   if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;}else if(base.track===false){lastSummaryModel=step.model;}
+   if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiFirstMs=0;lastAiStreamUsed=false;lastAiModel=step.model;}else if(base.track===false){lastSummaryModel=step.model;}
    updateModelLatencyUi();done(r);
   },wait);
  }
  attempt();
 }
-var lastAiLatencyMs=0, lastAiModel='', lastFallback=null;
+var lastAiLatencyMs=0, lastAiFirstMs=0, lastAiStreamUsed=false, lastAiModel='', lastFallback=null;
+/* === v0.9.7 첫 문장 즉시 말하기 — streamGenerateContent?alt=sse 스트리밍 === */
+var GEM_STREAM_TOTAL_TIMEOUT=30000, STREAM_MIN_SENT=10;
+function gemStreamUrl(model){return GEM_BASE+model+':streamGenerateContent?alt=sse';}
+function gemStreamSupported(){
+ try{
+  if(typeof window.fetch!=='function'){return false;}
+  if(typeof window.ReadableStream==='undefined'){return false;}
+  if(typeof window.TextDecoder==='undefined'){return false;}
+  if(typeof window.AbortController==='undefined'){return false;}
+  return true;
+ }catch(e){return false;}
+}
+function streamSanitize(raw){
+ var s=String(raw==null?'':raw),full=null,keys=['reply','text','answer','message'],i;
+ if(/^\s*\{/.test(s)){
+  try{full=JSON.parse(s);}catch(e){full=null;}
+  if(full&&typeof full==='object'&&!Array.isArray(full)){
+   for(i=0;i<keys.length;i++){if(typeof full[keys[i]]==='string'){return full[keys[i]].replace(/\s+/g,' ').trim();}}
+  }
+  s=s.replace(/^\s*\{\s*"(?:reply|text|answer|message)"\s*:\s*"/i,'');
+  s=s.replace(/"\s*\}\s*$/,'');
+  s=s.replace(/\\n/g,' ').replace(/\\t/g,' ').replace(/\\"/g,'"');
+ }
+ return s;
+}
+function streamNextCut(buf,from,final){
+ var i,n=buf.length,c,nxt,prev,cut,before;
+ for(i=from;i<n;i++){
+  c=buf.charAt(i);
+  if(c==='\n'){return i+1;}
+  if(c==='.'||c==='!'||c==='?'||c==='。'||c==='…'||c==='！'||c==='？'){
+   if(c==='.'){
+    prev=i>0?buf.charAt(i-1):'';nxt=i+1<n?buf.charAt(i+1):'';
+    if(prev>='0'&&prev<='9'&&nxt>='0'&&nxt<='9'){continue;}
+    if(nxt&&!/[\s"'”’)\]}]/.test(nxt)){continue;}
+    if(!nxt&&!final){continue;}
+    before=buf.slice(0,i);
+    if(/(^|[\s(])\d{1,2}$/.test(before)){continue;}
+   }
+   cut=i+1;
+   while(cut<n&&/["'”’)\]~]/.test(buf.charAt(cut))){cut++;}
+   return cut;
+  }
+ }
+ return final?n:-1;
+}
+function streamPullSentence(buf,final){
+ var cut,from=0,seg,t;
+ while(true){
+  cut=streamNextCut(buf,from,final);
+  if(cut<0){return null;}
+  seg=buf.slice(0,cut);t=seg.replace(/\s+/g,' ').trim();
+  if(t.length>=STREAM_MIN_SENT||(final&&t.length>0)){return {raw:seg,text:t,rest:buf.slice(cut)};}
+  if(cut>=buf.length){return null;}
+  from=cut;
+ }
+}
+function gemChainStream(headers,base,handlers,kind){
+ var chain=Array.isArray(base.chain)?base.chain:gemChainFor(activeModelPreset(kind||'chat'));
+ var tracked=(base.track!==false&&base.track!=='classify');
+ var t0=Date.now(),i=0,cur=null,stopped=false,finished=false;
+ var accRaw='',accClean='',emitted=0,firstMs=0,sentCount=0,sawData=false;
+ if(tracked){lastFallback=null;}
+ function clearTimers(st){if(!st){return;}clearTimeout(st.firstT);clearTimeout(st.totalT);}
+ function abortCur(){if(cur){clearTimers(cur);try{if(cur.ctrl){cur.ctrl.abort();}}catch(e){}cur=null;}}
+ function finishPlain(fromIdx){
+  if(stopped||finished){return;}
+  abortCur();
+  var sub=chain.slice(fromIdx);
+  gemChainPost(headers,{contents:base.contents,systemInstruction:base.systemInstruction,maxOutputTokens:base.maxOutputTokens,thinkExtra:base.thinkExtra,chain:sub,track:base.track},function(r){
+   if(finished){return;}
+   finished=true;
+   try{handlers.onEnd(r);}catch(e){log('스트림 폴백 처리 오류 '+errName(e));}
+  },BYOK_TIMEOUT,kind||'chat');
+ }
+ function emitSentence(sent,cleanSoFar){
+  if(!sent||!sent.replace(/\s+/g,'')){return;}
+  if(!sentCount){firstMs=Date.now()-t0;if(tracked){lastAiFirstMs=firstMs;updateModelLatencyUi();}}
+  sentCount++;
+  try{handlers.onSentence(sent,cleanSoFar);}catch(e){log('스트림 문장 처리 오류 '+errName(e));}
+ }
+ function finalizeOk(step,textVal){
+  if(finished){return;}
+  finished=true;abortCur();
+  var lastMs=Date.now()-t0;
+  if(!firstMs){firstMs=lastMs;}
+  if(tracked){lastAiLatencyMs=lastMs;lastAiFirstMs=firstMs;lastAiStreamUsed=true;lastAiModel=step.model;updateModelLatencyUi();}
+  try{handlers.onEnd({ok:true,status:200,data:{candidates:[{content:{parts:[{text:textVal}]}}]},stream:true,firstMs:firstMs,lastMs:lastMs});}catch(e){log('스트림 완료 처리 오류 '+errName(e));}
+ }
+ function flushAndFinish(step){
+  var rest=accClean.slice(emitted),clean=accClean.replace(/\s+/g,' ').trim();
+  if(rest.replace(/\s+/g,'')){emitSentence(rest.replace(/\s+/g,' ').trim(),accClean);emitted=accClean.length;}
+  if(!clean){
+   if(sawData){onStepFail('empty',{ok:true,status:200,data:null});}
+   else{onStepFail('nonstream',{ok:true,status:200,data:null});}
+   return;
+  }
+  finalizeOk(step,clean);
+ }
+ function onStepFail(kindErr,r){
+  if(stopped||finished){return;}
+  abortCur();
+  var step=chain[i];
+  var st=Number(r&&r.status)||0, code=r?geminiErrorCode(r):'busy';
+  var info=gemErrInfo(r),msg=String(info&&info.msg||'');
+  var modelish=(code==='model')||(st===400&&/model|thinking|thinkingConfig|thinkingLevel|Unknown name/i.test(msg));
+  var reason=kindErr==='timeout'?'timeout':kindErr==='empty'?'empty':kindErr==='nonstream'?'nonstream':kindErr==='network'?'network':kindErr==='unsupported'?'unsupported':modelish?'model':(st>=500)?('HTTP '+st):code;
+  var more=(i<chain.length-1);
+  if(kindErr==='unsupported'||kindErr==='nonstream'||kindErr==='network'){
+   log('스트림 불가 → 일반 응답 폴백 ('+reason+')');finishPlain(i);return;
+  }
+  if(kindErr==='http'&&st===400&&!modelish){
+   log('스트림 400 → 일반 응답 폴백');finishPlain(i);return;
+  }
+  var retry=(kindErr==='timeout'||kindErr==='empty'||st>=500||modelish||code==='minute');
+  if(retry&&more){
+   if(tracked){lastFallback={from:step.model,to:chain[i+1].model,reason:reason,at:Date.now()};}
+   log('대화 모델 자동 폴백 · '+step.model+' → '+chain[i+1].model+' ('+reason+(st?' · HTTP '+st:'')+')');
+   i++;tryStep();return;
+  }
+  if(st===400||st===404){finishPlain(i);return;}
+  finished=true;
+  if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiFirstMs=0;lastAiStreamUsed=true;lastAiModel=step.model;updateModelLatencyUi();}
+  try{handlers.onEnd(r||{ok:false,status:st,code:reason,data:null});}catch(e){log('스트림 오류 처리 오류 '+errName(e));}
+ }
+ function takeDelta(txt){
+  if(!txt){return;}
+  accRaw+=txt;
+  accClean=streamSanitize(accRaw);
+  if(!cur||!cur.firstGot){if(cur){cur.firstGot=true;clearTimeout(cur.firstT);}}
+  try{handlers.onDelta(accClean);}catch(e){}
+  var guard=0;
+  while(guard<60){
+   guard++;
+   var pend=accClean.slice(emitted),seg;
+   if(!pend){break;}
+   seg=streamPullSentence(pend,false);
+   if(!seg){break;}
+   emitted+=seg.raw.length;
+   if(seg.text){emitSentence(seg.text,accClean);}
+   else if(!seg.raw){break;}
+  }
+ }
+ function processEvent(block){
+  var lines=String(block).split(/\r?\n/),dataLines=[],j,line,payload,obj,parts,pi,t,pt;
+  for(j=0;j<lines.length;j++){
+   line=lines[j];
+   if(line.indexOf('data:')===0){dataLines.push(line.slice(5).replace(/^ /,''));}
+  }
+  if(!dataLines.length){return;}
+  sawData=true;
+  payload=dataLines.join('\n').replace(/^\s+|\s+$/g,'');
+  if(!payload||payload==='[DONE]'){return;}
+  try{obj=JSON.parse(payload);}catch(e){obj=null;}
+  if(!obj){return;}
+  if(cur&&!cur.firstGot){cur.firstGot=true;clearTimeout(cur.firstT);}
+  try{parts=obj.candidates[0].content.parts;}catch(e){parts=null;}
+  if(!parts||!parts.length){return;}
+  t='';
+  for(pi=0;pi<parts.length;pi++){
+   pt=parts[pi];
+   if(pt&&!pt.thought&&typeof pt.text==='string'){t+=pt.text;}
+  }
+  if(t){takeDelta(t);}
+ }
+ function readStream(resp,stt,step){
+  var ctype='';
+  try{ctype=(resp&&resp.headers&&typeof resp.headers.get==='function')?String(resp.headers.get('content-type')||''):'';}catch(e){ctype='';}
+  var body=resp&&resp.body;
+  if(!body||typeof body.getReader!=='function'){onStepFail('nonstream',{ok:true,status:(resp&&resp.status)||200,data:null});return;}
+  if(ctype&&ctype.toLowerCase().indexOf('text/event-stream')<0){onStepFail('nonstream',{ok:true,status:resp.status||200,data:null});return;}
+  var reader,decoder;
+  try{reader=body.getReader();}catch(e){onStepFail('nonstream',{ok:true,status:(resp&&resp.status)||200,data:null});return;}
+  try{decoder=new window.TextDecoder('utf-8');}catch(e){onStepFail('unsupported',null);return;}
+  var sbuf='';
+  function drain(){
+   var again=true;
+   while(again){
+    again=false;
+    var a=sbuf.indexOf('\n\n'),b=sbuf.indexOf('\r\n\r\n'),ix=-1,sep=2;
+    if(a>=0&&(b<0||a<b)){ix=a;sep=2;}
+    else if(b>=0){ix=b;sep=4;}
+    if(ix<0){break;}
+    var block=sbuf.slice(0,ix);
+    sbuf=sbuf.slice(ix+sep);
+    processEvent(block);
+    again=true;
+    if(cur!==stt||stopped||finished){return;}
+   }
+  }
+  function eof(){
+   if(cur!==stt||stopped||finished){return;}
+   try{sbuf+=decoder.decode();}catch(e){}
+   if(sbuf.replace(/\s+/g,'')){processEvent(sbuf);}
+   sbuf='';
+   if(cur!==stt||stopped||finished){return;}
+   flushAndFinish(step);
+  }
+  function pumpRead(){
+   if(cur!==stt||stopped||finished){return;}
+   reader.read().then(function(ch){
+    if(cur!==stt||stopped||finished){return;}
+    if(ch&&ch.done){eof();return;}
+    var val=ch&&ch.value;
+    if(val){sbuf+=decoder.decode(val,{stream:true});}
+    drain();
+    if(cur!==stt||stopped||finished){return;}
+    pumpRead();
+   },function(){
+    if(cur!==stt||stopped||finished){return;}
+    if(stt.aborted){return;}
+    if(accClean.replace(/\s+/g,'')){eof();}else{onStepFail('network',null);}
+   });
+  }
+  pumpRead();
+ }
+ function tryStep(){
+  if(stopped||finished){return;}
+  var step=chain[i];
+  var wait=(i>0)?GEM_FALLBACK_TIMEOUT:gemChainTryTimeout(chain);
+  var url=gemStreamUrl(step.model);
+  var ctrl=null;
+  try{ctrl=new window.AbortController();}catch(e){ctrl=null;}
+  var stt={step:step,ctrl:ctrl,aborted:false,firstGot:false};
+  cur=stt;
+  stt.firstT=setTimeout(function(){
+   if(cur!==stt||stopped||finished){return;}
+   stt.aborted=true;
+   onStepFail('timeout',{ok:false,status:0,code:'timeout',data:null});
+  },wait);
+  stt.totalT=setTimeout(function(){
+   if(cur!==stt||stopped||finished){return;}
+   stt.aborted=true;
+   log('스트림 시간 상한 도달 · 지금까지 받은 문장으로 마무리');
+   flushAndFinish(step);
+  },GEM_STREAM_TOTAL_TIMEOUT);
+  var opts={method:'POST',headers:headers,body:JSON.stringify(gemChainBody(step,base))};
+  if(ctrl){opts.signal=ctrl.signal;}
+  var res;
+  try{res=window.fetch(url,opts);}catch(e){onStepFail('network',null);return;}
+  if(!res||typeof res.then!=='function'){onStepFail('network',null);return;}
+  res.then(function(resp){
+   if(cur!==stt||stopped||finished){return;}
+   if(!resp||!resp.ok){
+    var rb={ok:false,status:(resp&&resp.status)||0,data:null,raw:''};
+    var pt=null,tx;
+    try{pt=(resp&&typeof resp.text==='function')?resp.text():null;}catch(e){pt=null;}
+    if(pt&&typeof pt.then==='function'){
+     pt.then(function(raw){
+      if(cur!==stt||stopped||finished){return;}
+      rb.raw=String(raw==null?'':raw);
+      try{rb.data=JSON.parse(rb.raw);}catch(e){}
+      onStepFail('http',rb);
+     },function(){if(cur!==stt||stopped||finished){return;}onStepFail('http',rb);});
+    }else{onStepFail('http',rb);}
+    return;
+   }
+   readStream(resp,stt,step);
+  },function(){
+   if(cur!==stt||stopped||finished){return;}
+   if(stt.aborted){return;}
+   onStepFail('network',null);
+  });
+ }
+ tryStep();
+ return {abort:function(){if(finished){return;}stopped=true;finished=true;abortCur();}};
+}
 function copyReplyRule(r){return {id:r.id,enabled:r.enabled!==false,keywords:r.keywords.slice(),replyText:r.replyText,mode:r.mode};}
 function nextRuleId(){ruleIdSeq++;return 'r'+ruleIdSeq;}
 function cleanRuleText(v){return String(v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,REPLY_TEXT_MAX_LEN);}
@@ -1898,19 +2172,42 @@ REPLY_PROVIDERS.byok=function(text,rules,ctx,done){
  while(history.length&&history[0].role!=='user'){history.shift();}
  history.push({role:'user',parts:[{text:cur.slice(0,500)}]});
  relayPending=true;live();
- gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
-  {systemInstruction:{parts:[{text:buildSysPrompt()}]},contents:history,maxOutputTokens:400,thinkExtra:CHAT_THINK_EXTRA},
-  function(r){
-   relayPending=false;live();
-   if(gen!==epoch){pumpReplies();return;}
-   if(r&&r.ok&&r.data){
-    var t=extractGemText(r.data);
-    if(t){bumpUsage();renderConnUi();done({provider:'byok',byok:true,matched:true,ruleId:null,mode:'local_only',replyText:t,sendText:'',reason:'내 열쇠 대화'});return;}
-   }
-   var ecode=geminiErrorCode(r);
-   log('내 열쇠 대화 실패 · '+ecode+' · '+gemErrLog(r));
-   fallback(ecode,gemErrText(r,ecode));pumpReplies();
-  },BYOK_TIMEOUT,'chat');
+ var headers={'Content-Type':'application/json','x-goog-api-key':key};
+ var base={systemInstruction:{parts:[{text:buildSysPrompt()}]},contents:history,maxOutputTokens:400,thinkExtra:CHAT_THINK_EXTRA};
+ var voiceIdx=chars.indexOf(ch),sstate={started:false,spoken:false};
+ function showStreamCaption(t){
+  ruleCurrent=t;put('reply-sender',names[voiceIdx]);put('reply-text',t);el('reply-caption').hidden=false;
+ }
+ function handleResult(r,streamed){
+  activeChatStream=null;
+  relayPending=false;live();
+  if(gen!==epoch){pumpReplies();return;}
+  if(r&&r.ok&&r.data){
+   var t=extractGemText(r.data);
+   if(t){bumpUsage();renderConnUi();done({provider:'byok',byok:true,matched:true,ruleId:null,mode:'local_only',replyText:t,sendText:'',reason:'내 열쇠 대화',streamed:!!streamed});return;}
+  }
+  var ecode=geminiErrorCode(r);
+  log('내 열쇠 대화 실패 · '+ecode+' · '+gemErrLog(r));
+  fallback(ecode,gemErrText(r,ecode));pumpReplies();
+ }
+ function plainChat(){
+  if(gen!==epoch){pumpReplies();return;}
+  gemChainPost(headers,base,function(r){handleResult(r,false);},BYOK_TIMEOUT,'chat');
+ }
+ if(!gemStreamSupported()){plainChat();return;}
+ activeChatStream=gemChainStream(headers,base,{
+  onDelta:function(full){
+   if(gen!==epoch){if(activeChatStream){activeChatStream.abort();}return;}
+   showStreamCaption(full);
+  },
+  onSentence:function(sent,full){
+   if(gen!==epoch){if(activeChatStream){activeChatStream.abort();}return;}
+   if(!sstate.started){sstate.started=true;relayPending=false;live();}
+   sstate.spoken=true;showStreamCaption(full);
+   speakAfter(sent,voiceCopy(charVoice[voiceIdx]));
+  },
+  onEnd:function(r){handleResult(r,sstate.spoken);}
+ },'chat');
 };
 REPLY_PROVIDERS.proxy=function(text,rules,ctx,done){
  var source=String(text==null?'':text),cur=msLine(source),gen=epoch,token=entitlementToken();
@@ -2396,6 +2693,7 @@ if(res&&(res.relay||res.byok||res.proxy)){
  log((res.byok?'내 열쇠 대화':res.proxy?'구독 대화':'빠른 대화')+' · '+(res.personaName||'')+' · '+(res.dispatched?'전달됨':'대답'));
  addChat('ai',names[chars.indexOf(ch)],res.replyText,'');
  updateChatEntry(chatId,res.dispatched?'전달됨':'대답');
+ if(res.streamed){ruleCurrent=res.replyText;put('reply-sender',names[chars.indexOf(ch)]);put('reply-text',res.replyText);el('reply-caption').hidden=false;live();return;}
  speakRuleReply(res.replyText);
  return;
 }
@@ -2439,7 +2737,12 @@ function showReply(msg){
  opts.reply=true;put('reply-sender',msg.sender);put('reply-text',msg.text);el('reply-caption').hidden=false;
  clearNotice();live();speak(msg.text,opts);
 }
-function clearQueue(){replyQueue.length=0;updateBadge();}
+function clearQueue(){replyQueue.length=0;speechChain.length=0;updateBadge();}
+function abortStreams(){
+ if(activeChatStream){try{activeChatStream.abort();}catch(e){}activeChatStream=null;}
+ if(meetingStream){try{meetingStream.abort();}catch(e){}meetingStream=null;}
+ relayPending=false;
+}
 function cleanChatEntry(e){
  if(!e||typeof e!=='object'){return null;}
  var kind=e.kind==='ai'?'ai':'user';
@@ -2881,7 +3184,7 @@ function meetingSpeak(idx,text){
  speak(text,voiceCopy(charVoice[idx]));
  live();
 }
-function meetingDeliver(idx,text,status,noBump){
+function meetingDeliver(idx,text,status,noBump,alreadySpoken){
  var name=names[idx],clean=msLine(text).slice(0,500);
  if(!meetingActive||!clean){meetingBusy=false;return;}
  meetingTurns++;
@@ -2891,7 +3194,13 @@ function meetingDeliver(idx,text,status,noBump){
  addChat('ai',name,clean,status);
  if(!noBump){bumpUsage();renderConnUi();}
  log('회의'+(status.indexOf('데모')>=0?' 데모':'')+' · '+name+' · '+clean);
- meetingSpeak(idx,clean);
+ if(alreadySpoken){
+  meetingSpeaking=chars[idx];meetingSubText=clean;ruleCurrent=clean;
+  if(meetingActive&&meetingView==='speaker'&&meetingSpeaking!==ch){selectCharacter(meetingSpeaking,true);}
+  renderMeetingGrid();put('reply-sender',names[idx]);put('reply-text',clean);el('reply-caption').hidden=false;live();
+ }else{
+  meetingSpeak(idx,clean);
+ }
  meetingBusy=false;
  if(meetingGaugeFull()){stopMeeting('gauge');return;}
  if(meetingTurns>=MEETING_MAX_TURNS){stopMeeting('maxturn');return;}
@@ -2948,16 +3257,40 @@ function meetingNextTurn(){
   if(lastSpk&&lastLn){ins+=' 참고로 방금 앞사람('+lastSpk+')의 말: "'+String(lastLn).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지.';}
   if(contents.length&&contents[contents.length-1].role==='user'){contents[contents.length-1].parts[0].text+='\n'+ins;}
   else{contents.push({role:'user',parts:[{text:'[회의] '+ins}]});}
-  gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
-   {systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],idx,topic,userMsg,lastSpk,lastLn)}]},contents:contents,maxOutputTokens:MEETING_MAX_TOKENS,thinkExtra:MEETING_THINK_EXTRA},
-   function(r){
-    if(gen!==meetingGen||!meetingActive){return;}
-    if(r&&r.ok&&r.data){
-     var t=extractGemText(r.data);
-     if(t){meetingDeliver(idx,t,'회의');return;}
-    }
-    meetingBusy=false;meetingFail(geminiErrorCode(r),gemErrText(r,geminiErrorCode(r)));
-   },BYOK_TIMEOUT,'meeting');
+  var mheaders={'Content-Type':'application/json','x-goog-api-key':key};
+  var mbase={systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],idx,topic,userMsg,lastSpk,lastLn)}]},contents:contents,maxOutputTokens:MEETING_MAX_TOKENS,thinkExtra:MEETING_THINK_EXTRA};
+  var mstate={started:false,sent:false};
+  function meetingStreamUpd(full){
+   meetingSpeaking=chars[idx];meetingSubText=full;ruleCurrent=full;
+   if(meetingActive&&meetingView==='speaker'&&meetingSpeaking!==ch){selectCharacter(meetingSpeaking,true);}
+   renderMeetingGrid();put('reply-sender',names[idx]);put('reply-text',full);el('reply-caption').hidden=false;live();
+  }
+  function meetingStreamEnd(r){
+   meetingStream=null;
+   if(gen!==meetingGen||!meetingActive){return;}
+   if(r&&r.ok&&r.data){
+    var t=extractGemText(r.data);
+    if(t){meetingDeliver(idx,t,'회의',false,mstate.sent);return;}
+   }
+   meetingBusy=false;meetingFail(geminiErrorCode(r),gemErrText(r,geminiErrorCode(r)));
+  }
+  if(!gemStreamSupported()){
+   gemChainPost(mheaders,mbase,meetingStreamEnd,BYOK_TIMEOUT,'meeting');
+   return;
+  }
+  meetingStream=gemChainStream(mheaders,mbase,{
+   onDelta:function(full){
+    if(gen!==meetingGen||!meetingActive){if(meetingStream){meetingStream.abort();meetingStream=null;}return;}
+    meetingStreamUpd(full);
+   },
+   onSentence:function(sent,full){
+    if(gen!==meetingGen||!meetingActive){if(meetingStream){meetingStream.abort();meetingStream=null;}return;}
+    mstate.started=true;mstate.sent=true;
+    meetingStreamUpd(full);
+    speakAfter(sent,voiceCopy(charVoice[idx]));
+   },
+   onEnd:function(r){meetingStreamEnd(r);}
+  },'meeting');
   return;
  }
  if(prov==='proxy'){
@@ -2987,6 +3320,7 @@ function meetingNextTurn(){
 function stopMeeting(reason){
  if(!meetingActive){return '';}
  meetingActive=false;meetingGen++;
+ if(meetingStream){try{meetingStream.abort();}catch(e){}meetingStream=null;}
  clearInterval(meetingTimer);meetingTimer=null;
  clearTimeout(meetingGap);meetingGap=null;
  meetingBusy=false;meetingPendingUser='';meetingLastUser='';meetingSubText='';
@@ -3188,7 +3522,7 @@ on('btn-listen',function(){
  listenState='starting';listenStopping=false;listenRestarts=0;listenGotResult=false;listenFinal='';listenInterim='';
  listenStopTimers();
  syncTalkButtons();clearNotice();interim='';el('text-send').hidden=true;
- if(tts!=='idle'){endSpeech('듣기 시작',true);}
+ if(tts!=='idle'){abortStreams();endSpeech('듣기 시작',true);}
  if(!recName){log('음성인식 미지원 · 직접 입력');finishListen('',true);return;}
  listenMaxTimer=setTimeout(function(){listenMaxTimer=null;if(listenState==='idle'){return;}listenFinishNow('maxlen');},listenMaxMs);
  listenArmSilence(listenStartWaitMs);
@@ -3198,13 +3532,22 @@ window.__talkOnAir.getListen=function(){return {state:listenState,final:listenFi
 window.__talkOnAir.getModelInfo=function(){
  var cp=activeModelPreset('chat'),mp=activeModelPreset('meeting');
  return {model:GEM_MODEL,think:GEM_THINK_LEVEL,chain:GEM_MODEL_CHAIN,testModel:GEM_TEST_MODEL,url:GEM_URL,testUrl:GEM_TEST_URL,
-  lastMs:lastAiLatencyMs,lastModel:lastAiModel,lastFallback:lastFallback,tryTimeout:gemChainTryTimeout(gemChainFor(cp)),fallbackTimeout:GEM_FALLBACK_TIMEOUT,deepTimeout:GEM_DEEP_TIMEOUT,
+  streamUrl:gemStreamUrl(GEM_MODEL),streamTotalTimeout:GEM_STREAM_TOTAL_TIMEOUT,streamMinSent:STREAM_MIN_SENT,
+  lastMs:lastAiLatencyMs,firstMs:lastAiFirstMs,streamUsed:lastAiStreamUsed,lastModel:lastAiModel,lastFallback:lastFallback,tryTimeout:gemChainTryTimeout(gemChainFor(cp)),fallbackTimeout:GEM_FALLBACK_TIMEOUT,deepTimeout:GEM_DEEP_TIMEOUT,
   chatMax:400+(cp.think?CHAT_THINK_EXTRA:0),meetingMax:MEETING_MAX_TOKENS+(mp.think?MEETING_THINK_EXTRA:0),
   lastSummaryMs:lastSummaryMs,lastSummaryTokens:lastSummaryTokens,lastSummaryModel:lastSummaryModel,
   chatModel:chatModelId,meetingModel:meetingModelId,separate:modelSeparate,
   presets:MODEL_PRESETS.map(function(p2){return {id:p2.id,label:p2.label,model:p2.model,think:p2.think,level:p2.level};}),
   chatChain:gemChainFor(cp),meetingChain:gemChainFor(mp)};
 };
+window.__talkOnAir.setStreamTiming=function(o){
+ o=o||{};
+ var n=Number(o.total);if(isFinite(n)&&n>=200&&n<=120000){GEM_STREAM_TOTAL_TIMEOUT=n;}
+ n=Number(o.minSent);if(isFinite(n)&&n>=1&&n<=100){STREAM_MIN_SENT=n;}
+ return {total:GEM_STREAM_TOTAL_TIMEOUT,minSent:STREAM_MIN_SENT};
+};
+window.__talkOnAir.streamPullSentence=streamPullSentence;
+window.__talkOnAir.streamSanitize=streamSanitize;
 window.__talkOnAir.setListenTiming=function(o){
  o=o||{};
  var n=Number(o.silence);if(isFinite(n)&&n>=10&&n<=10000){listenSilenceMs=n;}
@@ -4211,25 +4554,107 @@ function classifyThumb(file,cb){
   im.src=url;
  }catch(e){cb('');}
 }
+function parsePhotoSlot(t){
+ var s=String(t==null?'':t),m;
+ m=/"?slot"?\s*[:=]\s*"?(idle|talk|speak|대기|말하기)"?/i.exec(s);
+ if(!m){m=/\b(idle|talk|speak)\b/i.exec(s);}
+ if(!m){
+  if(s.indexOf('말하기')>=0){return 'talk';}
+  if(s.indexOf('대기')>=0){return 'idle';}
+  return '';
+ }
+ var v=m[1].toLowerCase();
+ if(v==='talk'||v==='speak'||v==='말하기'){return 'talk';}
+ return 'idle';
+}
 function classifyPhotoWithAI(b64,done){
  var key=readGemKey(),skip=photoClassifyFallbackReason();
  if(skip||!b64){done({slot:'idle',fallback:true,reason:skip||'thumb'});return;}
  gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
-  {contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:String(b64)}},{text:PHOTO_CLASSIFY_PROMPT}]}],maxOutputTokens:40,thinkExtra:0,chain:PHOTO_VISION_CHAIN,track:'classify'},
+  {contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:String(b64)}},{text:PHOTO_CLASSIFY_PROMPT}]}],maxOutputTokens:PHOTO_CLASSIFY_MAX,thinkExtra:0,chain:PHOTO_VISION_CHAIN,track:'classify'},
   function(r){
    if(r&&r.ok&&r.data){
-    var t=extractGemText(r.data),m=/"slot"\s*:\s*"(idle|talk)"/i.exec(t)||/\bslot\b[^a-zA-Z]*(idle|talk)/i.exec(t);
-    if(m){done({slot:m[1].toLowerCase(),fallback:false,reason:''});return;}
+    var t=extractGemText(r.data),slot=parsePhotoSlot(t);
+    if(slot){done({slot:slot,fallback:false,reason:''});return;}
     done({slot:'idle',fallback:true,reason:'parse'});return;
    }
    done({slot:'idle',fallback:true,reason:geminiErrorCode(r)});
   });
 }
+/* --- v0.9.7 사진 즉시 썸네일 · 진행 카운터 · 최대 2장 병렬 분류 --- */
+var PHOTO_CLASSIFY_MAX=256, PHOTO_PARALLEL_MAX=2, PHOTO_FAIL_TEXT='자동 분류 실패 → 기본 대기에 추가 (↔ 버튼으로 이동 가능)';
+var PHOTO_PENDING=[], photoPendingSeq=0;
+function renderPhotoPending(){
+ var box=el('photo-pending'),i,it,t,img,b;
+ if(!box){return;}
+ while(box.firstChild){box.removeChild(box.firstChild);}
+ if(!PHOTO_PENDING.length){box.hidden=true;return;}
+ box.hidden=false;
+ for(i=0;i<PHOTO_PENDING.length;i++){
+  it=PHOTO_PENDING[i];
+  t=document.createElement('div');t.className='thumb pending';t.setAttribute('role','listitem');t.setAttribute('data-pending',String(it.id));
+  img=document.createElement('img');img.alt=(it.name||'사진')+' 분류 중';img.src=it.url;t.appendChild(img);
+  b=document.createElement('span');b.className='pbadge';b.textContent='분류 중…';t.appendChild(b);
+  box.appendChild(t);
+ }
+}
+function photoPendingAdd(name,url){photoPendingSeq++;PHOTO_PENDING.push({id:photoPendingSeq,name:name,url:url});renderPhotoPending();return photoPendingSeq;}
+function photoPendingRevoke(u){
+ if(!u){return;}
+ setTimeout(function(){try{URL.revokeObjectURL(u);}catch(e){}},1500);
+}
+function photoPendingRemove(id){
+ var i,gone='';
+ if(!id){return;}
+ for(i=0;i<PHOTO_PENDING.length;i++){
+  if(PHOTO_PENDING[i].id===id){gone=PHOTO_PENDING[i].url;PHOTO_PENDING.splice(i,1);break;}
+ }
+ renderPhotoPending();
+ photoPendingRevoke(gone);
+}
+function photoPendingReset(){
+ var i,urls=[];
+ for(i=0;i<PHOTO_PENDING.length;i++){urls.push(PHOTO_PENDING[i].url);}
+ PHOTO_PENDING=[];renderPhotoPending();
+ for(i=0;i<urls.length;i++){photoPendingRevoke(urls[i]);}
+}
 function photoUploadUnified(files){
- var list=Array.prototype.slice.call(files||[]),c=ch,i=0,added=0,stats={idle:0,talk:0},usedAI=false,aiFail=0,overflow=false,lastReason='',total=list.length;
+ var list=Array.prototype.slice.call(files||[]),c=ch,total=list.length,i;
  if(!total){return;}
+ var stats={idle:0,talk:0},usedAI=false,aiFail=0,overflow=false,lastReason='',added=0,doneCount=0,startedCount=0,finished=false;
+ var jobs=[],nextJob=0,active=0,dispatchNext=0,waitDispatch=[];
+ for(i=0;i<total;i++){
+  var f=list[i],u='',pid=0,j={idx:i,file:f,state:'run',pendingId:0};
+  if(isHeicFile(f)){j.state='skip';}
+  else{
+   try{u=URL.createObjectURL(f);}catch(e){u='';}
+   if(u){pid=photoPendingAdd(f.name||('사진 '+(i+1)),u);}
+  }
+  j.pendingId=pid;jobs.push(j);
+ }
+ photoNotice('사진 '+total+'장 준비 중…');
+ renderPhotoPending();
  function bothFull(){return listItems('idle').length>=PHOTO_MAX&&listItems('talk').length>=PHOTO_MAX;}
+ function flushDispatch(){
+  var go=true,k,w;
+  while(go){
+   go=false;
+   for(k=0;k<waitDispatch.length;k++){
+    if(waitDispatch[k].idx===dispatchNext){w=waitDispatch.splice(k,1)[0];dispatchNext++;try{if(w.fn){w.fn();}}catch(e){log('분류 실행 오류 '+errName(e));}go=true;break;}
+   }
+  }
+ }
+ function runOrWait(idx,fn){waitDispatch.push({idx:idx,fn:fn});flushDispatch();}
+ function progress(){
+  if(finished||c!==ch){return;}
+  var shown=Math.min(total,Math.max(startedCount,doneCount+1));
+  if(shown<1){shown=1;}
+  photoNotice(shown+' / '+total+'장 자동 분류 중…');
+ }
  function finish(){
+  if(finished){return;}
+  finished=true;
+  photoPendingReset();
   if(c!==ch){return;}
   refresh();renderPhotoThumbs();render();
   if(!added){
@@ -4237,16 +4662,11 @@ function photoUploadUnified(files){
    else if(!el('photo-note').textContent){photoNotice('사진을 넣지 못했어요. JPG/PNG 사진으로 다시 시도해 주세요.');}
    return;
   }
-  var msg=added+'장 올렸어요 · 대기 '+stats.idle+' / 말하기 '+stats.talk+(usedAI?' (자동 분류)':'');
+  var okMsg='대기 '+stats.idle+'장 · 말하기 '+stats.talk+'장 '+(usedAI?'분류 완료!':'준비 완료!');
   if(overflow){photoNotice('가득 찼어요(최대 24장) · '+added+'장만 넣었어요');}
-  else if(!usedAI){
-   if(lastReason==='offline'){photoNotice('오프라인이라 자동 분류를 못 했어요 · 대기 칸에 넣었어요 · ↔ 버튼으로 옮길 수 있어요');}
-   else if(lastReason==='nokey'){photoNotice('열쇠 연결 시 자동 분류돼요 · ↔ 버튼으로 옮길 수 있어요');}
-   else{photoNotice('자동 분류를 못 했어요 · 대기로 넣었어요 · ↔ 버튼으로 옮길 수 있어요');}
-  }
-  else if(aiFail>0){photoNotice('자동 분류에 실패한 '+aiFail+'장은 대기로 넣었어요 · ↔ 버튼으로 옮길 수 있어요');}
-  else{photoNotice(msg);}
-  showToast(msg,4200);
+  else if(aiFail>0){photoNotice(aiFail<total?('자동 분류 실패 '+aiFail+'장 → 기본 대기에 추가 (↔ 버튼으로 이동 가능)'):PHOTO_FAIL_TEXT);}
+  else{photoNotice(okMsg);}
+  showToast(okMsg,4200);
   afterPhotoUpload(added,true);
  }
  function place(slot,item){
@@ -4257,37 +4677,58 @@ function photoUploadUnified(files){
   pushPhotoItem(to,c,item);stats[to]++;
   return true;
  }
- function next(){
-  if(i>=total){finish();return;}
-  if(bothFull()){overflow=true;finish();return;}
-  var file=list[i++],idx=i;
-  if(isHeicFile(file)){photoNotice(HEIC_TEXT);next();return;}
-  photoNotice('자동 분류 중… '+idx+'/'+total);
+ function runJob(j){
+  var file=j.file,idx=j.idx;
+  function jobDone(){active--;pump();}
   classifyThumb(file,function(b64){
    encode(c,listKeyOf('idle'),file,function(r,why){
-    if(!r||!r.dataUrl){photoNotice(/^image\//i.test(String(file.type||''))?HEIC_TEXT:'사진을 읽지 못했어요 · '+file.name);log('사진 오류 '+file.name+' · '+(why||'저장 불가'));next();return;}
+    if(!r||!r.dataUrl){
+     photoNotice(/^image\//i.test(String(file.type||''))?HEIC_TEXT:'사진을 읽지 못했어요 · '+file.name);
+     log('사진 오류 '+file.name+' · '+(why||'저장 불가'));
+     photoPendingRemove(j.pendingId);doneCount++;
+     runOrWait(idx,function(){});
+     jobDone();return;
+    }
     var item={dataUrl:r.dataUrl,blobUrl:null,name:file.name,bytes:r.bytes||file.size||0,width:r.width||0,height:r.height||0,updated:Date.now()};
     var fb=photoClassifyFallbackReason();
     if(fb==='nokey'||fb==='offline'||!b64){
-     lastReason=fb||'thumb';
+     lastReason=fb||'thumb';aiFail++;
      if(place('idle',item)){added++;log('사진 추가 · 통합(대기 · 폴백 '+lastReason+') · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));}
+     photoPendingRemove(j.pendingId);doneCount++;startedCount++;
      if(c===ch){renderPhotoThumbs();render();}
-     next();return;
+     runOrWait(idx,function(){});
+     jobDone();return;
     }
-    photoNotice('자동 분류 중… '+idx+'/'+total);
-    classifyPhotoWithAI(b64,function(res){
-     var slot=(res&&res.slot==='talk')?'talk':'idle';
-     if(res&&!res.fallback){usedAI=true;}else{aiFail++;lastReason=(res&&res.reason)||'err';slot='idle';}
-     if(!place(slot,item)){log('사진 자리 없음 · '+file.name);finish();return;}
-     added++;
-     log('사진 추가 · 통합('+slot+(res&&!res.fallback?' · 자동 분류':' · 폴백 '+lastReason)+') · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));
-     if(c===ch){renderPhotoThumbs();render();}
-     next();
+    runOrWait(idx,function(){
+     startedCount++;
+     if(c===ch){progress();}
+     classifyPhotoWithAI(b64,function(res){
+      var slot=(res&&res.slot==='talk')?'talk':'idle';
+      if(res&&!res.fallback){usedAI=true;}else{aiFail++;lastReason=(res&&res.reason)||'err';slot='idle';}
+      if(place(slot,item)){
+       added++;
+       log('사진 추가 · 통합('+slot+(res&&!res.fallback?' · 자동 분류':' · 폴백 '+lastReason)+') · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));
+      }else{log('사진 자리 없음 · '+file.name);}
+      photoPendingRemove(j.pendingId);doneCount++;
+      if(c===ch){renderPhotoThumbs();render();progress();}
+      jobDone();
+     });
     });
    });
   });
  }
- next();
+ function pump(){
+  if(finished){return;}
+  while(active<PHOTO_PARALLEL_MAX&&nextJob<total){
+   var j=jobs[nextJob++];
+   if(j.state==='skip'){photoNotice(HEIC_TEXT);doneCount++;runOrWait(j.idx,function(){});continue;}
+   if(bothFull()){overflow=true;doneCount++;runOrWait(j.idx,function(){});continue;}
+   active++;
+   runJob(j);
+  }
+  if(nextJob>=total&&active===0){finish();}
+ }
+ pump();
 }
 function removePhoto(kind,idx){
  var list=listItems(kind).slice(),c=ch,item=list[idx],rec2,cur;
@@ -4401,6 +4842,7 @@ window.__tabDesk.getPhotos=function(){
  for(i=0;i<talk.length;i++){ot.push({name:talk[i].name||'',legacy:!!talk[i].legacy,bytes:talk[i].bytes||0,src:talk[i].dataUrl||talk[i].blobUrl||''});}
  return {idle:oi,talk:ot,idleIndex:idleIdx,talkIndex:talkIdx,slideSec:idleSlideSec,setting:setting,cap:PHOTO_MAX,shown:shown,talking:talking};
 };
+window.__tabDesk.getPhotoPending=function(){return PHOTO_PENDING.map(function(p){return {id:p.id,name:p.name};});};
 window.__tabDesk.setSlideSec=function(n){var v=Number(n);if(isFinite(v)&&v>=0){idleSlideSec=v;slideClock=0;saveSettings();}return idleSlideSec;};
 window.__tabDesk.movePhoto=movePhoto;
 window.__tabDesk.getAiProfile=function(){var i=chars.indexOf(ch);return {character:ch,name:names[i],role:aiRole[i]||'',memory:aiMemory[i]||''};};
@@ -4684,10 +5126,11 @@ function memorySyncStatusText(){
  return out.join(' · ');
 }
 function modelLatencyText(){
- return '최근 응답 '+(lastAiModel?lastAiLatencyMs:0)+'ms · 모델 '+(lastAiModel||'-')+' · 최근 요약 '+(lastSummaryRan?lastSummaryMs:0)+'ms'+(lastSummaryTokens?' · 요약 토큰 '+lastSummaryTokens:'');
+ var core=lastAiStreamUsed?('최근 응답 첫문장 '+lastAiFirstMs+'ms · 완료 '+lastAiLatencyMs+'ms · 모델 '+(lastAiModel||'-')):('최근 응답 '+(lastAiModel?lastAiLatencyMs:0)+'ms · 모델 '+(lastAiModel||'-'));
+ return core+' · 최근 요약 '+(lastSummaryRan?lastSummaryMs:0)+'ms'+(lastSummaryTokens?' · 요약 토큰 '+lastSummaryTokens:'');
 }
 function diagLatencyText(){
- return '최근 응답 지연: '+(lastAiModel?lastAiLatencyMs+' ms':'—')+' · 사용 모델: '+(lastAiModel||'—')+' · 최근 요약 지연: '+(lastSummaryRan?lastSummaryMs+' ms':'—')+(lastSummaryTokens?' · 요약 토큰 '+lastSummaryTokens:'')+(lastSummaryStatus?' · 요약 상태: '+lastSummaryStatus:'');
+ return '최근 응답 지연: '+(lastAiModel?lastAiLatencyMs+' ms':'—')+' · 첫문장: '+(lastAiModel&&lastAiStreamUsed?lastAiFirstMs+' ms':'—')+' · 사용 모델: '+(lastAiModel||'—')+' · 스트리밍: '+(lastAiStreamUsed?'O':'X')+' · 최근 요약 지연: '+(lastSummaryRan?lastSummaryMs+' ms':'—')+(lastSummaryTokens?' · 요약 토큰 '+lastSummaryTokens:'')+(lastSummaryStatus?' · 요약 상태: '+lastSummaryStatus:'');
 }
 function updateModelLatencyUi(){
  if(el('model-latency')){put('model-latency',modelLatencyText());}
@@ -5048,7 +5491,7 @@ if(synth){
 }
 
 function greeting(){return '안녕하세요, '+names[chars.indexOf(ch)]+'입니다.';}
-on('btn-stop',function(){if(meetingActive){stopMeeting('stop');}clearQueue();if(tts!=='idle'){endSpeech('정지',true);}});
+on('btn-stop',function(){if(meetingActive){stopMeeting('stop');}abortStreams();clearQueue();if(tts!=='idle'){endSpeech('정지',true);}});
 on('tts-say-btn',function(){speak(el('tts-input').value.trim()||greeting());});
 on('tts-reload-voices',function(){updateVoices();log('음성 다시 불러오기 · '+ko.length+'개');});
 function speechControls(playing){
@@ -5061,9 +5504,21 @@ function endSpeech(reason,cancel){
  if(cancel&&synth){try{synth.cancel();}catch(e){log(e);}lastCancelAt=Date.now();}
  activeUtter=null;tts='idle';talkState(false);speechControls(false);
  put('tts-status','상태: 대기');show('idle');log('말하기 종료 · '+reason);
+ var natural=(reason==='완료'||reason==='무음 완료');
+ if(!natural){speechChain.length=0;}
+ if(natural&&speechChain.length){
+  var nx=speechChain.shift();
+  log('이어 말하기 · 남은 문장 '+speechChain.length);
+  speak(nx.text,nx.opts);live();return;
+ }
  if(replyCurrent){replyCurrent=null;el('reply-caption').hidden=true;live();}
  else if(greetCurrent||alarmCurrent||ruleCurrent){greetCurrent=null;alarmCurrent=null;ruleCurrent=null;el('reply-caption').hidden=true;live();}
  pumpReplies();
+}
+function speakAfter(text,opts){
+ if(!text){return;}
+ if(tts!=='idle'){speechChain.push({text:text,opts:opts});return;}
+ speak(text,opts);
 }
 function speak(sentence,opts){
  if(tts!=='idle'){return;}
@@ -5229,7 +5684,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.6-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.7-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -5290,7 +5745,7 @@ on('copy-diag',function(){
  }catch(e){backup();}
 });
 window.addEventListener('pagehide',function(){
- clearQueue();clearTimeout(pollTimer);if(listener){cancelListen();}
+ clearQueue();abortStreams();clearTimeout(pollTimer);if(listener){cancelListen();}
  if(mic!=='idle'){stopMic();}
  if(tts!=='idle'){endSpeech('페이지 닫힘',true);}
  if(recognition){try{recognition.abort();}catch(e){log(e);}}
@@ -5513,7 +5968,7 @@ setInterval(afterTick,1000);
 afterTick();
 renderAiProfile();renderPhotoThumbs();
 memLoadState();renderModelUi();updateMemorySyncUi();
-refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.6-public 시작');
+refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.7-public 시작');
 applyChatMode();syncLogo();applyPhotoMotion();
 var usageDay=laDateKey(new Date());
 setInterval(function(){

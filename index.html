@@ -475,6 +475,12 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 .thumb .tno{position:absolute;left:4px;bottom:3px;padding:0 5px;border-radius:6px;background:rgba(6,16,26,.66);color:#eefcff;font-size:10.5px;font-weight:700;line-height:1.4}
 .thumb .tdel{position:absolute;top:0;right:0;width:24px;height:24px;min-height:0;padding:0;border:0;border-radius:0 0 0 10px;background:rgba(6,16,26,.74);color:#fff;font-size:14px;font-weight:700;line-height:1}
 .thumb-empty{font-size:13px;color:var(--sub);padding:6px 0;display:block}
+/* === v0.9.6 사진 1칸 통합 · 무료 AI 자동 분류 === */
+#photo-unified{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+#unified-photo-label{width:100%;text-align:center;font-size:15px;margin:4px 0 0}
+#photo-unified-note{margin:0;font-size:12.5px;line-height:1.4}
+.pick.small{display:inline-flex;width:auto;margin:2px 0 0;font-size:12px;padding:6px 10px;min-height:0;line-height:1.3;opacity:.85}
+.thumb .tmove{position:absolute;top:0;left:0;width:26px;height:24px;min-height:0;padding:0;border:0;border-radius:0 0 10px 0;background:rgba(6,16,26,.74);color:#fff;font-size:14px;font-weight:700;line-height:1}
 #idle-slide-sec{margin:2px 0 8px}
 #media-view-now{width:100%;margin:2px 0 6px}
 #photo-slide-note{margin:0 0 6px;font-size:12.5px}
@@ -671,10 +677,10 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 <div id="model-panel" class="conn-card">
 <div class="conn-card-head"><span class="conn-tag">모델</span><h3>응답 모드 · 모델 선택</h3></div>
 <label for="model-chat-select">1:1 대화 모델</label>
-<select id="model-chat-select"><option value="lite">빠름 (Flash-Lite)</option><option value="low" selected>표준 · 기본 (Hydrogen LOW)</option><option value="medium">더 똑똑하게 (Hydrogen MEDIUM)</option><option value="xhigh">깊게 생각 (Hydrogen XHIGH)</option></select>
+<select id="model-chat-select"><option value="helium_min" selected>초고속 · 기본 (Helium MINIMAL)</option><option value="helium_low">표준 (Helium LOW)</option><option value="lite">빠름 (Flash-Lite)</option><option value="helium_medium">더 똑똑하게 (Helium MEDIUM)</option><option value="hydrogen_low">보조 (Hydrogen LOW)</option></select>
 <label class="row"><input type="checkbox" id="model-separate-toggle">회의는 다른 모델로</label>
 <label for="model-meeting-select">회의 모드 모델</label>
-<select id="model-meeting-select" disabled><option value="lite">빠름 (Flash-Lite)</option><option value="low" selected>표준 · 기본 (Hydrogen LOW)</option><option value="medium">더 똑똑하게 (Hydrogen MEDIUM)</option><option value="xhigh">깊게 생각 (Hydrogen XHIGH)</option></select>
+<select id="model-meeting-select" disabled><option value="helium_min" selected>초고속 · 기본 (Helium MINIMAL)</option><option value="helium_low">표준 (Helium LOW)</option><option value="lite">빠름 (Flash-Lite)</option><option value="helium_medium">더 똑똑하게 (Helium MEDIUM)</option><option value="hydrogen_low">보조 (Hydrogen LOW)</option></select>
 <p id="model-latency" class="sub" role="status">최근 응답 0ms · 모델 — · 최근 요약 0ms</p>
 <p id="model-free-notice" class="sub">무료 API 열쇠 사용 시 입력 내용이 Google 제품 개선에 활용될 수 있어요. 민감한 개인정보는 주의해 주세요.</p>
 </div>
@@ -826,18 +832,22 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 </section>
 <section id="panel-media">
 <h3>사진 등록</h3>
+<div id="photo-unified">
+<label class="pick primary" id="unified-photo-label">사진 올리기 · 여러 장<input type="file" id="unified-photos-input" accept="image/*" multiple></label>
+<p id="photo-unified-note" class="sub">사진을 한 번에 올리면 무료 AI가 표정·포즈를 보고 '대기 / 말하기'로 자동 분류해요. 마음에 안 들면 썸네일 ↔ 버튼으로 바로 옮길 수 있어요.</p>
+</div>
 <div id="photo-cards">
 <div class="pcard" id="idle-card">
 <div class="pcard-head"><b>🧍 대기 사진</b><span id="idle-count" class="pcount">0/12장</span></div>
 <p class="sub">말이 없을 때 보여 줄 사진이에요. 여러 장 넣으면 정한 간격으로 돌아가며 보여 줘요.</p>
 <div id="idle-thumbs" class="thumbs" role="list" aria-label="대기 사진 목록"></div>
-<label class="pick primary" id="idle-pick-label">대기 사진 올리기 · 여러 장<input type="file" id="idle-photos-input" accept="image/*" multiple></label>
+<label class="pick small" id="idle-pick-label">직접 넣기<input type="file" id="idle-photos-input" accept="image/*" multiple></label>
 </div>
 <div class="pcard" id="talk-card">
 <div class="pcard-head"><b>💬 말하기 사진</b><span id="talk-count" class="pcount">0/12장</span></div>
 <p class="sub">말할 때 잠깐 보여 줄 사진이에요. 비워 두면 대기 사진이 숨쉬는 효과로 대신해요.</p>
 <div id="talk-thumbs" class="thumbs" role="list" aria-label="말하기 사진 목록"></div>
-<label class="pick primary" id="talk-pick-label">말하기 사진 올리기 · 여러 장<input type="file" id="talk-photos-input" accept="image/*" multiple></label>
+<label class="pick small" id="talk-pick-label">직접 넣기<input type="file" id="talk-photos-input" accept="image/*" multiple></label>
 </div>
 <label for="idle-slide-sec">슬라이드 전환 간격</label>
 <select id="idle-slide-sec"><option value="0">꺼짐 (0)</option><option value="30">30초</option><option value="60">1분</option><option value="300">5분</option><option value="1800">30분</option></select>
@@ -1107,28 +1117,31 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.9.5-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.9.6-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 window.__talkOnAir=window.__tabDesk;
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',pollSec=30;
 var chatMode='byok', advancedBridgeOn=false, proxyBase='', proxyUsage=null;
 var GEM_BASE='https://generativelanguage.googleapis.com/v1beta/models/';
-var GEM_MODEL='gemini-4-hydrogen';
-var GEM_THINK_LEVEL='LOW';
-var GEM_MODEL_CHAIN=[{model:'gemini-4-hydrogen',think:true},{model:'gemini-3.8-flash',think:false},{model:'gemini-3.5-flash-lite',think:false}];
+var GEM_MODEL='gemini-helium';
+var GEM_THINK_LEVEL='MINIMAL';
+var GEM_MODEL_CHAIN=[{model:'gemini-helium',think:true},{model:'gemini-3.5-flash-lite',think:false},{model:'gemini-3.8-flash',think:false}];
 var GEM_URL=GEM_BASE+GEM_MODEL+':generateContent';
 var GEM_TEST_MODEL='gemini-3.5-flash-lite';
 var GEM_TEST_URL=GEM_BASE+GEM_TEST_MODEL+':generateContent';
 var CHAT_THINK_EXTRA=400, MEETING_THINK_EXTRA=400;
-/* === v0.9.5 모델 선택 · 공용 기억 상태 === */
+/* === v0.9.6 모델 선택 (Helium MINIMAL 기본) · 자동 폴백 타임아웃 === */
 var MODEL_PRESETS=[
+ {id:'helium_min',label:'초고속 · 기본 (Helium MINIMAL)',model:'gemini-helium',think:true,level:'MINIMAL'},
+ {id:'helium_low',label:'표준 (Helium LOW)',model:'gemini-helium',think:true,level:'LOW'},
  {id:'lite',label:'빠름 (Flash-Lite)',model:'gemini-3.5-flash-lite',think:false,level:''},
- {id:'low',label:'표준 · 기본 (Hydrogen LOW)',model:'gemini-4-hydrogen',think:true,level:'LOW'},
- {id:'medium',label:'더 똑똑하게 (Hydrogen MEDIUM)',model:'gemini-4-hydrogen',think:true,level:'MEDIUM'},
- {id:'xhigh',label:'깊게 생각 (Hydrogen XHIGH)',model:'gemini-4-hydrogen',think:true,level:'XHIGH'}
+ {id:'helium_medium',label:'더 똑똑하게 (Helium MEDIUM)',model:'gemini-helium',think:true,level:'MEDIUM'},
+ {id:'hydrogen_low',label:'보조 (Hydrogen LOW)',model:'gemini-4-hydrogen',think:true,level:'LOW'}
 ];
-var chatModelId='low', meetingModelId='low', modelSeparate=false;
+var GEM_FAST_FALLBACK=[{model:'gemini-3.5-flash-lite',think:false,level:''},{model:'gemini-3.8-flash',think:false,level:''}];
+var GEM_TRY_TIMEOUT=8000, GEM_FALLBACK_TIMEOUT=10000, GEM_DEEP_TIMEOUT=12000;
+var chatModelId='helium_min', meetingModelId='helium_min', modelSeparate=false;
 var lastSummaryMs=0, lastSummaryTokens=0, lastSummaryModel='', lastSummaryStatus='', lastSummaryRan=false;
 var GEM_KEY_STORE='talkOnAir.gemKey.v1', USAGE_STORE='talkOnAir.usage.v1', ENT_STORE='talkOnAir.entitlement.v1';
 var BYOK_DAILY_LIMIT=500, BYOK_TIMEOUT=20000;
@@ -1387,40 +1400,53 @@ function aiPost(url,headers,bodyObj,done,timeoutMs){
  }catch(e){fail('network');}
 }
 function modelPresetExists(id){var i;for(i=0;i<MODEL_PRESETS.length;i++){if(MODEL_PRESETS[i].id===id){return true;}}return false;}
-function modelPresetById(id){var i;for(i=0;i<MODEL_PRESETS.length;i++){if(MODEL_PRESETS[i].id===id){return MODEL_PRESETS[i];}}return MODEL_PRESETS[1];}
+function modelPresetById(id){var i;for(i=0;i<MODEL_PRESETS.length;i++){if(MODEL_PRESETS[i].id===id){return MODEL_PRESETS[i];}}return MODEL_PRESETS[0];}
+function mapLegacyModelId(id){if(id==='low'){return 'helium_min';}if(id==='medium'||id==='xhigh'){return 'helium_medium';}return modelPresetExists(id)?id:'';}
 function activeModelPreset(kind){var id=(kind==='meeting'&&modelSeparate)?meetingModelId:chatModelId;return modelPresetById(id);}
 function gemChainFor(preset){
  var out=[{model:preset.model,think:!!preset.think,level:preset.think?(preset.level||GEM_THINK_LEVEL):''}],i,m;
- for(i=0;i<GEM_MODEL_CHAIN.length;i++){m=GEM_MODEL_CHAIN[i];if(m.model!==preset.model){out.push({model:m.model,think:!!m.think,level:m.think?GEM_THINK_LEVEL:''});}}
+ for(i=0;i<GEM_FAST_FALLBACK.length;i++){m=GEM_FAST_FALLBACK[i];if(m.model!==preset.model){out.push({model:m.model,think:!!m.think,level:m.think?GEM_THINK_LEVEL:''});}}
  return out;
 }
 function gemChainBody(step,base){
- var g={maxOutputTokens:base.maxOutputTokens+(step.think?base.thinkExtra:0)},body={contents:base.contents};
+ var g={maxOutputTokens:base.maxOutputTokens+(step.think?base.thinkExtra:0)},body={contents:base.contents},lv='';
  if(base.systemInstruction){body.systemInstruction=base.systemInstruction;}
- if(step.think){g.thinkingConfig={thinkingLevel:(step.level||GEM_THINK_LEVEL)};}
+ if(step.think){lv=step.level||GEM_THINK_LEVEL;if(step.model==='gemini-4-hydrogen'&&lv==='MINIMAL'){lv='LOW';}g.thinkingConfig={thinkingLevel:lv};}
  body.generationConfig=g;
  return body;
 }
+function gemChainTryTimeout(chain){
+ var lv=(chain[0]&&chain[0].think)?(chain[0].level||GEM_THINK_LEVEL):'';
+ if(lv==='MEDIUM'||lv==='HIGH'||lv==='XHIGH'){return GEM_DEEP_TIMEOUT;}
+ return GEM_TRY_TIMEOUT;
+}
 function gemChainPost(headers,base,done,timeoutMs,kind){
  var i=0,chain=Array.isArray(base.chain)?base.chain:gemChainFor(activeModelPreset(kind||'chat'));
+ var t0=Date.now(),tracked=(base.track!==false&&base.track!=='classify');
+ if(tracked){lastFallback=null;}
  function attempt(){
-  var step=chain[i],t0=Date.now();
+  var step=chain[i],wait=i>0?GEM_FALLBACK_TIMEOUT:gemChainTryTimeout(chain);
   aiPost(GEM_BASE+step.model+':generateContent',headers,gemChainBody(step,base),function(r){
-   if(base.track!==false){lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;}else{lastSummaryModel=step.model;}
-   updateModelLatencyUi();
-   if(r&&r.ok&&r.data){done(r);return;}
-   var code=geminiErrorCode(r),st=Number(r&&r.status)||0,more=(i<chain.length-1),info=gemErrInfo(r),msg=String(info&&info.msg||'');
+   var okNow=!!(r&&r.ok&&r.data),code=geminiErrorCode(r),st=Number(r&&r.status)||0,more=(i<chain.length-1),reason='';
+   if(okNow){
+    if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;}else if(base.track===false){lastSummaryModel=step.model;}
+    updateModelLatencyUi();done(r);return;
+   }
+   var info=gemErrInfo(r),msg=String(info&&info.msg||'');
    var modelish=(code==='model')||(st===400&&/model|thinking|thinkingConfig|thinkingLevel|Unknown name/i.test(msg));
-   if(more&&modelish){
-    log('대화 모델 자동 폴백 · '+step.model+' → '+chain[i+1].model+' ('+code+' · HTTP '+st+')');
+   reason=(r&&r.code==='timeout')?'timeout':modelish?'model':(st>=500)?('HTTP '+st):code;
+   if(more&&((r&&r.code==='timeout')||st>=500||modelish||code==='minute')){
+    if(tracked){lastFallback={from:step.model,to:chain[i+1].model,reason:reason,at:Date.now()};}
+    log('대화 모델 자동 폴백 · '+step.model+' → '+chain[i+1].model+' ('+reason+(st?' · HTTP '+st:'')+')');
     i++;attempt();return;
    }
-   done(r);
-  },timeoutMs);
+   if(tracked){lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;}else if(base.track===false){lastSummaryModel=step.model;}
+   updateModelLatencyUi();done(r);
+  },wait);
  }
  attempt();
 }
-var lastAiLatencyMs=0, lastAiModel='';
+var lastAiLatencyMs=0, lastAiModel='', lastFallback=null;
 function copyReplyRule(r){return {id:r.id,enabled:r.enabled!==false,keywords:r.keywords.slice(),replyText:r.replyText,mode:r.mode};}
 function nextRuleId(){ruleIdSeq++;return 'r'+ruleIdSeq;}
 function cleanRuleText(v){return String(v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,REPLY_TEXT_MAX_LEN);}
@@ -1841,10 +1867,10 @@ function geminiErrorCode(r){
 }
 function buildSysPrompt(){
  var idx=chars.indexOf(ch),role=cleanRole(aiRole[idx]),mem=cleanMemory(aiMemory[idx]).slice(0,AI_MEMORY_PROMPT_MAX);
- var s='당신은 "'+names[idx]+'"입니다. 친절하고 다정한 개인 비서입니다. 지금 사용자가 탁상 무전기로 말을 걸었습니다. ';
+ var s='당신은 "'+names[idx]+'"입니다. 친절한 개인 비서로서 사용자의 말에 답합니다. ';
  if(role){s+='당신의 역할: '+role+'. ';}
- if(mem){s+='지난 대화 기억(요약): '+mem+(/[.!?。？！]$/.test(mem)?' ':'. ')+'첫 인사부터 이 기억을 자연스럽게 이어서 이야기하세요. ';}
- s+='답변 규칙: 소리로 읽히니 한국어 구어체 1~2문장(60자 안팎)만. 마크다운·번호 목록·URL·표·이모지 금지. 절대 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+ if(mem){s+='지난 대화 기억(요약): '+mem+(/[.!?。？！]$/.test(mem)?' ':'. ')+'이 기억을 이어서 답하세요. ';}
+ s+='답변 규칙: 소리로 읽히니 한국어 구어체 1~2문장(60자 안팎)만. 마크다운·목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
  return s;
 }
 function extractGemText(d){
@@ -2837,12 +2863,12 @@ function mentionIndex(text,exclude){
 }
 function buildMeetingPrompt(name,idx,topic,userMsg,lastSpeaker,lastLine){
  var role=idx>=0&&idx<chars.length?cleanRole(aiRole[idx]):'',mem=idx>=0&&idx<chars.length?cleanMemory(aiMemory[idx]).slice(0,600):'',s;
- s='당신은 "'+name+'"입니다. 지금 여러 AI 팀원\uC774 함께하는 짧은 회의 중입니다. 회의 주제: "'+topic+'". ';
+ s='당신은 "'+name+'"입니다. 짧은 회의 중입니다. 회의 주제: "'+topic+'". ';
  if(role){s+='당신의 역할: '+role+'. ';}
  if(mem){s+='기억(요약): '+mem+(/[.!?。？！]$/.test(mem)?' ':'. ');}
- if(userMsg){s+='[최우선] 사용자(대표)가 방금 이렇게 말했습니다: "'+String(userMsg).slice(0,200)+'". 지금 할 말은 반드시 이 사용자의 말에 대한 직접적인 답이어야 합니다. 질문에는 질문에 맞는 답을, 지시에는 그 지시를 따르는 말을 하세요. 사용자의 말을 무시하거나 딴 이야기로 넘어가지 마세요. ';}
- if(lastSpeaker&&lastLine){s+='참고로 방금 앞사람('+lastSpeaker+')의 말: "'+String(lastLine).slice(0,160)+'". 사용자의 말에 먼저 답한 뒤, 필요하면 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지. ';}
- s+='답변 규칙: 한국어 구어체 1~2문장(60자 안팎)만 아주 짧게. 마크다운·번호 목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
+ if(userMsg){s+='[최우선] 사용자(대표)가 방금 이렇게 말했습니다: "'+String(userMsg).slice(0,200)+'". 반드시 이 말에 직접 답하세요. 질문엔 답을, 지시엔 그 지시를 따르는 말만 하고 딴 이야기로 넘어가지 마세요. ';}
+ if(lastSpeaker&&lastLine){s+='참고로 방금 앞사람('+lastSpeaker+')의 말: "'+String(lastLine).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지. ';}
+ s+='답변 규칙: 한국어 구어체 1~2문장(60자 안팎)만 아주 짧게. 마크다운·목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
  return s;
 }
 function meetingSpeak(idx,text){
@@ -3172,7 +3198,8 @@ window.__talkOnAir.getListen=function(){return {state:listenState,final:listenFi
 window.__talkOnAir.getModelInfo=function(){
  var cp=activeModelPreset('chat'),mp=activeModelPreset('meeting');
  return {model:GEM_MODEL,think:GEM_THINK_LEVEL,chain:GEM_MODEL_CHAIN,testModel:GEM_TEST_MODEL,url:GEM_URL,testUrl:GEM_TEST_URL,
-  lastMs:lastAiLatencyMs,lastModel:lastAiModel,chatMax:400+(cp.think?CHAT_THINK_EXTRA:0),meetingMax:MEETING_MAX_TOKENS+(mp.think?MEETING_THINK_EXTRA:0),
+  lastMs:lastAiLatencyMs,lastModel:lastAiModel,lastFallback:lastFallback,tryTimeout:gemChainTryTimeout(gemChainFor(cp)),fallbackTimeout:GEM_FALLBACK_TIMEOUT,deepTimeout:GEM_DEEP_TIMEOUT,
+  chatMax:400+(cp.think?CHAT_THINK_EXTRA:0),meetingMax:MEETING_MAX_TOKENS+(mp.think?MEETING_THINK_EXTRA:0),
   lastSummaryMs:lastSummaryMs,lastSummaryTokens:lastSummaryTokens,lastSummaryModel:lastSummaryModel,
   chatModel:chatModelId,meetingModel:meetingModelId,separate:modelSeparate,
   presets:MODEL_PRESETS.map(function(p2){return {id:p2.id,label:p2.label,model:p2.model,think:p2.think,level:p2.level};}),
@@ -3443,8 +3470,8 @@ if(typeof s.motionOn==='boolean'){el('photo-motion-toggle').checked=s.motionOn;}
  if(Array.isArray(s.roles)){for(i=0;i<chars.length;i++){aiRole[i]=cleanRole(i<s.roles.length?s.roles[i]:'');}}
  if(Array.isArray(s.memories)){for(i=0;i<chars.length;i++){aiMemory[i]=cleanMemory(i<s.memories.length?s.memories[i]:'');}}
  if(s.idleSlideSec!==undefined&&s.idleSlideSec!==null){idleSlideSec=allowedSlideSec(s.idleSlideSec);}
- if(typeof s.chatModel==='string'&&modelPresetExists(s.chatModel)){chatModelId=s.chatModel;}
- if(typeof s.meetingModel==='string'&&modelPresetExists(s.meetingModel)){meetingModelId=s.meetingModel;}
+ if(typeof s.chatModel==='string'){var cm2=mapLegacyModelId(s.chatModel);if(cm2){chatModelId=cm2;}}
+ if(typeof s.meetingModel==='string'){var mm2=mapLegacyModelId(s.meetingModel);if(mm2){meetingModelId=mm2;}}
  if(typeof s.modelSeparate==='boolean'){modelSeparate=s.modelSeparate;}
  if(s.memoryDetail==='simple'||s.memoryDetail==='standard'||s.memoryDetail==='detail'){memoryDetail=s.memoryDetail;}
  if(typeof s.memoryAutoLog==='boolean'){memoryAutoLog=s.memoryAutoLog;}
@@ -4054,7 +4081,7 @@ function photoSwapFx(){
  photo.style.transition='opacity .28s ease';photo.style.opacity='1';
 }
 function renderPhotoThumbs(){
- var kinds=['idle','talk'],k,kk,list,i,box,t,img,del,no,d;
+ var kinds=['idle','talk'],k,kk,list,i,box,t,img,del,mv,no,d;
  for(k=0;k<kinds.length;k++){
   kk=kinds[k];list=listItems(kk);box=el(kk+'-thumbs');
   put(kk+'-count',list.length+'/'+PHOTO_MAX+'장');
@@ -4069,6 +4096,8 @@ function renderPhotoThumbs(){
    t=document.createElement('div');t.className='thumb';t.setAttribute('role','listitem');
    img=document.createElement('img');img.alt=(kk==='idle'?'대기':'말하기')+' 사진 '+(i+1);img.src=list[i].dataUrl||list[i].blobUrl||'';t.appendChild(img);
    no=document.createElement('span');no.className='tno';no.textContent=String(i+1);t.appendChild(no);
+   mv=document.createElement('button');mv.type='button';mv.className='tmove';mv.setAttribute('data-photo-move',kk+':'+i);
+   mv.setAttribute('aria-label',(kk==='idle'?'대기':'말하기')+' 사진 '+(i+1)+'을 '+(kk==='idle'?'말하기':'대기')+'로 옮기기');mv.textContent='↔';t.appendChild(mv);
    del=document.createElement('button');del.type='button';del.className='tdel';del.setAttribute('data-photo-del',kk+':'+i);
    del.setAttribute('aria-label',(kk==='idle'?'대기':'말하기')+' 사진 '+(i+1)+' 지우기');del.textContent='×';t.appendChild(del);
    box.appendChild(t);
@@ -4083,14 +4112,14 @@ function showPhotoVideoHint(){
 }
 function photoNotice(t){put('photo-note',t);if(t){log('사진 · '+t);}}
 function isHeicFile(file){return /\.(heic|heif)$/i.test(String(file&&file.name||''))||/^image\/(heic|heif)$/i.test(String(file&&file.type||''));}
-function afterPhotoUpload(added){
+function afterPhotoUpload(added,keepNote){
  var changed=false;
  if(!added){return;}
- if(setting==='video'){setting='photo';el('media-mode-select').value='photo';changed=true;photoNotice('사진 모드로 바꿨어요');}
+ if(setting==='video'){setting='photo';el('media-mode-select').value='photo';changed=true;if(!keepNote){photoNotice('사진 모드로 바꿨어요');}}
  else if(setting==='auto'&&present('video_idle')){
-  photoNotice('사진 '+added+'장을 넣었어요. 영상이 먼저 나오는 설정이에요. 아래 「사진으로 보기」를 누르면 사진이 바로 나와요.');
+  if(!keepNote){photoNotice('사진 '+added+'장을 넣었어요. 영상이 먼저 나오는 설정이에요. 아래 「사진으로 보기」를 누르면 사진이 바로 나와요.');}
  }
- else{photoNotice('사진 '+added+'장을 넣었어요');}
+ else{if(!keepNote){photoNotice('사진 '+added+'장을 넣었어요');}}
  saveSettings();render();showPhotoVideoHint();
 }
 function photoUpload(kind,files){
@@ -4124,6 +4153,138 @@ function photoUpload(kind,files){
    added++;
    log('사진 추가 · '+kind+' · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));
    next();
+  });
+ }
+ next();
+}
+function savePhotoList(kind,c,items){
+ if(!items.length){record(c,listKeyOf(kind),null);persist(c,[listKeyOf(kind)],null,function(){});return;}
+ var rec2={key:c+':'+listKeyOf(kind),char:c,slot:listKeyOf(kind),kind:'image',items:items,updated:Date.now()};
+ record(c,listKeyOf(kind),rec2);persist(c,[],rec2,function(){});
+}
+function pushPhotoItem(kind,c,item){
+ var cur=listRecOf(kind);
+ if(!cur||!cur.items){cur={key:c+':'+listKeyOf(kind),char:c,slot:listKeyOf(kind),kind:'image',items:[]};}
+ cur.items=cur.items.slice(0,PHOTO_MAX-1).concat([item]);
+ cur.updated=Date.now();
+ record(c,listKeyOf(kind),cur);
+ persist(c,[],cur,function(){});
+}
+function movePhoto(kind,idx){
+ var src=listItems(kind).slice(),item=src[idx],to=kind==='idle'?'talk':'idle',dst=listItems(to).slice(),c=ch,it;
+ if(!item){return;}
+ if(dst.length>=PHOTO_MAX){photoNotice((to==='idle'?'대기':'말하기')+' 사진 칸이 가득 찼어요('+PHOTO_MAX+'장). 하나 지우고 옮겨 주세요.');return;}
+ src.splice(idx,1);
+ it={dataUrl:item.dataUrl,blobUrl:item.blobUrl||null,name:item.name||'',bytes:item.bytes||0,width:item.width||0,height:item.height||0,updated:Date.now()};
+ dst.push(it);
+ savePhotoList(kind,c,src);savePhotoList(to,c,dst);
+ if(item.legacy){removeSlots(['idle']);}
+ if(kind==='idle'&&idleIdx>=src.length){idleIdx=0;}
+ if(kind==='talk'&&talkIdx>=src.length){talkIdx=0;}
+ photoNotice((kind==='idle'?'대기 → 말하기':'말하기 → 대기')+' 사진으로 옮겼어요');
+ log('사진 옮김 · '+kind+' '+(idx+1)+'번째 → '+to);
+ refresh();renderPhotoThumbs();render();
+}
+/* --- v0.9.6 사진 1칸 통합 · 무료 AI 자동 분류 --- */
+var PHOTO_CLASSIFY_PROMPT='이 사진은 캐릭터의 대기(idle: 차분한 정면/휴식/입 닫은 미소) 사진인가요, 말하기(talk: 입을 벌리거나 웃으며 이야기/손짓/활발한 표정) 사진인가요? 반드시 JSON 한 줄로만 답하세요: {"slot":"idle"} 또는 {"slot":"talk"}';
+var PHOTO_VISION_CHAIN=[{model:'gemini-helium',think:true,level:'MINIMAL'},{model:'gemini-3.5-flash-lite',think:false,level:''}];
+function photoClassifyFallbackReason(){
+ if(!readGemKey()){return 'nokey';}
+ try{if(typeof navigator!=='undefined'&&navigator.onLine===false){return 'offline';}}catch(e){}
+ return '';
+}
+function classifyThumb(file,cb){
+ var url,im;
+ try{
+  url=URL.createObjectURL(file);im=new Image();
+  im.onerror=function(){try{URL.revokeObjectURL(url);}catch(e){}cb('');};
+  im.onload=function(){
+   try{
+    var w=im.naturalWidth||0,h=im.naturalHeight||0,ratio=Math.min(1,512/Math.max(w,h)),cw=Math.max(1,Math.round(w*ratio)),chh=Math.max(1,Math.round(h*ratio));
+    var cv=document.createElement('canvas');cv.width=cw;cv.height=chh;
+    var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cw,chh);g.drawImage(im,0,0,cw,chh);
+    var d=cv.toDataURL('image/jpeg',0.7);
+    try{URL.revokeObjectURL(url);}catch(e){}
+    cb(d&&d.indexOf('data:image/jpeg')===0?d.split(',')[1]:'');
+   }catch(e){try{URL.revokeObjectURL(url);}catch(e2){}cb('');}
+  };
+  im.src=url;
+ }catch(e){cb('');}
+}
+function classifyPhotoWithAI(b64,done){
+ var key=readGemKey(),skip=photoClassifyFallbackReason();
+ if(skip||!b64){done({slot:'idle',fallback:true,reason:skip||'thumb'});return;}
+ gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
+  {contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:String(b64)}},{text:PHOTO_CLASSIFY_PROMPT}]}],maxOutputTokens:40,thinkExtra:0,chain:PHOTO_VISION_CHAIN,track:'classify'},
+  function(r){
+   if(r&&r.ok&&r.data){
+    var t=extractGemText(r.data),m=/"slot"\s*:\s*"(idle|talk)"/i.exec(t)||/\bslot\b[^a-zA-Z]*(idle|talk)/i.exec(t);
+    if(m){done({slot:m[1].toLowerCase(),fallback:false,reason:''});return;}
+    done({slot:'idle',fallback:true,reason:'parse'});return;
+   }
+   done({slot:'idle',fallback:true,reason:geminiErrorCode(r)});
+  });
+}
+function photoUploadUnified(files){
+ var list=Array.prototype.slice.call(files||[]),c=ch,i=0,added=0,stats={idle:0,talk:0},usedAI=false,aiFail=0,overflow=false,lastReason='',total=list.length;
+ if(!total){return;}
+ function bothFull(){return listItems('idle').length>=PHOTO_MAX&&listItems('talk').length>=PHOTO_MAX;}
+ function finish(){
+  if(c!==ch){return;}
+  refresh();renderPhotoThumbs();render();
+  if(!added){
+   if(overflow){photoNotice('가득 찼어요(최대 24장)');}
+   else if(!el('photo-note').textContent){photoNotice('사진을 넣지 못했어요. JPG/PNG 사진으로 다시 시도해 주세요.');}
+   return;
+  }
+  var msg=added+'장 올렸어요 · 대기 '+stats.idle+' / 말하기 '+stats.talk+(usedAI?' (자동 분류)':'');
+  if(overflow){photoNotice('가득 찼어요(최대 24장) · '+added+'장만 넣었어요');}
+  else if(!usedAI){
+   if(lastReason==='offline'){photoNotice('오프라인이라 자동 분류를 못 했어요 · 대기 칸에 넣었어요 · ↔ 버튼으로 옮길 수 있어요');}
+   else if(lastReason==='nokey'){photoNotice('열쇠 연결 시 자동 분류돼요 · ↔ 버튼으로 옮길 수 있어요');}
+   else{photoNotice('자동 분류를 못 했어요 · 대기로 넣었어요 · ↔ 버튼으로 옮길 수 있어요');}
+  }
+  else if(aiFail>0){photoNotice('자동 분류에 실패한 '+aiFail+'장은 대기로 넣었어요 · ↔ 버튼으로 옮길 수 있어요');}
+  else{photoNotice(msg);}
+  showToast(msg,4200);
+  afterPhotoUpload(added,true);
+ }
+ function place(slot,item){
+  var to=slot,other=slot==='idle'?'talk':'idle';
+  if(listItems(to).length>=PHOTO_MAX){
+   if(listItems(other).length<PHOTO_MAX){to=other;}else{overflow=true;return false;}
+  }
+  pushPhotoItem(to,c,item);stats[to]++;
+  return true;
+ }
+ function next(){
+  if(i>=total){finish();return;}
+  if(bothFull()){overflow=true;finish();return;}
+  var file=list[i++],idx=i;
+  if(isHeicFile(file)){photoNotice(HEIC_TEXT);next();return;}
+  photoNotice('자동 분류 중… '+idx+'/'+total);
+  classifyThumb(file,function(b64){
+   encode(c,listKeyOf('idle'),file,function(r,why){
+    if(!r||!r.dataUrl){photoNotice(/^image\//i.test(String(file.type||''))?HEIC_TEXT:'사진을 읽지 못했어요 · '+file.name);log('사진 오류 '+file.name+' · '+(why||'저장 불가'));next();return;}
+    var item={dataUrl:r.dataUrl,blobUrl:null,name:file.name,bytes:r.bytes||file.size||0,width:r.width||0,height:r.height||0,updated:Date.now()};
+    var fb=photoClassifyFallbackReason();
+    if(fb==='nokey'||fb==='offline'||!b64){
+     lastReason=fb||'thumb';
+     if(place('idle',item)){added++;log('사진 추가 · 통합(대기 · 폴백 '+lastReason+') · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));}
+     if(c===ch){renderPhotoThumbs();render();}
+     next();return;
+    }
+    photoNotice('자동 분류 중… '+idx+'/'+total);
+    classifyPhotoWithAI(b64,function(res){
+     var slot=(res&&res.slot==='talk')?'talk':'idle';
+     if(res&&!res.fallback){usedAI=true;}else{aiFail++;lastReason=(res&&res.reason)||'err';slot='idle';}
+     if(!place(slot,item)){log('사진 자리 없음 · '+file.name);finish();return;}
+     added++;
+     log('사진 추가 · 통합('+slot+(res&&!res.fallback?' · 자동 분류':' · 폴백 '+lastReason)+') · '+file.name+' · '+(r.width||0)+'×'+(r.height||0));
+     if(c===ch){renderPhotoThumbs();render();}
+     next();
+    });
+   });
   });
  }
  next();
@@ -4185,10 +4346,12 @@ function aiProfileChanged(){
 }
 if(el('idle-photos-input')){el('idle-photos-input').onchange=function(){var f=Array.prototype.slice.call(this.files||[]);this.value='';photoUpload('idle',f);};}
 if(el('talk-photos-input')){el('talk-photos-input').onchange=function(){var f=Array.prototype.slice.call(this.files||[]);this.value='';photoUpload('talk',f);};}
+if(el('unified-photos-input')){el('unified-photos-input').onchange=function(){var f=Array.prototype.slice.call(this.files||[]);this.value='';photoUploadUnified(f);};}
 if(el('photo-cards')){
  el('photo-cards').addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('[data-photo-del]'):null,parts;
+  var b=e.target&&e.target.closest?e.target.closest('[data-photo-del],[data-photo-move]'):null,parts;
   if(!b){return;}
+  if(b.hasAttribute('data-photo-move')){parts=b.getAttribute('data-photo-move').split(':');movePhoto(parts[0],Number(parts[1]));return;}
   parts=b.getAttribute('data-photo-del').split(':');
   removePhoto(parts[0],Number(parts[1]));
  });
@@ -4239,6 +4402,7 @@ window.__tabDesk.getPhotos=function(){
  return {idle:oi,talk:ot,idleIndex:idleIdx,talkIndex:talkIdx,slideSec:idleSlideSec,setting:setting,cap:PHOTO_MAX,shown:shown,talking:talking};
 };
 window.__tabDesk.setSlideSec=function(n){var v=Number(n);if(isFinite(v)&&v>=0){idleSlideSec=v;slideClock=0;saveSettings();}return idleSlideSec;};
+window.__tabDesk.movePhoto=movePhoto;
 window.__tabDesk.getAiProfile=function(){var i=chars.indexOf(ch);return {character:ch,name:names[i],role:aiRole[i]||'',memory:aiMemory[i]||''};};
 window.__tabDesk.setAiProfile=function(role,memory){
  var i=chars.indexOf(ch);
@@ -5065,7 +5229,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.5-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.6-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -5349,7 +5513,7 @@ setInterval(afterTick,1000);
 afterTick();
 renderAiProfile();renderPhotoThumbs();
 memLoadState();renderModelUi();updateMemorySyncUi();
-refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.5-public 시작');
+refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.6-public 시작');
 applyChatMode();syncLogo();applyPhotoMotion();
 var usageDay=laDateKey(new Date());
 setInterval(function(){

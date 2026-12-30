@@ -492,6 +492,67 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 #ai-profile{margin:10px 0 12px}
 #ai-profile .conn-card-head h3{font-size:15px}
 #meeting-demo-banner{margin:0 0 4px;padding:6px 12px;border-radius:12px;border:1px solid #F5B84A;background:rgba(245,184,74,.16);color:var(--ink);font-size:12px;font-weight:700;line-height:1.35;max-width:min(92vw,420px);text-align:center}
+/* === v0.9.5 스튜디오 도킹 로딩 · 공용 기억 동기화 · 모델 선택 === */
+#gem-onboarding-tip{margin:4px 0 8px;padding:8px 11px;border-radius:11px;background:rgba(158,237,220,.10);border:1px solid rgba(158,237,220,.32);font-size:12.5px;line-height:1.4;color:var(--ink);font-weight:700}
+#toast{position:fixed;left:50%;bottom:32vh;transform:translateX(-50%);z-index:6;max-width:min(92vw,560px);padding:11px 18px;border-radius:18px;background:var(--glass);border:1px solid rgb(var(--tone));backdrop-filter:blur(14px);box-shadow:0 8px 24px #0005;font-size:14px;font-weight:700;line-height:1.4;color:var(--ink);text-align:center;pointer-events:none}
+#memory-sync{margin:10px 0 12px}
+#memory-sync .conn-card-head h3{font-size:15px}
+#memory-sync .pick{flex:1 1 160px;font-size:13px;padding:9px 10px;line-height:1.3;min-width:0}
+#memory-sync .wrap{gap:6px}
+#memory-sync .wrap button{font-size:13px;padding:9px 11px;line-height:1.3}
+#memory-sync-msg{min-height:18px}
+#memory-queue-retry{width:100%;margin:4px 0}
+#model-panel{margin:10px 0 12px}
+#model-panel .conn-card-head h3{font-size:15px}
+#model-latency,#diag-latency{font-variant-numeric:tabular-nums}
+#diag-latency{margin:8px 0}
+#docking-screen{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;background:radial-gradient(ellipse at 50% 28%,rgba(30,64,94,.96),rgba(3,9,18,.97) 72%)}
+#dock-stage{position:relative;width:min(940px,96vw);max-width:96vw;border-radius:22px;overflow:hidden;border:1px solid var(--edge);background:linear-gradient(170deg,#12283f 0%,#0a1727 60%,#07111d 100%);box-shadow:0 26px 70px #000a;isolation:isolate}
+#dock-stage:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 20% 10%,rgba(158,237,220,.16),transparent 46%),radial-gradient(circle at 84% 88%,rgba(196,166,255,.14),transparent 50%)}
+.dock-door{position:absolute;top:0;bottom:0;width:51%;z-index:3;pointer-events:none;background:linear-gradient(90deg,#0b1f31 0%,#173a57 46%,#0f2740 100%);border:0 solid #ffffff1f;transition:transform .85s cubic-bezier(.22,.8,.24,1)}
+.dock-door.left{left:0;border-right-width:1px}
+.dock-door.right{right:0;border-left-width:1px;background:linear-gradient(270deg,#0b1f31 0%,#173a57 46%,#0f2740 100%)}
+#dock-stage.dock-open .dock-door.left{transform:translateX(-101%)}
+#dock-stage.dock-open .dock-door.right{transform:translateX(101%)}
+#dock-sign{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;transition:opacity .35s ease;text-align:center;padding:0 14px}
+#dock-stage.dock-open #dock-sign{opacity:0}
+#dock-sign b{font-size:clamp(24px,5.2vmin,44px);letter-spacing:-.02em;color:#f2fdff;text-shadow:0 2px 18px rgba(158,237,220,.45)}
+#dock-sign span{font-size:clamp(11px,2.2vmin,15px);font-weight:700;color:#9eeddc;letter-spacing:.16em}
+#dock-room{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;padding:16px 18px 14px;min-height:280px}
+.dock-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+.dock-head h2{font-size:clamp(17px,2.9vmin,22px);line-height:1.25}
+.dock-count{font-size:12.5px;font-weight:800;color:var(--key);background:rgba(158,237,220,.12);border:1px solid rgba(158,237,220,.4);border-radius:99px;padding:2px 10px;white-space:nowrap}
+#dock-sub{margin:0;font-size:12.5px;color:var(--sub);line-height:1.35}
+#dock-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@keyframes dockIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes dockBubble{from{opacity:0;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes dockSpin{to{transform:rotate(360deg)}}
+@keyframes dockPulse{50%{box-shadow:0 0 24px rgba(var(--dt),.7),inset 0 0 14px rgba(var(--dt),.45)}}
+.dock-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 10px 9px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(165deg,rgba(var(--dt),.30),rgba(8,20,34,.66) 74%);box-shadow:0 8px 20px #0004;animation:dockIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);min-width:0}
+.dock-card[data-c=a]{--dt:255,171,192}.dock-card[data-c=b]{--dt:107,220,202}.dock-card[data-c=c]{--dt:196,166,255}.dock-card[data-c=d]{--dt:255,214,140}
+.dock-card[data-c=e]{--dt:140,196,255}.dock-card[data-c=f]{--dt:255,160,140}.dock-card[data-c=g]{--dt:168,236,140}
+.dock-top{display:flex;align-items:center;gap:8px;min-width:0}
+.dock-avatar{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:700;color:#f0fffc;border:1px solid rgba(var(--dt),.85);background:radial-gradient(ellipse at 32% 16%,rgba(var(--dt),.55),rgba(10,24,40,.5) 68%);box-shadow:0 0 18px rgba(var(--dt),.32),inset 0 0 12px rgba(var(--dt),.26)}
+.dock-card[data-step=searching] .dock-avatar,.dock-card[data-step=loading] .dock-avatar{animation:dockPulse 1.1s ease-in-out infinite}
+.dock-txt{flex:1;min-width:0}
+.dock-name{display:block;font-size:15px;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dock-remain{display:block;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-step{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--key)}
+.dock-step:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--key);box-shadow:0 0 8px rgba(158,237,220,.6)}
+.dock-card[data-step=searching] .dock-step:before,.dock-card[data-step=loading] .dock-step:before{background:transparent;border:2px solid var(--key);border-top-color:transparent;animation:dockSpin .8s linear infinite}
+.dock-card[data-step=skipped] .dock-step{color:#ffd68c}
+.dock-card[data-step=skipped] .dock-step:before{background:#ffd68c}
+.dock-card[data-step=offline] .dock-step{color:#ffc4af}
+.dock-card[data-step=offline] .dock-step:before{background:#ffc4af}
+.dock-chars{font-size:11.5px;color:var(--sub);line-height:1.3;min-height:15px}
+.dock-bubble{position:relative;align-self:flex-start;max-width:100%;padding:5px 9px;border-radius:12px 12px 12px 4px;background:rgba(244,252,255,.94);color:#10253a;font-size:11.5px;font-weight:700;line-height:1.3;box-shadow:0 3px 10px #0003;animation:dockBubble .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 180ms)}
+.dock-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#dock-note{margin:0;flex:1 1 180px;font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.35;min-height:17px}
+#dock-skip{flex:none;border-radius:99px;padding:10px 18px;font-size:13.5px}
+@media(prefers-reduced-motion:reduce){.dock-card,.dock-bubble,.dock-card .dock-avatar,.dock-step:before{animation:none!important}.dock-door{transition:none}}
+@media(max-width:760px){#dock-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-height:560px) and (orientation:landscape){#dock-room{padding:12px 14px 10px;gap:8px}.dock-card{padding:8px 9px}#dock-sign b{font-size:26px}}
+@media(max-width:380px){#docking-screen{padding:8px}#dock-room{padding:12px 12px 10px}.dock-avatar{width:36px;height:36px;font-size:16px}}
 </style>
 </head>
 <body data-char="b" data-caption="off" data-meeting="off">
@@ -590,6 +651,34 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 <div class="wrap" style="margin:8px 0 0"><label class="pick" id="ai-memory-pick">📄 .md/.txt 불러오기<input type="file" id="ai-memory-file" accept=".md,.txt,text/plain,text/markdown"></label><button id="ai-memory-clear" type="button">비우기</button></div>
 </div>
 
+<div id="memory-sync" class="conn-card">
+<div class="conn-card-head"><span class="conn-tag">기억</span><h3>AI 공용 기억 파일 · 동기화</h3></div>
+<p class="sub">연결되면 각 AI의 기억 파일을 읽어 위 「기억」 칸을 채우고, 대화 요약을 그 파일 끝에 차곡차곡 더해요(덮어쓰기 없음). 연결 전에는 위 기억 칸에 직접 붙여넣거나 「.md/.txt 불러오기」로 파일을 불러오면 돼요.</p>
+<p id="memory-sync-status" class="status" role="status">아직 연결 안 됨 · 수동 모드</p>
+<div class="wrap"><button id="dock-start-btn" type="button">도킹 시작</button><button id="memory-refresh-btn" type="button">기억 새로고침</button></div>
+<label for="memory-detail-select">기억 요약 상세도</label>
+<select id="memory-detail-select"><option value="simple">간단 (3줄)</option><option value="standard" selected>표준 (5~8줄)</option><option value="detail">자세히 (표 + 정리)</option></select>
+<label class="row"><input type="checkbox" id="memory-autolog-toggle" checked>자동 기억 기록 저장 (대화 요약을 기억 파일 끝에 추가)</label>
+<label for="memory-turn-select">1:1 자동 요약 주기</label>
+<select id="memory-turn-select"><option value="3">3턴마다</option><option value="6" selected>6턴마다 (기본)</option><option value="10">10턴마다</option></select>
+<div class="wrap" style="margin:8px 0 0"><button id="memory-export-md" type="button">요약 내보내기 (.md)</button><button id="memory-export-json" type="button">전체 백업 내보내기 (JSON)</button><label class="pick" id="memory-backup-label">전체 백업 불러오기 (JSON)<input type="file" id="memory-backup-file" accept="application/json,.json"></label></div>
+<p id="memory-queue-info" class="sub">오프라인 저장 큐 0건</p>
+<button id="memory-queue-retry" type="button" hidden>저장 큐 다시 보내기</button>
+<p id="memory-sync-msg" class="status" role="status"></p>
+<p class="sub">기억 파일은 내 Google 드라이브에만 저장돼요. 무료 API 열쇠 사용 시 입력 내용이 Google 제품 개선에 활용될 수 있어요.</p>
+</div>
+
+<div id="model-panel" class="conn-card">
+<div class="conn-card-head"><span class="conn-tag">모델</span><h3>응답 모드 · 모델 선택</h3></div>
+<label for="model-chat-select">1:1 대화 모델</label>
+<select id="model-chat-select"><option value="lite">빠름 (Flash-Lite)</option><option value="low" selected>표준 · 기본 (Hydrogen LOW)</option><option value="medium">더 똑똑하게 (Hydrogen MEDIUM)</option><option value="xhigh">깊게 생각 (Hydrogen XHIGH)</option></select>
+<label class="row"><input type="checkbox" id="model-separate-toggle">회의는 다른 모델로</label>
+<label for="model-meeting-select">회의 모드 모델</label>
+<select id="model-meeting-select" disabled><option value="lite">빠름 (Flash-Lite)</option><option value="low" selected>표준 · 기본 (Hydrogen LOW)</option><option value="medium">더 똑똑하게 (Hydrogen MEDIUM)</option><option value="xhigh">깊게 생각 (Hydrogen XHIGH)</option></select>
+<p id="model-latency" class="sub" role="status">최근 응답 0ms · 모델 — · 최근 요약 0ms</p>
+<p id="model-free-notice" class="sub">무료 API 열쇠 사용 시 입력 내용이 Google 제품 개선에 활용될 수 있어요. 민감한 개인정보는 주의해 주세요.</p>
+</div>
+
 <div id="gauge-panel" data-level="calm">
 <div class="gauge-head"><b id="gauge-title">사용량</b><span id="gauge-usage">0 / 500 · 앱 추정치</span></div>
 <div class="gauge-track"><i id="gauge-fill" class="gauge-fill"></i></div>
@@ -606,6 +695,7 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 <div id="card-byok" class="conn-card">
 <div class="conn-card-head"><span class="conn-tag">30초</span><h3>내 무료 열쇠로 요금 0원 (30초)</h3></div>
 <a id="gem-key-get" class="conn-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 열쇠 받기 ↗</a>
+<p id="gem-onboarding-tip">처음 들어오시면 [시작하기 →] → 약관 동의 → [API 키 만들기] 순서로 진행해 주세요.</p>
 <div id="key-guide" role="list" aria-label="무료 열쇠 받는 방법 그림 안내">
 <div class="kg-card" role="listitem"><div class="kg-mock"><span class="kg-line w60"></span><span class="kg-line w80"></span><span class="kg-ring"><span class="kg-btn">API 키 만들기</span></span></div><p class="kg-cap">① API 키 만들기</p></div>
 <div class="kg-card" role="listitem"><div class="kg-mock"><span class="kg-line w70"></span><span class="kg-line w90"></span><span class="kg-ring"><span class="kg-btn">키 만들기</span></span></div><p class="kg-cap">② 키 만들기</p></div>
@@ -904,11 +994,26 @@ body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-
 <div id="diag-panel"><div class="between"><h2>환경 진단</h2><button id="diag-refresh">다시 측정</button></div>
 <div class="wrap" style="margin:12px 0"><button class="primary" id="copy-diag">진단 결과 복사</button><span id="copy-status" role="status"></span></div>
 <table><tbody id="metrics"></tbody></table>
+<p id="diag-latency" class="note"></p>
 <h3>진단 텍스트</h3><pre id="diag-text"></pre>
 </div><hr><div class="between"><h2>진단 로그</h2><button id="diag-log-clear">비우기</button></div><pre id="diag-log"></pre>
 
 </section>
 </aside>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<section id="docking-screen" hidden role="dialog" aria-modal="true" aria-labelledby="dock-title">
+<div id="dock-stage">
+<div class="dock-door left" aria-hidden="true"></div>
+<div class="dock-door right" aria-hidden="true"></div>
+<div id="dock-sign" aria-hidden="true"><span>STUDIO</span><b>Talk on AIr 스튜디오</b></div>
+<div id="dock-room">
+<div class="dock-head"><h2 id="dock-title">스튜디오 문이 열리고 있어요</h2><span class="dock-count" id="dock-count">도킹 0/0</span></div>
+<p id="dock-sub">AI들이 한 명씩 입장해 도킹하는 중 · 예상 10~30초</p>
+<div id="dock-cards" role="list" aria-label="도킹 중인 AI"></div>
+<div class="dock-foot"><p id="dock-note" role="status"></p><button id="dock-skip" type="button" class="primary">건너뛰기 (기본 기억으로 시작)</button></div>
+</div>
+</div>
+</section>
 <div id="tutorial" hidden>
 <div class="tut-hole" id="tutHole" aria-hidden="true"></div>
 <div class="tut-ring" id="tutRing" aria-hidden="true"></div>
@@ -1002,7 +1107,7 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.9.4-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.9.5-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 window.__talkOnAir=window.__tabDesk;
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
@@ -1016,6 +1121,15 @@ var GEM_URL=GEM_BASE+GEM_MODEL+':generateContent';
 var GEM_TEST_MODEL='gemini-3.5-flash-lite';
 var GEM_TEST_URL=GEM_BASE+GEM_TEST_MODEL+':generateContent';
 var CHAT_THINK_EXTRA=400, MEETING_THINK_EXTRA=400;
+/* === v0.9.5 모델 선택 · 공용 기억 상태 === */
+var MODEL_PRESETS=[
+ {id:'lite',label:'빠름 (Flash-Lite)',model:'gemini-3.5-flash-lite',think:false,level:''},
+ {id:'low',label:'표준 · 기본 (Hydrogen LOW)',model:'gemini-4-hydrogen',think:true,level:'LOW'},
+ {id:'medium',label:'더 똑똑하게 (Hydrogen MEDIUM)',model:'gemini-4-hydrogen',think:true,level:'MEDIUM'},
+ {id:'xhigh',label:'깊게 생각 (Hydrogen XHIGH)',model:'gemini-4-hydrogen',think:true,level:'XHIGH'}
+];
+var chatModelId='low', meetingModelId='low', modelSeparate=false;
+var lastSummaryMs=0, lastSummaryTokens=0, lastSummaryModel='', lastSummaryStatus='', lastSummaryRan=false;
 var GEM_KEY_STORE='talkOnAir.gemKey.v1', USAGE_STORE='talkOnAir.usage.v1', ENT_STORE='talkOnAir.entitlement.v1';
 var BYOK_DAILY_LIMIT=500, BYOK_TIMEOUT=20000;
 function laDateKey(d){
@@ -1272,19 +1386,28 @@ function aiPost(url,headers,bodyObj,done,timeoutMs){
   },function(){fail('network');}).then(null,function(){fail('network');});
  }catch(e){fail('network');}
 }
+function modelPresetExists(id){var i;for(i=0;i<MODEL_PRESETS.length;i++){if(MODEL_PRESETS[i].id===id){return true;}}return false;}
+function modelPresetById(id){var i;for(i=0;i<MODEL_PRESETS.length;i++){if(MODEL_PRESETS[i].id===id){return MODEL_PRESETS[i];}}return MODEL_PRESETS[1];}
+function activeModelPreset(kind){var id=(kind==='meeting'&&modelSeparate)?meetingModelId:chatModelId;return modelPresetById(id);}
+function gemChainFor(preset){
+ var out=[{model:preset.model,think:!!preset.think,level:preset.think?(preset.level||GEM_THINK_LEVEL):''}],i,m;
+ for(i=0;i<GEM_MODEL_CHAIN.length;i++){m=GEM_MODEL_CHAIN[i];if(m.model!==preset.model){out.push({model:m.model,think:!!m.think,level:m.think?GEM_THINK_LEVEL:''});}}
+ return out;
+}
 function gemChainBody(step,base){
  var g={maxOutputTokens:base.maxOutputTokens+(step.think?base.thinkExtra:0)},body={contents:base.contents};
  if(base.systemInstruction){body.systemInstruction=base.systemInstruction;}
- if(step.think){g.thinkingConfig={thinkingLevel:GEM_THINK_LEVEL};}
+ if(step.think){g.thinkingConfig={thinkingLevel:(step.level||GEM_THINK_LEVEL)};}
  body.generationConfig=g;
  return body;
 }
-function gemChainPost(headers,base,done,timeoutMs){
- var i=0,chain=GEM_MODEL_CHAIN;
+function gemChainPost(headers,base,done,timeoutMs,kind){
+ var i=0,chain=Array.isArray(base.chain)?base.chain:gemChainFor(activeModelPreset(kind||'chat'));
  function attempt(){
   var step=chain[i],t0=Date.now();
   aiPost(GEM_BASE+step.model+':generateContent',headers,gemChainBody(step,base),function(r){
-   lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;
+   if(base.track!==false){lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;}else{lastSummaryModel=step.model;}
+   updateModelLatencyUi();
    if(r&&r.ok&&r.data){done(r);return;}
    var code=geminiErrorCode(r),st=Number(r&&r.status)||0,more=(i<chain.length-1),info=gemErrInfo(r),msg=String(info&&info.msg||'');
    var modelish=(code==='model')||(st===400&&/model|thinking|thinkingConfig|thinkingLevel|Unknown name/i.test(msg));
@@ -1496,6 +1619,8 @@ function applyPingFeatures(data){
  quickHint();msRender();
 el('relay-key-clear').hidden=!msRelayReady;
 if(msRelayReady){keyClearArmed=false;put('relay-key-clear','열쇠 지우기');}
+if(data.memory===true||pingSupportsMemory(data.version)){memBridgeMode='ready';if(memQueue.length&&!dock.open){retryMemoryQueue();}}else{memBridgeMode='old';}
+updateMemorySyncUi();
 }
 var keyBusy=false,keyClearArmed=false,keyClearTimer;
 function revealKey(open){
@@ -1759,7 +1884,7 @@ REPLY_PROVIDERS.byok=function(text,rules,ctx,done){
    var ecode=geminiErrorCode(r);
    log('내 열쇠 대화 실패 · '+ecode+' · '+gemErrLog(r));
    fallback(ecode,gemErrText(r,ecode));pumpReplies();
-  },BYOK_TIMEOUT);
+  },BYOK_TIMEOUT,'chat');
 };
 REPLY_PROVIDERS.proxy=function(text,rules,ctx,done){
  var source=String(text==null?'':text),cur=msLine(source),gen=epoch,token=entitlementToken();
@@ -1909,6 +2034,8 @@ on('gem-key-save',function(){
    chatMode='byok';saveSettings();applyChatMode();
    log('무료 열쇠 저장됨');
    if(tut.open&&!tut.done&&tut.step===4){tutSetStep(5,true);}
+   if(tut.open&&!tut.done){dockPending=true;}
+   else if(dockAutoAllowed()&&!dock.open){startDocking({source:'key',auto:true});}
    return;
   }
   var code=geminiErrorCode(r);
@@ -2351,6 +2478,7 @@ function addChat(kind,name,text,status){
  if(chatLog.length>CHAT_MAX){chatLog=chatLog.slice(chatLog.length-CHAT_MAX);}
  saveChatLog();renderChat();
  if(e.kind==='ai'&&!chatOpen){chatUnread=true;updateChatDot();}
+ if(e.kind==='ai'){memOnAiReply(e);}
  return e.id;
 }
 function updateChatEntry(id,status){
@@ -2462,6 +2590,7 @@ var meetingActive=false, meetingEndAt=0, meetingMinutes=10, meetingTopic='', mee
 var meetingTimer=null, meetingGap=null, meetingBusy=false, meetingGen=0, meetingSpeaker=0, meetingPendingUser='', meetingLastUser='', meetingGapMs=MEETING_GAP_LIVE_MS;
 var meetingView='grid', meetingPin='', meetingSpeaking='', meetingSubText='';
 var meetingLastIdx=-1, meetingLastLine='';
+var meetingTranscript=[];
 var meetingBox={left:0,width:0,land:false};
 function meetingSubRender(){
  var sb=el('meeting-sub');if(!sb){return;}
@@ -2629,7 +2758,7 @@ function startMeeting(){
  meetingTopic=topic;
  meetingGen++;
  meetingActive=true;meetingEndAt=Date.now()+meetingMinutes*60000;meetingTurns=0;meetingBusy=false;meetingSpeaker=0;meetingPendingUser='';meetingLastUser='';meetingSubText='';
- meetingLastIdx=-1;meetingLastLine='';
+ meetingLastIdx=-1;meetingLastLine='';meetingTranscript=[];
  meetingView='grid';meetingPin=ch;meetingSpeaking='';
  closeMeetingSheet();
  clearInterval(meetingTimer);meetingTimer=setInterval(meetingTick,250);
@@ -2731,6 +2860,8 @@ function meetingDeliver(idx,text,status,noBump){
  if(!meetingActive||!clean){meetingBusy=false;return;}
  meetingTurns++;
  meetingLastIdx=idx;meetingLastLine=clean;
+ meetingTranscript.push({name:name,text:clean});
+ if(meetingTranscript.length>40){meetingTranscript=meetingTranscript.slice(-40);}
  addChat('ai',name,clean,status);
  if(!noBump){bumpUsage();renderConnUi();}
  log('회의'+(status.indexOf('데모')>=0?' 데모':'')+' · '+name+' · '+clean);
@@ -2800,7 +2931,7 @@ function meetingNextTurn(){
      if(t){meetingDeliver(idx,t,'회의');return;}
     }
     meetingBusy=false;meetingFail(geminiErrorCode(r),gemErrText(r,geminiErrorCode(r)));
-   },BYOK_TIMEOUT);
+   },BYOK_TIMEOUT,'meeting');
   return;
  }
  if(prov==='proxy'){
@@ -2841,6 +2972,7 @@ function stopMeeting(reason){
  meetingRender();renderMeetingGrid();syncLogo();live();
  flash(summary);
  log('회의 종료 · '+meetingTurns+'턴 · '+reason);
+ scheduleMeetingSummary(reason);
  return summary;
 }
 on('meeting-btn',function(){if(meetingActive){stopMeeting('user');}else{openMeetingSheet();}});
@@ -2894,7 +3026,7 @@ function pollNow(){
  });
 }
 document.addEventListener('visibilitychange',function(){schedulePoll(100);});
-window.addEventListener('online',function(){schedulePoll(100);});
+window.addEventListener('online',function(){schedulePoll(100);retryMemoryQueue();});
 on('bridge-poll-now',pollNow);
 on('bridge-ping',function(){
  if(!/^https:\/\//i.test(bridgeUrl)){put('bridge-status','브릿지 주소를 https:// 로 시작하게 넣어 주세요');return;}
@@ -3037,7 +3169,15 @@ on('btn-listen',function(){
  listenStartRec();
 });
 window.__talkOnAir.getListen=function(){return {state:listenState,final:listenFinal,interim:listenInterim,text:listenText(),restarts:listenRestarts,got:listenGotResult,silenceMs:listenSilenceMs,startWaitMs:listenStartWaitMs,maxMs:listenMaxMs};};
-window.__talkOnAir.getModelInfo=function(){return {model:GEM_MODEL,think:GEM_THINK_LEVEL,chain:GEM_MODEL_CHAIN,testModel:GEM_TEST_MODEL,url:GEM_URL,testUrl:GEM_TEST_URL,lastMs:lastAiLatencyMs,lastModel:lastAiModel,chatMax:400+CHAT_THINK_EXTRA,meetingMax:MEETING_MAX_TOKENS+MEETING_THINK_EXTRA};};
+window.__talkOnAir.getModelInfo=function(){
+ var cp=activeModelPreset('chat'),mp=activeModelPreset('meeting');
+ return {model:GEM_MODEL,think:GEM_THINK_LEVEL,chain:GEM_MODEL_CHAIN,testModel:GEM_TEST_MODEL,url:GEM_URL,testUrl:GEM_TEST_URL,
+  lastMs:lastAiLatencyMs,lastModel:lastAiModel,chatMax:400+(cp.think?CHAT_THINK_EXTRA:0),meetingMax:MEETING_MAX_TOKENS+(mp.think?MEETING_THINK_EXTRA:0),
+  lastSummaryMs:lastSummaryMs,lastSummaryTokens:lastSummaryTokens,lastSummaryModel:lastSummaryModel,
+  chatModel:chatModelId,meetingModel:meetingModelId,separate:modelSeparate,
+  presets:MODEL_PRESETS.map(function(p2){return {id:p2.id,label:p2.label,model:p2.model,think:p2.think,level:p2.level};}),
+  chatChain:gemChainFor(cp),meetingChain:gemChainFor(mp)};
+};
 window.__talkOnAir.setListenTiming=function(o){
  o=o||{};
  var n=Number(o.silence);if(isFinite(n)&&n>=10&&n<=10000){listenSilenceMs=n;}
@@ -3254,7 +3394,8 @@ function getSettings(){
   voices:charVoice.map(voiceCopy),routeKeys:routeKeys.slice(),pollSec:pollSec,senderLabel:senderLabel,bridgeUrl:bridgeUrl,bridgeToken:bridgeToken,
   greetings:greetings.slice(),alarms:alarms.map(function(a){return {time:a.time,text:a.text};}),checkPeriods:checkPeriods.slice(),replyRules:replyRules.map(copyReplyRule),
   chatMode:chatMode,advancedBridgeOn:advancedBridgeOn,slotOn:slotOn.slice(),relayOn:el('relay-toggle').checked,autoMedia:el('ms-auto-check').checked,defaultSpeech:el('default-speech-toggle').checked,captionOn:el('caption-toggle').checked,motionOn:el('photo-motion-toggle').checked,
-  roles:aiRole.slice(),memories:aiMemory.slice(),idleSlideSec:idleSlideSec};
+  roles:aiRole.slice(),memories:aiMemory.slice(),idleSlideSec:idleSlideSec,
+  chatModel:chatModelId,meetingModel:meetingModelId,modelSeparate:modelSeparate,memoryDetail:memoryDetail,memoryAutoLog:memoryAutoLog,memoryTurnInterval:memoryTurnInterval};
 }
 function cleanName(value,i){
  return String(value).replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ').slice(0,12)||['A','B','C','D','E','F','G'][i];
@@ -3302,9 +3443,15 @@ if(typeof s.motionOn==='boolean'){el('photo-motion-toggle').checked=s.motionOn;}
  if(Array.isArray(s.roles)){for(i=0;i<chars.length;i++){aiRole[i]=cleanRole(i<s.roles.length?s.roles[i]:'');}}
  if(Array.isArray(s.memories)){for(i=0;i<chars.length;i++){aiMemory[i]=cleanMemory(i<s.memories.length?s.memories[i]:'');}}
  if(s.idleSlideSec!==undefined&&s.idleSlideSec!==null){idleSlideSec=allowedSlideSec(s.idleSlideSec);}
+ if(typeof s.chatModel==='string'&&modelPresetExists(s.chatModel)){chatModelId=s.chatModel;}
+ if(typeof s.meetingModel==='string'&&modelPresetExists(s.meetingModel)){meetingModelId=s.meetingModel;}
+ if(typeof s.modelSeparate==='boolean'){modelSeparate=s.modelSeparate;}
+ if(s.memoryDetail==='simple'||s.memoryDetail==='standard'||s.memoryDetail==='detail'){memoryDetail=s.memoryDetail;}
+ if(typeof s.memoryAutoLog==='boolean'){memoryAutoLog=s.memoryAutoLog;}
+ var mti=Number(s.memoryTurnInterval);if(mti===3||mti===6||mti===10){memoryTurnInterval=mti;}
  applyPhotoMotion();
  document.body.setAttribute('data-caption',el('caption-toggle').checked?'on':'off');
- applyChatMode();renderAiProfile();renderPhotoThumbs();msRender();
+ applyChatMode();renderAiProfile();renderPhotoThumbs();msRender();updateMemorySyncUi();
  if(ready){msTimerStart(1500);}
 }
 function readLocalSettings(){
@@ -3343,7 +3490,7 @@ el('name-input').addEventListener('keydown',function(e){
 on('settings-export',function(){
  var s=getSettings(),data={app:'desk-clock',version:1,exportedAt:new Date().toISOString(),
   names:s.names,theme:s.theme,mode:s.mode,fit:s.fit,autoblink:s.autoblink,
-  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules,chatMode:s.chatMode,advancedBridgeOn:s.advancedBridgeOn,slotOn:s.slotOn,relayOn:s.relayOn,autoMedia:s.autoMedia,defaultSpeech:s.defaultSpeech,captionOn:s.captionOn,motionOn:s.motionOn,roles:s.roles,memories:s.memories,idleSlideSec:s.idleSlideSec};
+  voices:s.voices,routeKeys:s.routeKeys,senderLabel:s.senderLabel,pollSec:s.pollSec,greetings:s.greetings,alarms:s.alarms,checkPeriods:s.checkPeriods,replyRules:s.replyRules,chatMode:s.chatMode,advancedBridgeOn:s.advancedBridgeOn,slotOn:s.slotOn,relayOn:s.relayOn,autoMedia:s.autoMedia,defaultSpeech:s.defaultSpeech,captionOn:s.captionOn,motionOn:s.motionOn,roles:s.roles,memories:s.memories,idleSlideSec:s.idleSlideSec,chatModel:s.chatModel,meetingModel:s.meetingModel,modelSeparate:s.modelSeparate,memoryDetail:s.memoryDetail,memoryAutoLog:s.memoryAutoLog,memoryTurnInterval:s.memoryTurnInterval};
  var link=document.createElement('a'),url;
  try{
   url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -4073,7 +4220,7 @@ if(el('ai-memory-file')){
    reader.onerror=function(){put('ai-memory-status','파일을 읽지 못했어요');};
    reader.onload=function(){
     var text=String(reader.result==null?'':reader.result),cut=false;
-    if(text.length>AI_MEMORY_MAX){text=text.slice(0,AI_MEMORY_MAX);cut=true;}
+    if(text.length>AI_MEMORY_MAX){text=text.slice(text.length-AI_MEMORY_MAX);cut=true;}
     el('ai-memory-input').value=text;
     saveAiProfile(cut?'3,000자까지만 넣었어요':'파일을 불러왔어요');
     renderAiProfile();
@@ -4098,6 +4245,621 @@ window.__tabDesk.setAiProfile=function(role,memory){
  aiRole[i]=cleanRole(role);aiMemory[i]=cleanMemory(memory);
  saveSettings();renderAiProfile();
  return {character:ch,role:aiRole[i],memory:aiMemory[i]};
+};
+
+/* === v0.9.5 도킹 로딩 · 공용 기억 파일 동기화 · 대화 요약 === */
+var DOCK_SEEN_KEY='talkOnAir.dockSeen.v1', MEM_QUEUE_KEY='talkOnAir.memoryQueue.v1', MEM_LOCAL_KEY='talkOnAir.memoryLocal.v1', MEM_SYNC_KEY='talkOnAir.memorySync.v1';
+var SUMMARY_MAX=400, SUMMARY_THINK_EXTRA=400, SUMMARY_TIMEOUT=25000;
+var SUMMARY_SPECS={
+ simple:{label:'간단 (3줄)',prompt:'아래 대화를 기억용으로 3줄 이내로 아주 짧게 정리하세요. 각 줄은 "- 항목: 내용" 형식으로 ① 최근 한 일 ② 진행 중인 일 ③ 결정·할 일 순서로 쓰세요.'},
+ standard:{label:'표준 (5~8줄)',prompt:'아래 대화를 기억용으로 5~8줄로 정리하세요. 각 줄은 "- 항목: 내용" 형식으로 다음 6개 항목을 순서대로 쓰세요.\n- 성격·말투: (내용)\n- 최근 한 일: (내용)\n- 진행 중인 일: (내용)\n- 사용자와의 관계·호칭: (내용)\n- 자주 쓰는 표현: (내용)\n- 최근 대화 결정·할 일: (내용)\n대화에 없는 사실은 지어내지 말고, 모르면 "아직 없음"이라고 쓰세요.'},
+ detail:{label:'자세히 (표 + 정리)',prompt:'아래 대화를 기억용으로 자세히 정리하세요. 마크다운 표 하나로 쓰세요.\n| 항목 | 내용 |\n|---|---|\n| 성격·말투 | (내용) |\n| 최근 한 일 | (내용) |\n| 진행 중인 일 | (내용) |\n| 사용자와의 관계·호칭 | (내용) |\n| 자주 쓰는 표현 | (내용) |\n| 최근 대화 결정·할 일 | (내용) |\n표 아래에 "- 메모: (한 줄)" 을 더하세요. 대화에 없는 사실은 지어내지 마세요.'}
+};
+var memoryDetail='standard', memoryAutoLog=true, memoryTurnInterval=6;
+var memBridgeMode='unknown';
+var memQueue=[], memLocalLog=[], memTurnCount=[], memLastChatSeq=[];
+var memSync={lastInitAt:0,lastReadAt:0,lastAppendAt:0,files:{}};
+var memSummaryBusy=false, memLoaded=false;
+var DOCK_BUBBLES=['안녕! 오늘도 같이 있어요.','기억 파일 찾아볼게요!','스튜디오 문 열려요~','준비 완료, 들어갈게요.','반가워요, 잘 부탁해요!','오늘은 뭐 할까요?','잠깐만, 금방 갈게요!'];
+var dock={open:false,gen:0,auto:false,source:'',startedAt:0,finished:false,bridgeMode:'',note:'',cards:[],timers:[]};
+var dockPending=false, toastTimer=null;
+(function(){var i;for(i=0;i<chars.length;i++){memTurnCount.push(0);memLastChatSeq.push(0);}})();
+function memStorageGet(key,fb){try{var raw=localStorage.getItem(key);return raw?JSON.parse(raw):fb;}catch(e){return fb;}}
+function memStorageSet(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+function memSaveSync(){
+ memStorageSet(MEM_SYNC_KEY,{lastInitAt:memSync.lastInitAt,lastReadAt:memSync.lastReadAt,lastAppendAt:memSync.lastAppendAt,files:memSync.files,lastSummaryMs:lastSummaryMs,lastSummaryTokens:lastSummaryTokens,lastSummaryModel:lastSummaryModel,lastSummaryStatus:lastSummaryStatus});
+}
+function memSaveQueue(){memStorageSet(MEM_QUEUE_KEY,memQueue.slice(-30));}
+function memLoadState(){
+ if(memLoaded){return;}
+ memLoaded=true;
+ var q=memStorageGet(MEM_QUEUE_KEY,[]);
+ memQueue=Array.isArray(q)?q.filter(function(x){return x&&typeof x.name==='string'&&typeof x.text==='string';}):[];
+ var l=memStorageGet(MEM_LOCAL_KEY,[]);
+ memLocalLog=Array.isArray(l)?l:[];
+ var o=memStorageGet(MEM_SYNC_KEY,null);
+ if(o&&typeof o==='object'){
+  memSync.lastInitAt=Number(o.lastInitAt)||0;memSync.lastReadAt=Number(o.lastReadAt)||0;memSync.lastAppendAt=Number(o.lastAppendAt)||0;
+  memSync.files=(o.files&&typeof o.files==='object')?o.files:{};
+  lastSummaryMs=Number(o.lastSummaryMs)||0;lastSummaryTokens=Number(o.lastSummaryTokens)||0;
+  lastSummaryModel=typeof o.lastSummaryModel==='string'?o.lastSummaryModel:'';
+  lastSummaryStatus=typeof o.lastSummaryStatus==='string'?o.lastSummaryStatus:'';
+ }
+}
+function bridgeReady(){return /^https:\/\//i.test(String(bridgeUrl||'').trim())&&!!String(bridgeToken||'').trim();}
+function memoryApiInit(namesList,cb){bridgePost({action:'memory_init',token:bridgeToken,names:namesList},cb,15000);}
+function memoryApiRead(name,cb){bridgePost({action:'memory_read',token:bridgeToken,name:name},cb,15000);}
+function memoryApiAppend(name,text,logText,appendLog,cb){bridgePost({action:'memory_append',token:bridgeToken,name:name,text:text,logText:logText||'',appendLog:appendLog!==false},cb,20000);}
+function pingSupportsMemory(v){var m=/^v(\d+)\.(\d+)/.exec(String(v||''));if(!m){return false;}return Number(m[1])>0||Number(m[2])>=6;}
+function showToast(text,ms){
+ var t=el('toast');if(!t||!text){return;}
+ t.textContent=text;t.hidden=false;clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.hidden=true;},(typeof ms==='number'&&ms>0)?ms:4200);
+}
+function memCleanRaw(v){return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').replace(/^\s+|\s+$/g,'');}
+function memLatestCut(text){var s2=memCleanRaw(text);if(s2.length<=AI_MEMORY_MAX){return {text:s2,cut:false,total:s2.length};}return {text:s2.slice(s2.length-AI_MEMORY_MAX),cut:true,total:s2.length};}
+function memHasContent(text){
+ var lines=String(text||'').split(/\n/),i,l,v;
+ for(i=0;i<lines.length;i++){
+  l=lines[i].replace(/^\s+|\s+$/g,'');
+  if(!l||/^#/.test(l)){continue;}
+  v=l.replace(/^[-*]\s*/,'').replace(/^[^:：]{1,24}[:：]\s*/,'').replace(/\s+/g,'');
+  if(v){return true;}
+ }
+ return false;
+}
+function memFmtNum(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function memIndexByName(name){var i;for(i=0;i<chars.length;i++){if(names[i]===name){return i;}}return -1;}
+
+/* --- 도킹 로딩 화면 --- */
+function dockTeamIndices(){var out=[],i;for(i=0;i<chars.length;i++){if(slotOn[i]){out.push(i);}}if(!out.length){out.push(0);}return out;}
+function dockSig(){var a=[],i;for(i=0;i<chars.length;i++){if(slotOn[i]){a.push(chars[i]+':'+names[i]);}}return a.join('|');}
+function dockAutoAllowed(){try{return localStorage.getItem(DOCK_SEEN_KEY)!==dockSig();}catch(e){return true;}}
+function markDockSeen(){try{localStorage.setItem(DOCK_SEEN_KEY,dockSig());}catch(e){}}
+function dockStepText(step){
+ if(step==='searching'){return '기억 파일 찾는 중…';}
+ if(step==='loading'){return '기억 불러오는 중…';}
+ if(step==='done'){return '도킹 완료';}
+ if(step==='skipped'){return '건너뜀';}
+ return '오프라인 폴백';
+}
+function dockRemainCount(){var n=0,i;for(i=0;i<dock.cards.length;i++){if(dock.cards[i].step==='searching'||dock.cards[i].step==='loading'){n++;}}return n;}
+function dockClearTimers(){dock.timers.forEach(function(id){clearTimeout(id);});dock.timers=[];}
+function dockBuildDom(){
+ var box=el('dock-cards'),i,c,card,top,av,txt,nm,rm,st,ch2,bb;
+ box.textContent='';
+ for(i=0;i<dock.cards.length;i++){
+  c=dock.cards[i];
+  card=document.createElement('div');card.className='dock-card';card.setAttribute('role','listitem');card.setAttribute('data-c',c.char);card.setAttribute('data-step',c.step);
+  card.style.setProperty('--d',(420+i*140)+'ms');
+  top=document.createElement('div');top.className='dock-top';
+  av=document.createElement('div');av.className='dock-avatar';av.setAttribute('aria-hidden','true');av.textContent=c.mono;top.appendChild(av);
+  txt=document.createElement('div');txt.className='dock-txt';
+  nm=document.createElement('b');nm.className='dock-name';nm.textContent=c.name;txt.appendChild(nm);
+  rm=document.createElement('span');rm.className='dock-remain';rm.textContent='남은 항목 '+dock.cards.length;txt.appendChild(rm);
+  top.appendChild(txt);card.appendChild(top);
+  st=document.createElement('div');st.className='dock-step';st.setAttribute('role','status');st.textContent=dockStepText(c.step);card.appendChild(st);
+  ch2=document.createElement('div');ch2.className='dock-chars';ch2.textContent='';card.appendChild(ch2);
+  bb=document.createElement('div');bb.className='dock-bubble';bb.textContent=c.bubble;card.appendChild(bb);
+  c.el=card;c.stepEl=st;c.remainEl=rm;c.charsEl=ch2;
+  box.appendChild(card);
+ }
+}
+function dockPaint(){
+ var remain=dockRemainCount(),i,c,txt;
+ put('dock-count','도킹 '+(dock.cards.length-remain)+'/'+dock.cards.length);
+ for(i=0;i<dock.cards.length;i++){
+  c=dock.cards[i];
+  if(!c.el){continue;}
+  c.el.setAttribute('data-step',c.step);
+  c.el.setAttribute('data-remain',String(remain));
+  c.stepEl.textContent=dockStepText(c.step);
+  c.remainEl.textContent='남은 항목 '+remain;
+  if(c.step==='done'&&c.chars>0){txt=c.cut?'3,000자 · 최신 부분만':memFmtNum(c.chars)+'자';}
+  else if(c.step==='done'&&c.empty){txt='아직 기록 없음';}
+  else if(c.step==='skipped'){txt='이미 적은 기억은 그대로';}
+  else if(c.step==='offline'){txt='기본 기억으로 시작';}
+  else{txt='';}
+  c.charsEl.textContent=txt;
+ }
+ if(dock.note){put('dock-note',dock.note);}
+}
+function dockOffline(gen,msg){
+ if(gen!==dock.gen||!dock.open){return;}
+ dock.bridgeMode=(dock.bridgeMode==='old'||memBridgeMode==='old')?'old':'none';
+ dock.note=msg||'브릿지 미연결/구버전 — 수동 모드로 동작';
+ put('dock-note',dock.note);
+ var i;
+ for(i=0;i<dock.cards.length;i++){
+  (function(c,idx){
+   var t=setTimeout(function(){
+    if(gen!==dock.gen||!dock.open){return;}
+    c.step='offline';dockPaint();
+   },620+idx*130);
+   dock.timers.push(t);
+  })(dock.cards[i],i);
+ }
+ var end=setTimeout(function(){
+  if(gen!==dock.gen||!dock.open){return;}
+  dock.finished=true;dockPaint();markDockSeen();
+  log('도킹 · 오프라인 폴백 · 수동 모드');
+  if(dock.auto){
+   var t=setTimeout(function(){
+    if(gen!==dock.gen||!dock.open){return;}
+    closeDocking();
+    showToast('기본 기억으로 시작해요 · 기억 파일은 설정 → 대화에서 연결할 수 있어요');
+   },700);
+   dock.timers.push(t);
+  }
+ },620+(dock.cards.length-1)*130+500);
+ dock.timers.push(end);
+}
+function dockApplyRead(c,data){
+ if(!data||data.ok!==true){c.step='offline';return;}
+ var content=typeof data.content==='string'?data.content:'';
+ c.fileId=typeof data.fileId==='string'?data.fileId:'';
+ c.total=content.length;
+ if(c.fileId){memSync.files[c.name]={fileId:c.fileId,chars:c.total,modifiedTime:data.modifiedTime||''};}
+ memSync.lastReadAt=Date.now();
+ if(!memHasContent(content)){c.step='done';c.empty=true;c.chars=0;return;}
+ var cur=aiMemory[c.idx]||'';
+ if(dock.source!=='refresh'&&cur.replace(/\s+/g,'').length>0){c.step='skipped';c.chars=cur.length;return;}
+ var cut=memLatestCut(content);
+ aiMemory[c.idx]=cut.text;c.chars=cut.text.length;c.cut=cut.cut;c.step='done';
+ if(chars.indexOf(ch)===c.idx){renderAiProfile();}
+ saveSettings();
+}
+function dockReadNext(gen,k){
+ if(gen!==dock.gen||!dock.open){return;}
+ if(k>=dock.cards.length){dockComplete(gen);return;}
+ var c=dock.cards[k],t0=Date.now();
+ c.step='loading';dockPaint();
+ memoryApiRead(c.name,function(data){
+  if(gen!==dock.gen||!dock.open){return;}
+  var wait=Math.max(0,220-(Date.now()-t0));
+  var t=setTimeout(function(){
+   if(gen!==dock.gen||!dock.open){return;}
+   dockApplyRead(c,data);
+   dockPaint();
+   dockReadNext(gen,k+1);
+  },wait);
+  dock.timers.push(t);
+ });
+}
+function dockComplete(gen){
+ if(gen!==dock.gen||!dock.open){return;}
+ dock.finished=true;dockPaint();
+ var i,c,parts=[],sk=0,msg='';
+ for(i=0;i<dock.cards.length;i++){
+  c=dock.cards[i];
+  if(c.step==='done'&&c.chars>0){parts.push(c.name+' '+memFmtNum(c.chars)+'자'+(c.cut?' (최신 부분만)':''));}
+  if(c.step==='skipped'){sk++;}
+ }
+ if(parts.length){msg='기억 불러왔어요 · '+parts.join(' · ');}
+ else if(sk){msg='기억은 이미 적혀 있어 그대로 둘게요 · '+sk+'명';}
+ else{msg='기억 파일에 아직 적힌 내용이 없어요 · 대화하면 차곡차곡 쌓여요';}
+ dock.note=msg;put('dock-note',msg);
+ markDockSeen();memSaveSync();updateMemorySyncUi();renderModelUi();
+ log('도킹 완료 · '+msg+' · '+(Date.now()-dock.startedAt)+'ms');
+ var t=setTimeout(function(){
+  if(gen!==dock.gen||!dock.open){return;}
+  closeDocking();showToast(msg);
+ },dock.auto?1200:1600);
+ dock.timers.push(t);
+}
+function closeDocking(){
+ dockClearTimers();
+ dock.open=false;dock.gen++;
+ el('docking-screen').hidden=true;
+ var stg=el('dock-stage');if(stg){stg.classList.remove('dock-open');}
+}
+function skipDocking(){
+ if(!dock.open){return;}
+ markDockSeen();closeDocking();
+ log('도킹 건너뛰기 · 기본 기억으로 시작');
+ showToast('기본 기억으로 시작해요');
+}
+function startDocking(opts){
+ opts=opts||{};
+ if(dock.open){return;}
+ memLoadState();
+ var team=dockTeamIndices(),i,idx,gen=++dock.gen;
+ dock.open=true;dock.finished=false;
+ dock.auto=opts.auto!==false&&opts.source!=='manual'&&opts.source!=='refresh';
+ dock.source=opts.source||'manual';dock.startedAt=Date.now();dock.note='';dock.bridgeMode='';
+ dockClearTimers();
+ dock.cards=[];
+ for(i=0;i<team.length;i++){
+  idx=team[i];
+  dock.cards.push({idx:idx,char:chars[idx],name:names[idx]||chars[idx].toUpperCase(),mono:String(names[idx]||chars[idx].toUpperCase()).charAt(0),step:'searching',chars:0,cut:false,total:0,empty:false,fileId:'',bubble:DOCK_BUBBLES[i%DOCK_BUBBLES.length],el:null,stepEl:null,remainEl:null,charsEl:null});
+ }
+ put('dock-note','');
+ dockBuildDom();
+ var stage=el('dock-stage');
+ stage.classList.remove('dock-open');
+ el('docking-screen').hidden=false;
+ dockPaint();
+ try{void stage.offsetWidth;}catch(ignore){}
+ function openDoor(){if(gen===dock.gen&&dock.open){stage.classList.add('dock-open');}}
+ if(window.requestAnimationFrame){window.requestAnimationFrame(function(){setTimeout(openDoor,30);});}else{setTimeout(openDoor,30);}
+ log('도킹 시작 · '+dock.cards.length+'명 · '+(bridgeReady()?'연결':'수동 모드')+' · '+dock.source);
+ if(bridgeReady()){
+  var namesList=dock.cards.map(function(c){return c.name;});
+  dock.bridgeMode='connecting';
+  memoryApiInit(namesList,function(data){
+   if(gen!==dock.gen||!dock.open){return;}
+   if(data&&data.ok===true){
+    memBridgeMode='ready';dock.bridgeMode='ready';
+    if(Array.isArray(data.created)&&data.created.length){dock.note='새 기억 파일 '+data.created.length+'개를 만들었어요';}
+    memSync.lastInitAt=Date.now();memSaveSync();
+    dockReadNext(gen,0);
+   }else if(data&&data.error==='unknown_action'){
+    memBridgeMode='old';dockOffline(gen,'브릿지 구버전 — 수동 모드로 동작');
+   }else{
+    dockOffline(gen,'기억 연결 실패 — 수동 모드로 동작');
+   }
+  });
+ }else{
+  dockOffline(gen,'브릿지 미연결/구버전 — 수동 모드로 동작');
+ }
+}
+
+/* --- 기억 동기화 UI · 오프라인 큐 --- */
+function memoryBridgeModeText(){
+ if(!bridgeReady()){return '기억 파일 연결 전 — 수동 모드로 동작';}
+ if(memBridgeMode==='ready'){return '연결됨';}
+ if(memBridgeMode==='old'){return '기억 파일 연결 구버전 — 수동 모드로 동작';}
+ return '연결 대기 · 도킹을 시작하면 기억 파일을 확인해요';
+}
+function memorySyncStatusText(){
+ var out=[memoryBridgeModeText()],i,cnt=0,f;
+ for(i=0;i<chars.length;i++){f=memSync.files[names[i]];if(f&&f.fileId){cnt++;}}
+ if(cnt){out.push('기억 파일 '+cnt+'개');}
+ if(memSync.lastReadAt){out.push('기억 읽음 '+time(new Date(memSync.lastReadAt)));}
+ if(memSync.lastAppendAt){out.push('기록 저장 '+time(new Date(memSync.lastAppendAt)));}
+ return out.join(' · ');
+}
+function modelLatencyText(){
+ return '최근 응답 '+(lastAiModel?lastAiLatencyMs:0)+'ms · 모델 '+(lastAiModel||'-')+' · 최근 요약 '+(lastSummaryRan?lastSummaryMs:0)+'ms'+(lastSummaryTokens?' · 요약 토큰 '+lastSummaryTokens:'');
+}
+function diagLatencyText(){
+ return '최근 응답 지연: '+(lastAiModel?lastAiLatencyMs+' ms':'—')+' · 사용 모델: '+(lastAiModel||'—')+' · 최근 요약 지연: '+(lastSummaryRan?lastSummaryMs+' ms':'—')+(lastSummaryTokens?' · 요약 토큰 '+lastSummaryTokens:'')+(lastSummaryStatus?' · 요약 상태: '+lastSummaryStatus:'');
+}
+function updateModelLatencyUi(){
+ if(el('model-latency')){put('model-latency',modelLatencyText());}
+ if(el('diag-latency')){put('diag-latency',diagLatencyText());}
+}
+function updateMemorySyncUi(){
+ if(!el('memory-sync-status')){return;}
+ put('memory-sync-status',memorySyncStatusText());
+ put('memory-queue-info',memQueue.length?('오프라인 저장 큐 '+memQueue.length+'건'):'오프라인 저장 큐 0건');
+ el('memory-queue-retry').hidden=!(memQueue.length>0);
+ put('model-latency',modelLatencyText());
+ put('diag-latency',diagLatencyText());
+}
+function renderModelUi(){
+ if(el('model-chat-select')){el('model-chat-select').value=chatModelId;}
+ if(el('model-meeting-select')){el('model-meeting-select').value=meetingModelId;el('model-meeting-select').disabled=!modelSeparate;}
+ if(el('model-separate-toggle')){el('model-separate-toggle').checked=modelSeparate;}
+ if(el('memory-detail-select')){el('memory-detail-select').value=memoryDetail;}
+ if(el('memory-autolog-toggle')){el('memory-autolog-toggle').checked=memoryAutoLog;}
+ if(el('memory-turn-select')){el('memory-turn-select').value=String(memoryTurnInterval);}
+ updateMemorySyncUi();
+}
+function memQueueAdd(job){
+ var i,q=null;
+ if(job.id){for(i=0;i<memQueue.length;i++){if(memQueue[i].id===job.id){q=memQueue[i];break;}}}
+ if(!q){
+  job.id=job.id||('mq'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36));
+  job.createdAt=job.createdAt||Date.now();job.tries=job.tries||0;job.lastError=job.lastError||'';
+  memQueue.push(job);if(memQueue.length>30){memQueue=memQueue.slice(-30);}
+  memSaveQueue();
+ }
+ updateMemorySyncUi();
+ return q||job;
+}
+function memRemoveQueue(id){
+ var out=[],i;for(i=0;i<memQueue.length;i++){if(memQueue[i].id!==id){out.push(memQueue[i]);}}
+ memQueue=out;memSaveQueue();
+}
+function commitMemoryJob(job){
+ if(!memoryAutoLog){
+  memLocalLog.push({at:Date.now(),name:job.name,text:job.text});
+  if(memLocalLog.length>20){memLocalLog=memLocalLog.slice(-20);}
+  memStorageSet(MEM_LOCAL_KEY,memLocalLog);
+  lastSummaryStatus='로컬 저장만 (자동 기록 꺼짐)';
+  memSaveSync();updateMemorySyncUi();
+  log('기억 기록 로컬 저장 · '+job.name);
+  return;
+ }
+ if(!bridgeReady()){
+  var q=memQueueAdd(job);lastSummaryStatus='오프라인 큐 저장';
+  memSaveSync();updateMemorySyncUi();
+  log('기억 기록 오프라인 큐 · '+job.name+' · '+q.id);
+  return;
+ }
+ job.tries=(job.tries||0)+1;
+ memoryApiAppend(job.name,job.text,job.logText||'',job.log!==false,function(data){
+  if(data&&data.ok===true){
+   memBridgeMode='ready';
+   if(typeof data.fileId==='string'&&data.fileId){
+    var prev=memSync.files[job.name]||{};
+    memSync.files[job.name]={fileId:data.fileId,chars:typeof data.chars==='number'?data.chars:(prev.chars||0),modifiedTime:data.modifiedTime||prev.modifiedTime||''};
+   }
+   memSync.lastAppendAt=Date.now();lastSummaryStatus='기억 파일에 추가됨';
+   memRemoveQueue(job.id);
+   memSaveSync();updateMemorySyncUi();
+   log('기억 기록 저장 · '+job.name+' · '+job.text.length+'자');
+   return;
+  }
+  if(data&&data.error==='unknown_action'){memBridgeMode='old';}
+  job.lastError=(data&&data.error)||'error';
+  memQueueAdd(job);
+  lastSummaryStatus='저장 실패 → 오프라인 큐';
+  memSaveSync();updateMemorySyncUi();
+  log('기억 기록 실패 → 큐 · '+job.name+' · '+job.lastError);
+ });
+}
+function retryMemoryQueue(){
+ if(!memQueue.length){updateMemorySyncUi();return;}
+ if(!bridgeReady()){put('memory-sync-msg','브릿지 미연결/구버전 — 수동 모드로 동작');updateMemorySyncUi();return;}
+ var list=memQueue.slice(),i=0;
+ function next(){
+  if(i>=list.length){memSaveSync();updateMemorySyncUi();return;}
+  var job=list[i++];
+  job.tries=(job.tries||0)+1;
+  memoryApiAppend(job.name,job.text,job.logText||'',job.log!==false,function(data){
+   if(data&&data.ok===true){
+    memBridgeMode='ready';memRemoveQueue(job.id);memSync.lastAppendAt=Date.now();lastSummaryStatus='큐 전송 완료';
+   }else{
+    if(data&&data.error==='unknown_action'){memBridgeMode='old';}
+    job.lastError=(data&&data.error)||'error';memSaveQueue();
+   }
+   memSaveSync();updateMemorySyncUi();
+   next();
+  });
+ }
+ next();
+}
+
+/* --- 대화 요약 생성 + append --- */
+function extractGemTextRaw(d,max){
+ try{
+  var p2=d.candidates[0].content.parts,t='',i;
+  for(i=0;i<p2.length;i++){if(p2[i]&&!p2[i].thought&&typeof p2[i].text==='string'){t+=p2[i].text;}}
+  t=t.replace(/\r\n?/g,'\n');t=t.split(String.fromCharCode(96,96,96)).join('');t=t.replace(/[ \t]+$/gm,'').replace(/^\s+|\s+$/g,'');
+  return t.slice(0,max||1200);
+ }catch(e){return '';}
+}
+function requestSummary(kind,transcript,topic,cb){
+ memLoadState();
+ var key=readGemKey();
+ if(!key){cb({ok:false,error:'nokey',text:''});return;}
+ if(readUsage().count>=BYOK_DAILY_LIMIT){cb({ok:false,error:'daily',text:''});return;}
+ var spec=SUMMARY_SPECS[memoryDetail]||SUMMARY_SPECS.standard;
+ var sys='당신은 대화 기록 정리 도우미입니다. 한국어로 사실만 간단히 정리하세요. 대화에 없는 내용은 지어내지 마세요. 정리한 내용만 출력하고 코드블록·설명은 넣지 마세요.';
+ var ask='아래는 "Talk on AIr"에서 나눈 '+(kind==='meeting'?('회의'+(topic?' (주제: '+topic+')':'')):'1:1 대화')+' 기록입니다.\n'+spec.prompt+'\n\n---\n'+transcript;
+ var t0=Date.now();
+ gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
+  {systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:ask}]}],maxOutputTokens:SUMMARY_MAX,thinkExtra:SUMMARY_THINK_EXTRA,track:false},
+  function(r){
+   lastSummaryMs=Date.now()-t0;lastSummaryRan=true;memSync.lastSummaryMs=lastSummaryMs;
+   updateModelLatencyUi();
+   if(r&&r.ok&&r.data){
+    var text=extractGemTextRaw(r.data,1200);
+    var um=r.data.usageMetadata;
+    lastSummaryTokens=(um&&typeof um.totalTokenCount==='number')?um.totalTokenCount:0;
+    if(text){cb({ok:true,text:text});return;}
+   }
+   lastSummaryTokens=0;
+   cb({ok:false,error:geminiErrorCode(r),text:''});
+  },SUMMARY_TIMEOUT,'chat');
+}
+function scheduleChatSummary(idx){
+ if(memSummaryBusy){return;}
+ if(!readGemKey()){return;}
+ memLoadState();
+ var lines=[],i,e,seq,lastSeq=memLastChatSeq[idx]||0,aiName=names[idx];
+ for(i=0;i<chatLog.length;i++){
+  e=chatLog[i];if(!e||!e.text){continue;}
+  seq=parseInt(String(e.id||'').slice(1),10)||0;
+  if(seq<=lastSeq){continue;}
+  if(e.kind==='user'||e.name===aiName){lines.push((e.kind==='user'?(senderLabel||'대표'):e.name)+': '+e.text);}
+ }
+ if(lines.length<2){return;}
+ if(lines.length>16){lines=lines.slice(lines.length-16);}
+ var lastId=chatLog.length?(parseInt(String(chatLog[chatLog.length-1].id||'').slice(1),10)||0):0;
+ memSummaryBusy=true;
+ requestSummary('chat',lines.join('\n'),'',function(res){
+  memSummaryBusy=false;
+  if(!res.ok||!res.text){lastSummaryStatus='요약 실패 · '+(res.error||'error');memSaveSync();updateMemorySyncUi();log('1:1 기억 요약 실패 · '+(res.error||''));return;}
+  memLastChatSeq[idx]=lastId;
+  var now=new Date(),date=todayKey(now),hhmm=two(now.getHours())+':'+two(now.getMinutes());
+  var block='### '+date+' '+hhmm+' · 1:1 · '+aiName+'\n'+res.text;
+  var logBlock='- [1:1] '+aiName+' · '+date+' '+hhmm+'\n'+res.text;
+  lastSummaryStatus='요약 완료 ('+lastSummaryMs+'ms · '+lastSummaryTokens+'토큰)';
+  memSaveSync();updateMemorySyncUi();
+  log('1:1 기억 요약 · '+aiName+' · '+lastSummaryMs+'ms · '+res.text.length+'자');
+  commitMemoryJob({name:aiName,text:block,logText:logBlock,log:true});
+ });
+}
+function memOnAiReply(e){
+ if(meetingActive||!e||e.kind!=='ai'){return;}
+ var idx=memIndexByName(e.name);
+ if(idx<0){return;}
+ memTurnCount[idx]=(memTurnCount[idx]||0)+1;
+ if(memoryTurnInterval>0&&memTurnCount[idx]>=memoryTurnInterval){
+  memTurnCount[idx]=0;
+  (function(id){
+   setTimeout(function(){
+    if(memSummaryBusy){memTurnCount[id]=(memTurnCount[id]||0)+1;return;}
+    scheduleChatSummary(id);
+   },700);
+  })(idx);
+ }
+}
+function buildMeetingTranscript(snap){
+ var lines=[],i;
+ for(i=0;i<snap.length;i++){lines.push((snap[i].name||'AI')+': '+snap[i].text);}
+ if(lines.length>30){lines=lines.slice(lines.length-30);}
+ return lines.join('\n');
+}
+function scheduleMeetingSummary(reason){
+ if(!meetingTranscript.length||meetingTurns<1){meetingTranscript=[];return;}
+ var snap=meetingTranscript.slice(),topic=meetingTopic,team=meetingTeam().slice(),turns=meetingTurns;
+ meetingTranscript=[];
+ setTimeout(function(){runMeetingSummary(snap,topic,team,turns);},1500);
+}
+function runMeetingSummary(snap,topic,team,turns){
+ if(memSummaryBusy){return;}
+ if(!readGemKey()){lastSummaryStatus='요약 건너뜀 (열쇠 없음)';memSaveSync();updateMemorySyncUi();return;}
+ memLoadState();memSummaryBusy=true;
+ requestSummary('meeting',buildMeetingTranscript(snap),topic,function(res){
+  memSummaryBusy=false;
+  if(!res.ok||!res.text){lastSummaryStatus='요약 실패 · '+(res.error||'error');memSaveSync();updateMemorySyncUi();log('회의 기억 요약 실패 · '+(res.error||''));return;}
+  var now=new Date(),date=todayKey(now),hhmm=two(now.getHours())+':'+two(now.getMinutes()),i,c,idx,nm,namesJoined=[];
+  for(i=0;i<team.length;i++){c=team[i];idx=chars.indexOf(c);namesJoined.push(idx>=0?(names[idx]||c):c);}
+  var joined=namesJoined.join(', ');
+  var block='### '+date+' '+hhmm+' · 회의'+(topic?' · 주제: '+topic:'')+'\n'+res.text+'\n- 참여: '+joined;
+  var logBlock='- [회의] '+(topic||'회의')+' · '+joined+' · '+date+' '+hhmm+'\n'+res.text;
+  lastSummaryStatus='요약 완료 ('+lastSummaryMs+'ms · '+lastSummaryTokens+'토큰)';
+  memSaveSync();updateMemorySyncUi();
+  log('회의 기억 요약 · '+turns+'턴 · '+lastSummaryMs+'ms · '+res.text.length+'자');
+  for(i=0;i<team.length;i++){
+   c=team[i];idx=chars.indexOf(c);nm=idx>=0?names[idx]:c;
+   commitMemoryJob({name:nm,text:block,logText:i===0?logBlock:'',log:i===0});
+  }
+ });
+}
+
+/* --- 내보내기 · 백업 --- */
+function downloadText(filename,text,mime){
+ var link=document.createElement('a'),url=null;
+ try{
+  url=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'}));
+  link.download=filename;link.href=url;document.body.appendChild(link);link.click();
+  return true;
+ }catch(e){return false;}
+ finally{
+  if(link.parentNode){link.parentNode.removeChild(link);}
+  if(url){setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+ }
+}
+function memorySummaryMarkdown(){
+ var now=new Date(),out=['# Talk on AIr 기억 요약 ('+todayKey(now)+' '+two(now.getHours())+':'+two(now.getMinutes())+')',''],i,nm;
+ for(i=0;i<chars.length;i++){
+  if(!slotOn[i]){continue;}
+  nm=names[i];
+  out.push('## '+nm);
+  if(aiRole[i]){out.push('- 역할: '+aiRole[i]);}
+  out.push(aiMemory[i]?aiMemory[i]:'(아직 기억이 없어요)');
+  out.push('');
+ }
+ if(memLocalLog.length){
+  out.push('## 이 기기에만 저장된 요약 ('+memLocalLog.length+'건)');
+  for(i=memLocalLog.length-1;i>=0;i--){out.push('### '+chatStamp(memLocalLog[i].at)+' · '+memLocalLog[i].name);out.push(memLocalLog[i].text);out.push('');}
+ }
+ return out.join('\n');
+}
+on('dock-start-btn',function(){
+ if(dock.open){return;}
+ startDocking({source:'manual',auto:false});
+});
+on('memory-refresh-btn',function(){
+ put('memory-sync-msg',bridgeReady()?'기억 파일에서 다시 불러옵니다…':'브릿지 미연결/구버전 — 수동 모드로 동작');
+ if(!bridgeReady()){updateMemorySyncUi();return;}
+ startDocking({source:'refresh',auto:false});
+});
+on('dock-skip',skipDocking);
+el('memory-detail-select').onchange=function(){
+ memoryDetail=this.value;
+ if(!SUMMARY_SPECS[memoryDetail]){memoryDetail='standard';}
+ saveSettings();updateMemorySyncUi();
+ log('기억 요약 상세도 · '+(SUMMARY_SPECS[memoryDetail]?SUMMARY_SPECS[memoryDetail].label:memoryDetail));
+};
+el('memory-autolog-toggle').onchange=function(){
+ memoryAutoLog=this.checked;saveSettings();updateMemorySyncUi();
+ put('memory-sync-msg',memoryAutoLog?'자동 기록 저장 켜짐 · 대화 요약을 기억 파일 끝에 추가해요':'자동 기록 저장 꺼짐 · 요약은 이 기기에만 저장해요');
+ log('자동 기억 기록 '+(memoryAutoLog?'켜짐':'꺼짐'));
+};
+el('memory-turn-select').onchange=function(){
+ var v=Number(this.value);memoryTurnInterval=(v===3||v===6||v===10)?v:6;saveSettings();log('1:1 자동 요약 주기 · '+memoryTurnInterval+'턴');
+};
+el('model-chat-select').onchange=function(){
+ if(!modelPresetExists(this.value)){this.value=chatModelId;return;}
+ chatModelId=this.value;saveSettings();renderModelUi();log('1:1 모델 · '+modelPresetById(chatModelId).label);
+};
+el('model-meeting-select').onchange=function(){
+ if(!modelPresetExists(this.value)){this.value=meetingModelId;return;}
+ meetingModelId=this.value;saveSettings();renderModelUi();log('회의 모델 · '+modelPresetById(meetingModelId).label);
+};
+el('model-separate-toggle').onchange=function(){
+ modelSeparate=this.checked;saveSettings();renderModelUi();log('회의 모델 따로 고르기 '+(modelSeparate?'켜짐':'꺼짐'));
+};
+on('memory-queue-retry',function(){put('memory-sync-msg','오프라인 저장 큐를 보내는 중…');retryMemoryQueue();});
+on('memory-export-md',function(){
+ var ok=downloadText('talk-on-air-기억요약-'+todayKey(new Date())+'.md',memorySummaryMarkdown(),'text/markdown;charset=utf-8');
+ put('memory-sync-msg',ok?'기억 요약 .md 파일을 내보냈어요':'내보내기 실패');
+ log('기억 요약 내보내기 · '+(ok?'성공':'실패'));
+});
+on('memory-export-json',function(){
+ var a=[],i;
+ for(i=0;i<chars.length;i++){a.push({char:chars[i],name:names[i],role:aiRole[i]||'',memory:aiMemory[i]||'',on:!!slotOn[i]});}
+ var data={app:'talk-on-air',kind:'memory-backup',version:1,exportedAt:new Date().toISOString(),ais:a};
+ var ok=downloadText('talk-on-air-기억백업-'+todayKey(new Date())+'.json',JSON.stringify(data,null,2),'application/json');
+ put('memory-sync-msg',ok?'전체 백업 JSON을 내보냈어요':'내보내기 실패');
+ log('기억 전체 백업 내보내기 · '+(ok?'성공':'실패'));
+});
+el('memory-backup-file').onchange=function(){
+ var file=this.files&&this.files[0],reader;
+ this.value='';
+ if(!file){return;}
+ try{
+  reader=new FileReader();
+  reader.onerror=function(){put('memory-sync-msg','백업 파일을 읽지 못했어요');};
+  reader.onload=function(){
+   var data,n=0,i,item,idx;
+   try{data=JSON.parse(reader.result);}catch(e){put('memory-sync-msg','백업 실패 · JSON 형식이 올바르지 않아요');return;}
+   if(!data||data.kind!=='memory-backup'||!Array.isArray(data.ais)){put('memory-sync-msg','백업 실패 · 기억 백업 파일이 아니에요');return;}
+   for(i=0;i<data.ais.length;i++){
+    item=data.ais[i];if(!item||typeof item!=='object'){continue;}
+    idx=chars.indexOf(item.char);
+    if(idx<0&&typeof item.name==='string'){idx=memIndexByName(item.name);}
+    if(idx<0){continue;}
+    if(typeof item.role==='string'){aiRole[idx]=cleanRole(item.role);}
+    if(typeof item.memory==='string'){aiMemory[idx]=cleanMemory(item.memory);}
+    n++;
+   }
+   saveSettings();renderAiProfile();
+   put('memory-sync-msg','기억 백업을 불러왔어요 · '+n+'명');
+   log('기억 전체 백업 불러오기 · '+n+'명');
+  };
+  reader.readAsText(file);
+ }catch(e){put('memory-sync-msg','백업 파일을 읽지 못했어요');}
+};
+window.__talkOnAir.getDocking=function(){
+ return {open:dock.open,finished:dock.finished,source:dock.source,auto:dock.auto,bridgeMode:dock.bridgeMode,note:dock.note,remain:dockRemainCount(),elapsedMs:dock.startedAt?Date.now()-dock.startedAt:0,
+  cards:dock.cards.map(function(c){return {name:c.name,char:c.char,step:c.step,stepText:dockStepText(c.step),chars:c.chars,cut:c.cut,total:c.total,empty:!!c.empty,fileId:c.fileId||'',remain:dockRemainCount()};})};
+};
+window.__talkOnAir.startDocking=function(opts){startDocking(opts||{});return window.__talkOnAir.getDocking();};
+window.__talkOnAir.skipDocking=skipDocking;
+window.__talkOnAir.retryMemoryQueue=retryMemoryQueue;
+window.__talkOnAir.getMemorySyncInfo=function(){
+ memLoadState();
+ return {detail:memoryDetail,autoLog:memoryAutoLog,turnInterval:memoryTurnInterval,
+  bridge:bridgeReady()?(memBridgeMode==='ready'?'ready':memBridgeMode==='old'?'old':'pending'):'none',
+  bridgeMode:memBridgeMode,lastMs:lastSummaryMs,lastSummaryMs:lastSummaryMs,lastSummaryTokens:lastSummaryTokens,lastSummaryModel:lastSummaryModel,lastSummaryStatus:lastSummaryStatus,
+  lastInitAt:memSync.lastInitAt,lastReadAt:memSync.lastReadAt,lastAppendAt:memSync.lastAppendAt,
+  queue:memQueue.length,queueItems:memQueue.slice(-5).map(function(q){return {id:q.id,name:q.name,chars:q.text.length,tries:q.tries||0,lastError:q.lastError||''};}),
+  files:memSync.files,localLog:memLocalLog.length,turns:memTurnCount.slice(),busy:memSummaryBusy,
+  chatLatencyMs:lastAiLatencyMs,chatModelLast:lastAiModel};
+};
+window.__talkOnAir.setMemoryOptions=function(o){
+ o=o||{};
+ if(typeof o.detail==='string'&&SUMMARY_SPECS[o.detail]){memoryDetail=o.detail;}
+ if(typeof o.autoLog==='boolean'){memoryAutoLog=o.autoLog;}
+ var n=Number(o.turnInterval);if(n===3||n===6||n===10){memoryTurnInterval=n;}
+ saveSettings();renderModelUi();return window.__talkOnAir.getMemorySyncInfo();
 };
 var synth=window.speechSynthesis,voices=[],ko=[],speechId=0,lipTimer,limitTimer,activeUtter=null,lastUtter=null,lastCancelAt=0,pendingSpeakTimer=null,TTS_CANCEL_DELAY=70;
 var recName=window.SpeechRecognition?'SpeechRecognition':window.webkitSpeechRecognition?'webkitSpeechRecognition':'';
@@ -4303,13 +5065,14 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.4-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.5-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
   th.textContent=k;row.appendChild(th);row.insertCell().textContent=v;text.push(k+': '+v);
  });
  put('diag-text',text.join('\n'));
+ put('diag-latency',diagLatencyText());
 }
 function measure(){
  var ua=navigator.userAgent,chrome=/Chrome\/([\d.]+)/.exec(ua),os=/Android ([\d.]+)/.exec(ua);
@@ -4335,7 +5098,9 @@ function measure(){
   WebP:'측정 중','display-mode':displayMode(),onLine:navigator.onLine,
   hardwareConcurrency:navigator.hardwareConcurrency,deviceMemory:navigator.deviceMemory,
   language:navigator.language,maxTouchPoints:navigator.maxTouchPoints,Date:d.toString(),
-  '페이지 로드':loadMs===undefined?'정보 없음':loadMs+' ms'
+  '페이지 로드':loadMs===undefined?'정보 없음':loadMs+' ms',
+  '최근 응답 지연':lastAiModel?lastAiLatencyMs+' ms':'—','사용 모델':lastAiModel||'—',
+  '최근 요약 지연':lastSummaryRan?lastSummaryMs+' ms':'—'
  };
  metrics=values;put('copy-status','');report();log('환경 진단 측정');
  function result(v){if(metrics===values){metrics.WebP=v;report();log('WebP '+v);}}
@@ -4404,6 +5169,7 @@ function tutStart(replay){
 }
 function tutEnd(markSeen){
  tutClear();tut.open=false;tut.done=true;el('tutorial').hidden=true;if(markSeen){tutMarkSeen();}
+ if(dockPending){dockPending=false;if(dockAutoAllowed()&&!dock.open){startDocking({source:'key',auto:true});}}
 }
 function tutFinish(){tutEnd(true);}
 function tutAutoOpen(){if(tut.open||tut.done||tutSeen()){return;}tutStart(false);}
@@ -4582,7 +5348,8 @@ function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
 renderAiProfile();renderPhotoThumbs();
-refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.4-public 시작');
+memLoadState();renderModelUi();updateMemorySyncUi();
+refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.5-public 시작');
 applyChatMode();syncLogo();applyPhotoMotion();
 var usageDay=laDateKey(new Date());
 setInterval(function(){

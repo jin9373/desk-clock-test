@@ -432,6 +432,37 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 #meeting-speaker-float{position:fixed;left:50%;top:calc(var(--gap) + 206px);transform:translateX(-50%);z-index:2;padding:6px 13px;border-radius:99px;border:1px solid #6bdcca;background:var(--glass);backdrop-filter:blur(14px);font-size:12.5px;font-weight:700;color:var(--ink);box-shadow:0 4px 16px #0003;white-space:nowrap;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mg-tile[data-speaking=true]{animation:none}}
 @media(max-width:480px){#meeting-grid{padding:calc(var(--gap) + 176px) 8px calc(var(--gap) + 222px)}#meeting-speaker-float{top:calc(var(--gap) + 176px)}}
+/* === v0.9.4 가로 태블릿 격자 · 회의 대사 캡슐 · 하단 버튼 고정 === */
+#meeting-grid[data-layout=land]{align-items:stretch}
+#meeting-grid[data-layout=land] .mg-wrap{width:100%;max-width:none;max-height:none;height:100%}
+#meeting-sub{position:fixed;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);box-shadow:0 4px 16px #0003;font-size:13.5px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden}
+#meeting-sub b{flex:none;max-width:34%;color:var(--key);font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#meeting-sub span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#meeting-sub[data-empty=true] span{color:var(--sub)}
+#meeting-sub[data-voice=on]{border-color:rgb(var(--tone))}
+#meeting-sub[data-voice=on] b{color:rgb(var(--tone))}
+body[data-meeting=on] #reply-caption,body[data-meeting=on] #live-pill,body[data-meeting=on] #think-pill{display:none!important}
+#talk-row{min-height:clamp(60px,9vmin,86px)}
+@media(max-height:440px){#talk-row{min-height:46px}}
+@supports (container-type:size){
+.mg-tile{container-type:size}
+.mg-mono{width:clamp(24px,min(40cqh,30cqw),84px);height:clamp(24px,min(40cqh,30cqw),84px);font-size:clamp(12px,min(19cqh,14cqw),40px)}
+@container (max-height:110px){
+.mg-badge{left:4px;top:4px;padding:1px 6px;font-size:9px;line-height:1.25}
+.mg-cap{left:4px;bottom:4px;max-width:calc(100% - 8px);padding:1px 6px;font-size:10.5px;line-height:1.3}
+.mg-mono{width:clamp(20px,32cqh,48px);height:clamp(20px,32cqh,48px);font-size:clamp(11px,16cqh,22px)}
+}
+@container (max-height:84px){
+.mg-badge{left:3px;top:3px;padding:0 5px;font-size:8.5px}
+.mg-cap{left:3px;bottom:3px;padding:0 5px;font-size:9.5px}
+.mg-mono{width:clamp(16px,30cqh,30px);height:clamp(16px,30cqh,30px);font-size:clamp(9px,15cqh,15px)}
+}
+@container (max-height:52px){
+.mg-badge{display:none!important}
+.mg-cap{left:2px;bottom:1px;padding:0 4px;font-size:8px;line-height:1.2}
+.mg-mono{width:26cqh;height:26cqh;min-width:12px;min-height:12px;font-size:10px}
+}
+}
 /* === v0.9.3 사진 2칸 · 슬라이드 · AI 역할/기억 · 회의 데모 배너 === */
 #photo-cards{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px}
 .pcard{padding:12px;border:1px solid var(--edge);border-radius:16px;background:rgba(127,127,127,.10)}
@@ -463,7 +494,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 #meeting-demo-banner{margin:0 0 4px;padding:6px 12px;border-radius:12px;border:1px solid #F5B84A;background:rgba(245,184,74,.16);color:var(--ink);font-size:12px;font-weight:700;line-height:1.35;max-width:min(92vw,420px);text-align:center}
 </style>
 </head>
-<body data-char="b" data-caption="off">
+<body data-char="b" data-caption="off" data-meeting="off">
 <main id="stage" data-fit="cover" data-talk="0" data-mode="placeholder" data-speaking="false">
 <video id="video-idle" muted loop playsinline webkit-playsinline preload="auto"></video>
 <video id="video-talk" muted loop playsinline webkit-playsinline preload="auto"></video>
@@ -487,6 +518,7 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 </main>
 <div id="meeting-grid" hidden aria-label="회의 격자 화면"></div>
 <div id="meeting-speaker-float" role="status" hidden></div>
+<div id="meeting-sub" hidden role="status" aria-live="polite"><b id="meeting-sub-name"></b><span id="meeting-sub-text"></span></div>
 <div id="glass-card" class="glass">
 <div id="brand-logo" data-state="idle" aria-label="Talk on AIr · 온에어"><span class="bl-talk">Talk</span><span class="bl-on">on AI</span><span class="bl-r" id="logo-r">r</span><span id="brand-sub">온에어</span></div>
 <div id="clock"><span id="clock-date"></span> <span id="clock-time"></span></div>
@@ -970,13 +1002,20 @@ function getState(){
  videoIdleOpacity:parseFloat(getComputedStyle(idleVideo).opacity),videoTalkOpacity:parseFloat(getComputedStyle(talkVideo).opacity),
  videoIdlePaused:idleVideo.paused,videoTalkPaused:talkVideo.paused};
 }
-window.__tabDesk={version:'v0.9.3-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
+window.__tabDesk={version:'v0.9.4-public',characters:chars.slice(),imageSlots:slots.slice(),videoSlots:vs.slice(),
  getState:getState,resolveSlot:resolveSlot,getCharacterMedia:function(){return cache[ch];},openDrawer:openDrawer,closeDrawer:closeDrawer,getSettings:getSettings};
 window.__talkOnAir=window.__tabDesk;
 var settingsStore='memory',pendingSettings=false,saveNumber=0;
 var bridgeUrl='',bridgeToken='',senderLabel='대표',pollSec=30;
 var chatMode='byok', advancedBridgeOn=false, proxyBase='', proxyUsage=null;
-var GEM_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+var GEM_BASE='https://generativelanguage.googleapis.com/v1beta/models/';
+var GEM_MODEL='gemini-4-hydrogen';
+var GEM_THINK_LEVEL='LOW';
+var GEM_MODEL_CHAIN=[{model:'gemini-4-hydrogen',think:true},{model:'gemini-3.8-flash',think:false},{model:'gemini-3.5-flash-lite',think:false}];
+var GEM_URL=GEM_BASE+GEM_MODEL+':generateContent';
+var GEM_TEST_MODEL='gemini-3.5-flash-lite';
+var GEM_TEST_URL=GEM_BASE+GEM_TEST_MODEL+':generateContent';
+var CHAT_THINK_EXTRA=400, MEETING_THINK_EXTRA=400;
 var GEM_KEY_STORE='talkOnAir.gemKey.v1', USAGE_STORE='talkOnAir.usage.v1', ENT_STORE='talkOnAir.entitlement.v1';
 var BYOK_DAILY_LIMIT=500, BYOK_TIMEOUT=20000;
 function laDateKey(d){
@@ -1022,6 +1061,10 @@ var defaults=[1.08,1,0.94,1.02,0.98,1.04,0.96],charVoice=defaults.map(function(p
 var seenIds=[],replyQueue=[],replyCurrent=null,listenState='idle',listener=null;
 var lastBridgeError='',pollTimer,lastPollTime='',lastPollCount=0,pollBusy=false,epoch=0;
 var notice='',noticeTimer,interim='',sending=0;
+var LISTEN_SILENCE_MS=3000, LISTEN_START_WAIT_MS=4500, LISTEN_MAX_MS=60000, LISTEN_MAX_RESTARTS=12, LISTEN_RESTART_DELAY_MS=80;
+var listenSilenceMs=LISTEN_SILENCE_MS, listenStartWaitMs=LISTEN_START_WAIT_MS, listenMaxMs=LISTEN_MAX_MS;
+var listenFinal='', listenInterim='', listenGotResult=false, listenRestarts=0, listenStopping=false;
+var listenSilenceTimer=null, listenMaxTimer=null, listenRestartTimer=null, listenRec=null;
 var DEFAULT_GREETINGS=['네, 듣고 있어요.','말씀하세요.','네, 여기 있어요.','듣고 있어요, 말씀하세요.'];
 var MAX_GREETINGS=20,MAX_ALARMS=10,GREET_MAX_LEN=80,ALARM_MAX_LEN=100,PERIOD_OPTIONS=[0,5,10,15,20,25,30,60];
 var CHAT_MAX=100,CHAT_TEXT_MAX=500,CHAT_STATUS_MAX=16;
@@ -1163,6 +1206,7 @@ function live(){
  var value=relayPending?'생각 중…':listenState!=='idle'?'듣는 중 · '+(interim||'…'):replyCurrent?'답장 재생 중 · '+replyCurrent.sender:
   alarmCurrent?'알람 재생 중 · '+alarmCurrent.time:greetCurrent?'인사 재생 중':ruleCurrent?'대답 재생 중':sending?'보내는 중…':notice;
  put('live-pill',value);el('live-pill').hidden=relayPending||!value;
+ if(meetingActive){meetingSubRender();}
  syncLogo();
 }
 function clearNotice(){clearTimeout(noticeTimer);notice='';}
@@ -1228,6 +1272,32 @@ function aiPost(url,headers,bodyObj,done,timeoutMs){
   },function(){fail('network');}).then(null,function(){fail('network');});
  }catch(e){fail('network');}
 }
+function gemChainBody(step,base){
+ var g={maxOutputTokens:base.maxOutputTokens+(step.think?base.thinkExtra:0)},body={contents:base.contents};
+ if(base.systemInstruction){body.systemInstruction=base.systemInstruction;}
+ if(step.think){g.thinkingConfig={thinkingLevel:GEM_THINK_LEVEL};}
+ body.generationConfig=g;
+ return body;
+}
+function gemChainPost(headers,base,done,timeoutMs){
+ var i=0,chain=GEM_MODEL_CHAIN;
+ function attempt(){
+  var step=chain[i],t0=Date.now();
+  aiPost(GEM_BASE+step.model+':generateContent',headers,gemChainBody(step,base),function(r){
+   lastAiLatencyMs=Date.now()-t0;lastAiModel=step.model;
+   if(r&&r.ok&&r.data){done(r);return;}
+   var code=geminiErrorCode(r),st=Number(r&&r.status)||0,more=(i<chain.length-1),info=gemErrInfo(r),msg=String(info&&info.msg||'');
+   var modelish=(code==='model')||(st===400&&/model|thinking|thinkingConfig|thinkingLevel|Unknown name/i.test(msg));
+   if(more&&modelish){
+    log('대화 모델 자동 폴백 · '+step.model+' → '+chain[i+1].model+' ('+code+' · HTTP '+st+')');
+    i++;attempt();return;
+   }
+   done(r);
+  },timeoutMs);
+ }
+ attempt();
+}
+var lastAiLatencyMs=0, lastAiModel='';
 function copyReplyRule(r){return {id:r.id,enabled:r.enabled!==false,keywords:r.keywords.slice(),replyText:r.replyText,mode:r.mode};}
 function nextRuleId(){ruleIdSeq++;return 'r'+ruleIdSeq;}
 function cleanRuleText(v){return String(v).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim().slice(0,REPLY_TEXT_MAX_LEN);}
@@ -1677,8 +1747,8 @@ REPLY_PROVIDERS.byok=function(text,rules,ctx,done){
  while(history.length&&history[0].role!=='user'){history.shift();}
  history.push({role:'user',parts:[{text:cur.slice(0,500)}]});
  relayPending=true;live();
- aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
-  {systemInstruction:{parts:[{text:buildSysPrompt()}]},contents:history,generationConfig:{maxOutputTokens:400}},
+ gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
+  {systemInstruction:{parts:[{text:buildSysPrompt()}]},contents:history,maxOutputTokens:400,thinkExtra:CHAT_THINK_EXTRA},
   function(r){
    relayPending=false;live();
    if(gen!==epoch){pumpReplies();return;}
@@ -1821,7 +1891,7 @@ el('team-names-input').addEventListener('keydown',function(e){
  if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();applyQuickTeam();}
 });
 function geminiTest(key,done){
- aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
+ aiPost(GEM_TEST_URL,{'Content-Type':'application/json','x-goog-api-key':key},
   {contents:[{role:'user',parts:[{text:'ok'}]}],generationConfig:{maxOutputTokens:16}},
   function(r){done(r);},15000);
 }
@@ -2379,7 +2449,7 @@ on('chat-clear',function(){
  }
 });
 // === v0.9.1 회의 모드 (부스터) ===
-var MEETING_MAX_TURNS=12, MEETING_GAP_MS=2500, MEETING_MAX_TOKENS=200, MEETING_DEMO_DELAY=300;
+var MEETING_MAX_TURNS=12, MEETING_GAP_MS=2500, MEETING_MAX_TOKENS=200, MEETING_DEMO_DELAY=300, MEETING_GAP_LIVE_MS=900;
 var MEETING_DEMO_LINES=[
  '좋은 생각이에요. 저는 그 방향에 찬성해요!',
  '음, 저는 조금 다르게 보고 싶어요. 하나씩 정리해 보면 좋겠어요.',
@@ -2389,9 +2459,33 @@ var MEETING_DEMO_LINES=[
  '재밌는 이야기네요. 저는 두 번째 안도 괜찮다고 생각해요.'
 ];
 var meetingActive=false, meetingEndAt=0, meetingMinutes=10, meetingTopic='', meetingTurns=0;
-var meetingTimer=null, meetingGap=null, meetingBusy=false, meetingGen=0, meetingSpeaker=0, meetingPendingUser='', meetingGapMs=MEETING_GAP_MS;
-var meetingView='grid', meetingPin='', meetingSpeaking='';
+var meetingTimer=null, meetingGap=null, meetingBusy=false, meetingGen=0, meetingSpeaker=0, meetingPendingUser='', meetingLastUser='', meetingGapMs=MEETING_GAP_LIVE_MS;
+var meetingView='grid', meetingPin='', meetingSpeaking='', meetingSubText='';
 var meetingLastIdx=-1, meetingLastLine='';
+var meetingBox={left:0,width:0,land:false};
+function meetingSubRender(){
+ var sb=el('meeting-sub');if(!sb){return;}
+ if(!meetingActive){sb.hidden=true;put('meeting-sub-name','');put('meeting-sub-text','');sb.setAttribute('data-voice','off');sb.setAttribute('data-empty','true');return;}
+ sb.hidden=false;
+ var lis=(listenState==='starting'||listenState==='listening'),nm,tx,empty=false,idx;
+ if(lis){nm='듣는 중';tx=(interim||'말씀하세요…');}
+ else if(meetingSpeaking){idx=chars.indexOf(meetingSpeaking);nm=names[idx]||'';tx=meetingSubText||meetingLastLine||'…';if(!tx){empty=true;}}
+ else if(meetingLastIdx>=0&&meetingLastLine){idx=meetingLastIdx;nm=names[idx]||'';tx=meetingSubText||meetingLastLine;}
+ else{nm='회의';tx='첫 발언을 기다리는 중…';empty=true;}
+ put('meeting-sub-name',nm);put('meeting-sub-text',tx);
+ sb.setAttribute('data-voice',lis?'on':'off');sb.setAttribute('data-empty',empty?'true':'false');
+}
+function meetingSubPlace(ch,vh){
+ var sb=el('meeting-sub'),c;
+ if(!sb||sb.hidden){return;}
+ if(!ch){c=el('controls');ch=c?c.getBoundingClientRect():null;}
+ if(!ch||!meetingBox.width||!vh){return;}
+ sb.style.left=Math.round(meetingBox.left)+'px';
+ sb.style.right='auto';
+ sb.style.width=Math.round(meetingBox.width)+'px';
+ sb.style.bottom=Math.max(10,Math.ceil(vh-ch.top+8))+'px';
+}
+function meetingSubRectHtml(){return '';}
 function meetingViewLabel(v){return v==='grid'?'격자':v==='speaker'?'발화자':'고정';}
 function meetingBuildGrid(){
  var g=el('meeting-grid'),team=meetingTeam(),speaker=meetingSpeaking,wrap,i,c,idx,tile,item,src,img,mono,cap,badge;
@@ -2419,23 +2513,50 @@ function renderMeetingGrid(){
   vw.hidden=!on;
   for(i=0;i<vs.length;i++){b=el('meeting-view-'+vs[i]);if(b){b.setAttribute('aria-pressed',String(meetingView===vs[i]));}}
  }
- if(on&&meetingView==='grid'){meetingGridFit();meetingBuildGrid();}
+ meetingSubRender();
+ if(on){meetingGridFit();}
+ if(on&&meetingView==='grid'){meetingBuildGrid();}
  else if(g){while(g.firstChild){g.removeChild(g.firstChild);}}
  if(fl){
   if(on&&meetingView==='pin'&&meetingSpeaking&&meetingSpeaking!==meetingPin){put('meeting-speaker-float','말하는 중: '+names[chars.indexOf(meetingSpeaking)]);fl.hidden=false;}
   else{put('meeting-speaker-float','');fl.hidden=true;}
  }
+ if(on){window.requestAnimationFrame(function(){if(meetingActive){meetingGridFit();}});}
 }
 function meetingGridFit(){
- var g=el('meeting-grid'),c=el('controls'),card=el('glass-card'),ch,cb;
+ var g=el('meeting-grid'),c=el('controls'),card=el('glass-card'),ch,cb,vw,vh,land,sb,sbH=0,padT,padL,padR,padB,i,tmp,r,x,ex;
  if(!g||!c||!card){return;}
  try{
   ch=c.getBoundingClientRect();cb=card.getBoundingClientRect();
-  g.style.paddingBottom=Math.max(12,Math.ceil(window.innerHeight-ch.top+10))+'px';
-  g.style.paddingTop=Math.max(12,Math.ceil(cb.bottom+10))+'px';
+  vw=window.innerWidth;vh=window.innerHeight;
+  land=(vw>=720&&vw>vh);
+  sb=el('meeting-sub');
+  sbH=(sb&&!sb.hidden)?Math.ceil(sb.getBoundingClientRect().height):0;
+  padB=Math.max(12,Math.ceil(vh-ch.top+10))+(sbH?(sbH+8):0);
+  if(land){
+   padT=14;padL=Math.ceil(cb.right+16);padR=16;
+   ex=['btn-settings','top-status','bridge-badge'];
+   for(i=0;i<ex.length;i++){
+    tmp=el(ex[i]);if(!tmp||tmp.hidden){continue;}
+    r=tmp.getBoundingClientRect();if(r.width<=0||r.height<=0){continue;}
+    if(r.left<vw&&r.bottom>0){x=Math.ceil(vw-r.left+12);if(x>padR){padR=x;}}
+   }
+   if(padL>vw-padR-160){padL=Math.max(12,Math.floor((vw-padR)/3));}
+   g.setAttribute('data-layout','land');
+   g.style.paddingTop=padT+'px';g.style.paddingLeft=padL+'px';g.style.paddingRight=padR+'px';g.style.paddingBottom=padB+'px';
+  }else{
+   padT=Math.max(12,Math.ceil(cb.bottom+10));
+   padL=(vw<=480)?8:12;padR=padL;
+   g.setAttribute('data-layout','port');
+   g.style.paddingTop=padT+'px';g.style.paddingLeft='';g.style.paddingRight='';g.style.paddingBottom=padB+'px';
+  }
+  meetingBox={left:padL,width:Math.max(120,vw-padL-padR),land:land};
+  meetingSubPlace(ch,vh);
  }catch(ignore){}
 }
-window.addEventListener('resize',function(){if(meetingActive){renderMeetingGrid();}});
+function meetingRelayout(){if(!meetingActive){return;}if(meetingView==='grid'){renderMeetingGrid();}else{meetingGridFit();}}
+window.addEventListener('resize',meetingRelayout);
+window.addEventListener('orientationchange',function(){meetingRelayout();setTimeout(meetingRelayout,250);});
 function meetingSetView(v){
  if(!meetingActive){return;}
  if(v!=='grid'&&v!=='speaker'&&v!=='pin'){v='grid';}
@@ -2456,6 +2577,7 @@ function meetingRemain(){return Math.max(0,meetingEndAt-Date.now());}
 function meetingTime(ms){ms=Math.max(0,ms);return two(Math.floor(ms/60000))+':'+two(Math.floor((ms%60000)/1000));}
 function meetingRender(){
  var b=el('meeting-btn'),on=meetingActive,dm=el('meeting-demo-banner');
+ document.body.setAttribute('data-meeting',on?'on':'off');
  b.setAttribute('aria-pressed',String(on));
  if(on){put('meeting-btn-label','회의 중 · '+meetingTime(meetingRemain())+' · ■ 끄기');}
  else{put('meeting-btn-label','회의 모드');}
@@ -2506,7 +2628,7 @@ function startMeeting(){
  if(!topic){topic='자유롭게 이야기 나누기';}
  meetingTopic=topic;
  meetingGen++;
- meetingActive=true;meetingEndAt=Date.now()+meetingMinutes*60000;meetingTurns=0;meetingBusy=false;meetingSpeaker=0;meetingPendingUser='';
+ meetingActive=true;meetingEndAt=Date.now()+meetingMinutes*60000;meetingTurns=0;meetingBusy=false;meetingSpeaker=0;meetingPendingUser='';meetingLastUser='';meetingSubText='';
  meetingLastIdx=-1;meetingLastLine='';
  meetingView='grid';meetingPin=ch;meetingSpeaking='';
  closeMeetingSheet();
@@ -2525,14 +2647,15 @@ function scheduleMeetingTurn(delay){
 function meetingInjectUser(text){
  var clean=msLine(text).slice(0,500);
  if(!clean){return;}
+ meetingLastUser=clean;
  addChat('user',senderLabel||'대표',clean,'회의');
  meetingPendingUser=clean;
  log('회의 끼어들기 · '+clean);
  if(!meetingBusy){scheduleMeetingTurn(300);}
 }
-function meetingHistory(){
- var out=[],i,e,role,txt,lab,n;
- for(i=Math.max(0,chatLog.length-8);i<chatLog.length;i++){
+function meetingHistory(userMsg){
+ var out=[],i,e,role,txt,lab,n,hasUser=false,need=String(userMsg==null?'':userMsg).replace(/\s+/g,' ').trim().slice(0,40);
+ for(i=Math.max(0,chatLog.length-14);i<chatLog.length;i++){
   e=chatLog[i];
   if(!e||!e.text){continue;}
   role=e.kind==='ai'?'model':'user';
@@ -2540,6 +2663,14 @@ function meetingHistory(){
   txt=lab+' '+String(e.text).slice(0,300);
   if(out.length&&out[out.length-1].role===role){out[out.length-1].parts[0].text+='\n'+txt;}
   else{out.push({role:role,parts:[{text:txt}]});}
+ }
+ if(need){
+  for(i=0;i<out.length;i++){if(out[i].role==='user'&&out[i].parts[0].text.replace(/\s+/g,' ').indexOf(need)>=0){hasUser=true;break;}}
+  if(!hasUser){
+   txt='['+(senderLabel||'대표')+']: '+String(userMsg).slice(0,300);
+   if(out.length&&out[out.length-1].role==='user'){out[out.length-1].parts[0].text+='\n'+txt;}
+   else{out.push({role:'user',parts:[{text:txt}]});}
+  }
  }
  n=out.length;
  for(i=0;i<n;i++){if(!out[i].parts[0].text){out[i].parts[0].text='[회의] 이어서 이야기합니다.';}}
@@ -2555,34 +2686,40 @@ function meetingNameTokens(idx){
  return t;
 }
 function mentionIndex(text,exclude){
- var t=normalized(String(text==null?'':text)),team=meetingTeam(),i,c,idx,tk,j,re;
+ var t=normalized(String(text==null?'':text)),team=meetingTeam(),i,c,idx,tk,j,re,tc,pos,m,best=-1,bestPos=-1;
  if(!t){return -1;}
+ tc=t.replace(/\s+/g,'');
  for(i=0;i<team.length;i++){
   c=team[i];idx=chars.indexOf(c);
   if(idx<0||idx===exclude){continue;}
   tk=meetingNameTokens(idx);
   for(j=0;j<tk.length;j++){
+   pos=-1;
    if(/^[a-z0-9]+$/.test(tk[j])){
-    re=new RegExp('(^|[^a-z0-9])'+tk[j].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)');
-    if(re.test(t)){return idx;}
-   }else if(t.indexOf(tk[j])>=0){return idx;}
+    re=new RegExp('(^|[^a-z0-9])'+tk[j].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','g');
+    while((m=re.exec(tc))){pos=m.index;if(!m[0].length){re.lastIndex++;}}
+   }else{
+    pos=tc.lastIndexOf(tk[j].replace(/\s+/g,''));
+   }
+   if(pos>=0&&pos>=bestPos){best=idx;bestPos=pos;}
   }
  }
- return -1;
+ return best;
 }
 function buildMeetingPrompt(name,idx,topic,userMsg,lastSpeaker,lastLine){
  var role=idx>=0&&idx<chars.length?cleanRole(aiRole[idx]):'',mem=idx>=0&&idx<chars.length?cleanMemory(aiMemory[idx]).slice(0,600):'',s;
  s='당신은 "'+name+'"입니다. 지금 여러 AI 팀원\uC774 함께하는 짧은 회의 중입니다. 회의 주제: "'+topic+'". ';
  if(role){s+='당신의 역할: '+role+'. ';}
  if(mem){s+='기억(요약): '+mem+(/[.!?。？！]$/.test(mem)?' ':'. ');}
- if(lastSpeaker&&lastLine){s+='방금 앞사람('+lastSpeaker+')의 말: "'+String(lastLine).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지. ';}
+ if(userMsg){s+='[최우선] 사용자(대표)가 방금 이렇게 말했습니다: "'+String(userMsg).slice(0,200)+'". 지금 할 말은 반드시 이 사용자의 말에 대한 직접적인 답이어야 합니다. 질문에는 질문에 맞는 답을, 지시에는 그 지시를 따르는 말을 하세요. 사용자의 말을 무시하거나 딴 이야기로 넘어가지 마세요. ';}
+ if(lastSpeaker&&lastLine){s+='참고로 방금 앞사람('+lastSpeaker+')의 말: "'+String(lastLine).slice(0,160)+'". 사용자의 말에 먼저 답한 뒤, 필요하면 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지. ';}
  s+='답변 규칙: 한국어 구어체 1~2문장(60자 안팎)만 아주 짧게. 마크다운·번호 목록·URL·표·이모지 금지. 자신이 AI 모델·Google·언어모델이라고 밝히거나 암시하지 마세요. 실제로 하지 않은 일을 했다고 말하지 마세요.';
- if(userMsg){s+=' 사용자가 방금 "'+String(userMsg).slice(0,200)+'"라고 말했으니 그 말에 자연스럽게 답하세요.';}
  return s;
 }
 function meetingSpeak(idx,text){
  ruleCurrent=text;
  meetingSpeaking=chars[idx];
+ meetingSubText=text;
  if(meetingActive&&meetingView==='speaker'&&meetingSpeaking!==ch){selectCharacter(meetingSpeaking,true);}
  renderMeetingGrid();
  put('reply-sender',names[idx]);put('reply-text',text);el('reply-caption').hidden=false;
@@ -2633,8 +2770,7 @@ function meetingNextTurn(){
  if(tts!=='idle'||relayPending||listenState!=='idle'){scheduleMeetingTurn(300);return;}
  var team=meetingTeam(),idx,prov=meetingProv(),gen=meetingGen,topic=meetingTopic,userMsg=meetingPendingUser,i,h,hist,mh,contents,ins,key,token,from='',lastSpk='',lastLn='';
  if(team.length<2){stopMeeting('error');return;}
- idx=mentionIndex(userMsg,meetingLastIdx);
- if(idx>=0){from='user';}
+ if(userMsg){idx=mentionIndex(userMsg,-1);if(idx>=0){from='user';}}
  if(idx<0&&meetingLastLine){idx=mentionIndex(meetingLastLine,meetingLastIdx);if(idx>=0){from='last';}}
  if(idx>=0){
   meetingSpeaker=(team.indexOf(chars[idx])+1)%team.length;
@@ -2649,14 +2785,14 @@ function meetingNextTurn(){
  if(prov==='byok'){
   key=readGemKey();
   if(!key){meetingBusy=false;meetingDemoTurn(idx,userMsg);return;}
-  contents=meetingHistory();
+  contents=meetingHistory(userMsg);
   ins='회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 아주 짧게 말해 주세요.';
-  if(lastSpk&&lastLn){ins+=' 방금 앞사람('+lastSpk+')의 말: "'+String(lastLn).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지.';}
-  if(userMsg){ins+=' 사용자 방금 말: "'+userMsg+'"';meetingPendingUser='';}
+  if(userMsg){ins+=' [최우선] 사용자 방금 말: "'+userMsg+'" — 이 말에 먼저 직접 답하세요. 이 말을 무시하지 마세요.';meetingPendingUser='';}
+  if(lastSpk&&lastLn){ins+=' 참고로 방금 앞사람('+lastSpk+')의 말: "'+String(lastLn).slice(0,160)+'". 그 말에 직접 반응하거나 이어서 의견을 보태세요. 똑같은 칭찬이나 원론 반복 금지.';}
   if(contents.length&&contents[contents.length-1].role==='user'){contents[contents.length-1].parts[0].text+='\n'+ins;}
   else{contents.push({role:'user',parts:[{text:'[회의] '+ins}]});}
-  aiPost(GEM_URL,{'Content-Type':'application/json','x-goog-api-key':key},
-   {systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],idx,topic,userMsg,lastSpk,lastLn)}]},contents:contents,generationConfig:{maxOutputTokens:MEETING_MAX_TOKENS}},
+  gemChainPost({'Content-Type':'application/json','x-goog-api-key':key},
+   {systemInstruction:{parts:[{text:buildMeetingPrompt(names[idx],idx,topic,userMsg,lastSpk,lastLn)}]},contents:contents,maxOutputTokens:MEETING_MAX_TOKENS,thinkExtra:MEETING_THINK_EXTRA},
    function(r){
     if(gen!==meetingGen||!meetingActive){return;}
     if(r&&r.ok&&r.data){
@@ -2670,10 +2806,10 @@ function meetingNextTurn(){
  if(prov==='proxy'){
   token=entitlementToken();
   if(!token||!proxyBase){meetingBusy=false;meetingDemoTurn(idx,userMsg);return;}
-  mh=meetingHistory();hist=[];
+  mh=meetingHistory(userMsg);hist=[];
   for(i=0;i<mh.length;i++){h=mh[i];hist.push({role:h.role==='model'?'assistant':'user',text:h.parts[0].text});}
   aiPost(proxyBase.replace(/\/+$/,'')+'/v1/chat',{'Content-Type':'application/json','Authorization':'Bearer '+token},
-   {text:'회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 짧게 말해 주세요.'+(lastSpk&&lastLn?' 방금 앞사람('+lastSpk+')의 말에 반응해 주세요.':'')+(userMsg?' 사용자 방금 말: "'+userMsg+'"':''),characterId:chars[idx],history:hist},
+   {text:'회의 주제: "'+topic+'". 이제 '+names[idx]+' 차례로 1~2문장으로 짧게 말해 주세요.'+(userMsg?' [최우선] 사용자 방금 말: "'+userMsg+'" — 이 말에 먼저 직접 답하세요. 이 말을 무시하지 마세요.':'')+(lastSpk&&lastLn?' 참고로 앞사람('+lastSpk+')의 말에 필요하면 한 마디 보태세요.':''),characterId:chars[idx],history:hist},
    function(r){
     if(gen!==meetingGen||!meetingActive){return;}
     if(r&&r.ok&&r.data&&r.data.ok===true&&typeof r.data.reply==='string'&&r.data.reply.trim()){
@@ -2696,7 +2832,7 @@ function stopMeeting(reason){
  meetingActive=false;meetingGen++;
  clearInterval(meetingTimer);meetingTimer=null;
  clearTimeout(meetingGap);meetingGap=null;
- meetingBusy=false;meetingPendingUser='';
+ meetingBusy=false;meetingPendingUser='';meetingLastUser='';meetingSubText='';
  if((reason==='user'||reason==='hidden'||reason==='time')&&ruleCurrent&&tts!=='idle'){endSpeech('회의 종료',true);}
  var why=reason==='time'?' · 시간이 다 됐어요':reason==='gauge'?' · 사용량 한도에 닿았어요':reason==='error'?' · 연결 오류로 멈췄어요':reason==='hidden'?' · 화면이 꺼져 멈췄어요':reason==='maxturn'?' · 최대 턴에 닿았어요':'';
  var summary='회의 종료 ('+meetingTurns+'턴 사용)'+why;
@@ -2716,7 +2852,7 @@ on('meeting-min-10',function(){meetingSetMinutes(10);});
 on('meeting-min-30',function(){meetingSetMinutes(30);});
 on('meeting-start',startMeeting);
 document.addEventListener('visibilitychange',function(){if(document.hidden&&meetingActive){stopMeeting('hidden');}});
-window.__talkOnAir.getMeeting=function(){return {active:meetingActive,remaining:meetingRemain(),minutes:meetingMinutes,topic:meetingTopic,turns:meetingTurns,maxTurns:MEETING_MAX_TURNS,busy:meetingBusy,team:meetingTeam().slice(),timer:!!meetingTimer,gap:!!meetingGap,provider:meetingProv(),demo:meetingDemo(),pendingUser:meetingPendingUser,view:meetingView,pin:meetingPin,speaking:meetingSpeaking,lastSpeaker:meetingLastIdx>=0?names[meetingLastIdx]:'',lastLine:meetingLastLine};};
+window.__talkOnAir.getMeeting=function(){return {active:meetingActive,remaining:meetingRemain(),minutes:meetingMinutes,topic:meetingTopic,turns:meetingTurns,maxTurns:MEETING_MAX_TURNS,busy:meetingBusy,team:meetingTeam().slice(),timer:!!meetingTimer,gap:!!meetingGap,gapMs:meetingGapMs,provider:meetingProv(),demo:meetingDemo(),pendingUser:meetingPendingUser,lastUser:meetingLastUser,view:meetingView,pin:meetingPin,speaking:meetingSpeaking,subText:meetingSubText,lastSpeaker:meetingLastIdx>=0?names[meetingLastIdx]:'',lastLine:meetingLastLine};};
 window.__talkOnAir.setMeetingGap=function(ms){var n=Number(ms);if(isFinite(n)&&n>=0&&n<=10000){meetingGapMs=n;}};
 window.__talkOnAir.setMeetingRemain=function(ms){var n=Number(ms);if(meetingActive&&isFinite(n)){meetingEndAt=Date.now()+Math.max(0,n);meetingTick();}};
 window.__talkOnAir.buildChatCopyText=buildChatCopyText;
@@ -2779,51 +2915,136 @@ if(data.periods&&typeof data.periods==='object'&&!Array.isArray(data.periods)){
 function sendTyped(){
  var text=el('text-send-input').value.trim();if(!text){return;}
  sendTranscript(text);el('text-send-input').value='';el('text-send').hidden=true;
+ if(meetingActive){setTimeout(meetingRelayout,0);}
 }
 on('text-send-btn',sendTyped);
 el('text-send-input').addEventListener('keydown',function(e){
  if(!e.isComposing&&e.keyCode!==229&&(e.key==='Enter'||e.keyCode===13)){sendTyped();}
 });
+function listenStopTimers(){
+ clearTimeout(listenSilenceTimer);listenSilenceTimer=null;
+ clearTimeout(listenMaxTimer);listenMaxTimer=null;
+ clearTimeout(listenRestartTimer);listenRestartTimer=null;
+}
+function listenArmSilence(wait){
+ clearTimeout(listenSilenceTimer);
+ listenSilenceTimer=setTimeout(function(){
+  listenSilenceTimer=null;
+  if(listenState!=='starting'&&listenState!=='listening'){return;}
+  listenFinishNow('silence');
+ },wait);
+}
+function listenText(){
+ var t=String(listenFinal||'')+String(listenInterim||'');
+ return t.replace(/\s+/g,' ').trim();
+}
+function listenMerge(a,b){
+ a=String(a||'');b=String(b||'').trim();
+ if(!b){return a;}
+ var na=a.replace(/\s+$/,''),k,max=Math.min(na.length,b.length);
+ for(k=max;k>=1;k--){if(na.slice(na.length-k)===b.slice(0,k)){return a+b.slice(k);}}
+ return a+(na&&b?' ':'')+b;
+}
+function listenFinishNow(reason){
+ if(listenState!=='starting'&&listenState!=='listening'){return;}
+ listenStopping=true;listenStopTimers();
+ var text=listenText(),r=listener;
+ listener=null;listenRec=null;
+ try{if(r){if(r.abort){r.abort();}else{r.stop();}}}catch(ignore){}
+ log('듣기 종료 · '+reason+' · '+(text||'빈 결과'));
+ finishListen(text,false);
+}
+function listenRestart(prev){
+ if(listener!==prev){return;}
+ listener=null;listenRec=null;
+ try{if(prev){if(prev.abort){prev.abort();}else{prev.stop();}}}catch(ignore){}
+ if(listenInterim){listenFinal=listenMerge(listenFinal,listenInterim);listenInterim='';}
+ if(listenRestarts>=LISTEN_MAX_RESTARTS){listenFinishNow('restart-limit');return;}
+ listenRestarts++;
+ listenState='starting';syncTalkButtons();
+ listenRestartTimer=setTimeout(function(){
+  listenRestartTimer=null;
+  if(listenState!=='starting'||listenStopping){return;}
+  listenStartRec();
+ },LISTEN_RESTART_DELAY_MS);
+}
+function listenStartRec(){
+ if(listenState==='idle'||listenStopping){return;}
+ var r;
+ try{
+  r=new Rec();listener=r;listenRec=r;r.lang='ko-KR';r.continuous=true;r.interimResults=true;
+  r.onstart=function(){
+   if(listener!==r){return;}
+   listenState='listening';live();
+   if(!listenSilenceTimer){listenArmSilence(listenGotResult?listenSilenceMs:listenStartWaitMs);}
+  };
+  r.onresult=function(e){
+   if(listener!==r){return;}
+   var i;
+   listenInterim='';
+   for(i=e.resultIndex||0;i<e.results.length;i++){
+    if(e.results[i].isFinal){listenFinal=listenMerge(listenFinal,e.results[i][0].transcript);}
+    else{listenInterim+=e.results[i][0].transcript;}
+   }
+   listenGotResult=true;
+   interim=listenInterim||listenFinal;
+   listenArmSilence(listenSilenceMs);
+   live();
+  };
+  r.onerror=function(e){
+   if(listener!==r){return;}
+   var code=(e&&e.error)||'';
+   log('듣기 오류 · '+code);
+   if(code==='no-speech'||code==='aborted'){listenRestart(r);return;}
+   finishListen('',['not-allowed','service-not-allowed','audio-capture'].indexOf(code)>=0);
+  };
+  r.onend=function(){
+   if(listener!==r){return;}
+   if(listenStopping){finishListen('',false);return;}
+   if(listenRestarts<LISTEN_MAX_RESTARTS){listenRestart(r);return;}
+   listenFinishNow('restart-limit');
+  };
+  r.start();
+ }catch(e){log('듣기 오류 · '+e.name);finishListen('',true);}
+}
 function finishListen(text,typed){
- listener=null;listenState='idle';interim='';live();
+ listener=null;listenRec=null;listenStopping=false;
+ listenStopTimers();
+ listenState='idle';interim='';listenFinal='';listenInterim='';
+ live();
  if(typed){el('text-send').hidden=false;el('text-send-input').focus();}
  if(text){sendTranscript(text);}
+ if(meetingActive){setTimeout(meetingRelayout,0);}
  pumpReplies();
 }
 function cancelListen(){
- var r=listener;listener=null;listenState='stopping';syncTalkButtons();
+ var r=listener;
+ listenStopping=true;listenStopTimers();
+ listener=null;listenRec=null;
  try{if(r){if(r.abort){r.abort();}else{r.stop();}}}catch(ignore){}
  finishListen('',false);
 }
 on('btn-listen',function(){
  if(relayPending){return;}
  if(listenState!=='idle'){cancelListen();return;}
- listenState='starting';syncTalkButtons();clearNotice();interim='';el('text-send').hidden=true;
+ listenState='starting';listenStopping=false;listenRestarts=0;listenGotResult=false;listenFinal='';listenInterim='';
+ listenStopTimers();
+ syncTalkButtons();clearNotice();interim='';el('text-send').hidden=true;
  if(tts!=='idle'){endSpeech('듣기 시작',true);}
  if(!recName){log('음성인식 미지원 · 직접 입력');finishListen('',true);return;}
- var r,finalWords='';
- try{
-  r=new Rec();listener=r;r.lang='ko-KR';r.continuous=false;r.interimResults=true;
-  r.onstart=function(){
-   if(listener!==r){return;}listenState='listening';live();
-  };
-  r.onresult=function(e){
-   if(listener!==r){return;}
-   var i;interim='';
-   for(i=e.resultIndex||0;i<e.results.length;i++){
-    if(e.results[i].isFinal){finalWords+=e.results[i][0].transcript;}
-    else{interim+=e.results[i][0].transcript;}
-   }
-   live();
-  };
-  r.onerror=function(e){
-   if(listener!==r){return;}log('듣기 오류 · '+e.error);
-   finishListen('',['not-allowed','service-not-allowed','audio-capture'].indexOf(e.error)>=0);
-  };
-  r.onend=function(){if(listener===r){finishListen(finalWords.trim(),false);}};
-  r.start();
- }catch(e){log('듣기 오류 · '+e.name);finishListen('',true);}
+ listenMaxTimer=setTimeout(function(){listenMaxTimer=null;if(listenState==='idle'){return;}listenFinishNow('maxlen');},listenMaxMs);
+ listenArmSilence(listenStartWaitMs);
+ listenStartRec();
 });
+window.__talkOnAir.getListen=function(){return {state:listenState,final:listenFinal,interim:listenInterim,text:listenText(),restarts:listenRestarts,got:listenGotResult,silenceMs:listenSilenceMs,startWaitMs:listenStartWaitMs,maxMs:listenMaxMs};};
+window.__talkOnAir.getModelInfo=function(){return {model:GEM_MODEL,think:GEM_THINK_LEVEL,chain:GEM_MODEL_CHAIN,testModel:GEM_TEST_MODEL,url:GEM_URL,testUrl:GEM_TEST_URL,lastMs:lastAiLatencyMs,lastModel:lastAiModel,chatMax:400+CHAT_THINK_EXTRA,meetingMax:MEETING_MAX_TOKENS+MEETING_THINK_EXTRA};};
+window.__talkOnAir.setListenTiming=function(o){
+ o=o||{};
+ var n=Number(o.silence);if(isFinite(n)&&n>=10&&n<=10000){listenSilenceMs=n;}
+ n=Number(o.startWait);if(isFinite(n)&&n>=10&&n<=20000){listenStartWaitMs=n;}
+ n=Number(o.max);if(isFinite(n)&&n>=50&&n<=300000){listenMaxMs=n;}
+ return {silenceMs:listenSilenceMs,startWaitMs:listenStartWaitMs,maxMs:listenMaxMs};
+};
 
 function fireAlarm(a){
  alarmCurrent={time:a.time,text:a.text};
@@ -4082,7 +4303,7 @@ function displayMode(){
  return mode;
 }
 function report(){
- var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.3-public · 측정 시각: '+measured];
+ var rows=el('metrics'),text=['■ Talk on AIr (온에어) · v0.9.4-public · 측정 시각: '+measured];
  rows.textContent='';
  Object.keys(metrics).forEach(function(k){
   var row=rows.insertRow(),th=document.createElement('th'),v=metrics[k]===undefined?'정보 없음':String(metrics[k]);
@@ -4361,7 +4582,7 @@ function afterTick(){renderTimers();checkAlarms(new Date());}
 setInterval(afterTick,1000);
 afterTick();
 renderAiProfile();renderPhotoThumbs();
-refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.3-public 시작');
+refresh();openDB();scheduleBlink();log('Talk on AIr v0.9.4-public 시작');
 applyChatMode();syncLogo();applyPhotoMotion();
 var usageDay=laDateKey(new Date());
 setInterval(function(){

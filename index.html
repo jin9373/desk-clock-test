@@ -703,25 +703,6 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 </details>
 </section>
 <section id="panel-media">
-<h2>이름 · 백업</h2>
-<label for="name-input">현재 칸 표시 이름 (최대 12자)</label>
-<div class="row"><input type="text" id="name-input" maxlength="12" placeholder="최대 12자" aria-label="현재 칸 표시 이름"><button id="name-apply" class="primary">적용</button></div>
-<p class="sub">바꾼 이름은 이 기기에만 저장됩니다. 위 칸(A·B·C)을 바꿔가며 각각 이름을 정할 수 있어요.</p>
-<div class="row"><button id="settings-export">이름·설정 내보내기(JSON)</button><label class="pick">이름·설정 불러오기(JSON)<input type="file" id="settings-import" accept="application/json,.json"></label></div>
-<p class="sub">이름·테마·모드·맞춤 설정만 JSON으로 백업합니다(사진·영상은 제외).</p>
-<p class="sub" id="bridge-backup-note">보안상 열쇠·연결 정보는 백업에서 제외됩니다.</p>
-<p id="settings-msg" class="status" role="status"></p>
-<h3>표시할 칸 (A~G · 최대 7개)</h3>
-<div id="slot-toggles"><label class="slot-on"><input type="checkbox" id="slot-on-a" checked><span id="slot-on-label-a">A</span></label><label class="slot-on"><input type="checkbox" id="slot-on-b" checked><span id="slot-on-label-b">B</span></label><label class="slot-on"><input type="checkbox" id="slot-on-c" checked><span id="slot-on-label-c">C</span></label><label class="slot-on"><input type="checkbox" id="slot-on-d" checked><span id="slot-on-label-d">D</span></label><label class="slot-on"><input type="checkbox" id="slot-on-e"><span id="slot-on-label-e">E</span></label><label class="slot-on"><input type="checkbox" id="slot-on-f"><span id="slot-on-label-f">F</span></label><label class="slot-on"><input type="checkbox" id="slot-on-g"><span id="slot-on-label-g">G</span></label></div>
-<p class="sub">체크한 칸만 화면 아래 칸 버튼·좌우 슬라이드·확인 주기에 나타나요. 기본은 A·B·C·D 네 칸이에요.</p>
-<hr>
-<label for="media-mode-select">미디어 모드</label>
-<select id="media-mode-select"><option value="auto">자동(MP4 있으면 영상 우선, 없으면 사진)</option><option value="photo">사진 모드</option><option value="video">영상 모드</option></select>
-<label for="fit-toggle">화면 맞춤</label>
-<select id="fit-toggle"><option value="cover">cover · 얼굴 위주</option><option value="contain">contain · 전체 보기</option></select>
-<label class="row"><input type="checkbox" id="photo-motion-toggle" checked>사진 움직임 효과</label>
-<p class="sub" id="photo-motion-note">사진 모드에서 숨쉬듯 살짝 움직이고, 말할 때 살짝 밝아져요. 영상 모드에는 적용되지 않아요.</p>
-<p class="sub" id="mode-status"></p><span id="live-badge" hidden></span>
 <h3>사진 등록</h3>
 <div id="photo-cards">
 <div class="pcard" id="idle-card">
@@ -756,6 +737,25 @@ body[data-caption=off] #reply-caption,body[data-caption=off] #live-pill{display:
 <div id="video-slots"></div>
 <div id="video-warn"></div><div id="video-error"></div>
 </details>
+<hr>
+<label for="media-mode-select">미디어 모드</label>
+<select id="media-mode-select"><option value="auto">자동(MP4 있으면 영상 우선, 없으면 사진)</option><option value="photo">사진 모드</option><option value="video">영상 모드</option></select>
+<label for="fit-toggle">화면 맞춤</label>
+<select id="fit-toggle"><option value="cover">cover · 얼굴 위주</option><option value="contain">contain · 전체 보기</option></select>
+<label class="row"><input type="checkbox" id="photo-motion-toggle" checked>사진 움직임 효과</label>
+<p class="sub" id="photo-motion-note">사진 모드에서 숨쉬듯 살짝 움직이고, 말할 때 살짝 밝아져요. 영상 모드에는 적용되지 않아요.</p>
+<p class="sub" id="mode-status"></p><span id="live-badge" hidden></span>
+<h2>이름 · 백업</h2>
+<label for="name-input">현재 칸 표시 이름 (최대 12자)</label>
+<div class="row"><input type="text" id="name-input" maxlength="12" placeholder="최대 12자" aria-label="현재 칸 표시 이름"><button id="name-apply" class="primary">적용</button></div>
+<p class="sub">바꾼 이름은 이 기기에만 저장됩니다. 위 칸(A·B·C)을 바꿔가며 각각 이름을 정할 수 있어요.</p>
+<div class="row"><button id="settings-export">이름·설정 내보내기(JSON)</button><label class="pick">이름·설정 불러오기(JSON)<input type="file" id="settings-import" accept="application/json,.json"></label></div>
+<p class="sub">이름·테마·모드·맞춤 설정만 JSON으로 백업합니다(사진·영상은 제외).</p>
+<p class="sub" id="bridge-backup-note">보안상 열쇠·연결 정보는 백업에서 제외됩니다.</p>
+<p id="settings-msg" class="status" role="status"></p>
+<h3>표시할 칸 (A~G · 최대 7개)</h3>
+<div id="slot-toggles"><label class="slot-on"><input type="checkbox" id="slot-on-a" checked><span id="slot-on-label-a">A</span></label><label class="slot-on"><input type="checkbox" id="slot-on-b" checked><span id="slot-on-label-b">B</span></label><label class="slot-on"><input type="checkbox" id="slot-on-c" checked><span id="slot-on-label-c">C</span></label><label class="slot-on"><input type="checkbox" id="slot-on-d" checked><span id="slot-on-label-d">D</span></label><label class="slot-on"><input type="checkbox" id="slot-on-e"><span id="slot-on-label-e">E</span></label><label class="slot-on"><input type="checkbox" id="slot-on-f"><span id="slot-on-label-f">F</span></label><label class="slot-on"><input type="checkbox" id="slot-on-g"><span id="slot-on-label-g">G</span></label></div>
+<p class="sub">체크한 칸만 화면 아래 칸 버튼·좌우 슬라이드·확인 주기에 나타나요. 기본은 A·B·C·D 네 칸이에요.</p>
 <hr>
 <h2>기기 저장 공간</h2>
 <div id="storage-usage" class="note"></div><div id="stored-list" class="sub"></div>
